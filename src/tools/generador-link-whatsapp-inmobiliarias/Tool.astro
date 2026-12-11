@@ -1,0 +1,207 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+      <div class="sm:col-span-5">
+        <label for="wa-country" class="pk-label">País / Prefijo</label>
+        <select id="wa-country" class="pk-input font-mono tabular-nums">
+          <option value="54">Argentina (+54)</option>
+          <option value="52">México (+52)</option>
+          <option value="57">Colombia (+57)</option>
+          <option value="56">Chile (+56)</option>
+          <option value="51">Perú (+51)</option>
+          <option value="34">España (+34)</option>
+          <option value="598">Uruguay (+598)</option>
+          <option value="593">Ecuador (+593)</option>
+          <option value="506">Costa Rica (+506)</option>
+          <option value="1">EE. UU. / PR (+1)</option>
+        </select>
+      </div>
+      <div class="sm:col-span-7">
+        <label for="wa-phone" class="pk-label">Número de WhatsApp</label>
+        <input id="wa-phone" type="tel" inputmode="numeric" value="91155551234" placeholder="Ej. 91155551234" class="pk-input font-mono tabular-nums" />
+        <p class="pk-hint">Sin el signo +, sin espacios ni ceros iniciales.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="wa-operation" class="pk-label">Tipo de operación</label>
+        <select id="wa-operation" class="pk-input">
+          <option value="comprar">Compra / Venta</option>
+          <option value="alquilar">Alquiler / Renta</option>
+          <option value="tasar">Tasación / Valoración</option>
+          <option value="invertir">Inversión / Pozo</option>
+        </select>
+      </div>
+      <div>
+        <label for="wa-ref" class="pk-label">Código de propiedad (opcional)</label>
+        <input id="wa-ref" type="text" value="PAL-304" placeholder="Ej. PAL-304" class="pk-input font-mono" />
+      </div>
+    </div>
+
+    <div>
+      <label for="wa-zone" class="pk-label">Zona, barrio o proyecto (opcional)</label>
+      <input id="wa-zone" type="text" value="Palermo" placeholder="Ej. Palermo, Polanco, Chamberí" class="pk-input" />
+    </div>
+
+    <div>
+      <label for="wa-message" class="pk-label">Mensaje prellenado (editable)</label>
+      <textarea id="wa-message" rows="3" class="pk-input resize-y"></textarea>
+      <p class="pk-hint">Se actualiza automáticamente al cambiar la operación, código o zona, o puedes editarlo manualmente.</p>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4 min-w-0">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Enlace wa.me generado</span>
+        <output id="wa-output-url" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">https://wa.me/5491155551234</output>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-muted font-medium">Longitud del enlace</span>
+          <span id="wa-status-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700">Óptimo para Ads y QR</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-line overflow-hidden">
+          <div id="wa-length-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 35%"></div>
+        </div>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <dt class="text-muted">Número destino</dt>
+          <dd id="wa-summary-phone" class="font-mono font-medium text-ink tabular-nums pk-safe-token">+54 91155551234</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <dt class="text-muted">Operación</dt>
+          <dd id="wa-summary-op" class="font-medium text-ink capitalize">Comprar</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <dt class="text-muted">Caracteres del mensaje</dt>
+          <dd id="wa-summary-chars" class="font-mono font-medium text-ink tabular-nums">0</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="space-y-2.5">
+      <button id="wa-copy-btn" type="button" class="pk-btn-primary w-full text-sm">Copiar enlace de WhatsApp</button>
+      <a id="wa-test-link" href="#" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 px-4 rounded-xl border border-line bg-surface text-sm font-medium text-ink hover:bg-panel transition-colors">Probar enlace en WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const countryEl = document.getElementById('wa-country');
+    const phoneEl = document.getElementById('wa-phone');
+    const opEl = document.getElementById('wa-operation');
+    const refEl = document.getElementById('wa-ref');
+    const zoneEl = document.getElementById('wa-zone');
+    const msgEl = document.getElementById('wa-message');
+
+    const outUrlEl = document.getElementById('wa-output-url');
+    const sumPhoneEl = document.getElementById('wa-summary-phone');
+    const sumOpEl = document.getElementById('wa-summary-op');
+    const sumCharsEl = document.getElementById('wa-summary-chars');
+    const badgeEl = document.getElementById('wa-status-badge');
+    const barEl = document.getElementById('wa-length-bar');
+    const copyBtn = document.getElementById('wa-copy-btn');
+    const testLink = document.getElementById('wa-test-link');
+
+    let customMessage = false;
+
+    function buildTemplate() {
+      const op = opEl.value;
+      const ref = refEl.value.trim();
+      const zone = zoneEl.value.trim();
+
+      const refText = ref ? ` (Ref: ${ref})` : '';
+      const zoneText = zone ? ` en ${zone}` : '';
+
+      if (op === 'comprar') {
+        return `Hola, me interesa comprar la propiedad${refText}${zoneText}. ¿Sigue disponible para coordinar una visita?`;
+      }
+      if (op === 'alquilar') {
+        return `Hola, quiero consultar por el alquiler de la propiedad${refText}${zoneText}. ¿Cuáles son los requisitos de ingreso?`;
+      }
+      if (op === 'tasar') {
+        return `Hola, quisiera solicitar una tasación profesional para mi propiedad${zoneText}. ¿Cómo podemos avanzar?`;
+      }
+      return `Hola, me interesa recibir información sobre oportunidades de inversión${refText}${zoneText}.`;
+    }
+
+    function updateLink(regenerateMsg = false) {
+      if (regenerateMsg || !customMessage) {
+        msgEl.value = buildTemplate();
+      }
+
+      const country = countryEl.value.replace(/\D/g, '');
+      const phone = phoneEl.value.replace(/\D/g, '').replace(/^0+/, '');
+      const fullPhone = country + phone;
+      const message = msgEl.value.trim();
+
+      const encoded = message ? `?text=${encodeURIComponent(message)}` : '';
+      const finalUrl = fullPhone ? `https://wa.me/${fullPhone}${encoded}` : 'https://wa.me/';
+
+      outUrlEl.textContent = finalUrl;
+      outUrlEl.classList.remove('pk-pulse-once');
+      void outUrlEl.offsetWidth;
+      outUrlEl.classList.add('pk-pulse-once');
+
+      sumPhoneEl.textContent = fullPhone ? `+${country} ${phone}` : 'Sin número';
+      sumOpEl.textContent = opEl.options[opEl.selectedIndex].text.split('/')[0].trim();
+      sumCharsEl.textContent = String(message.length);
+      testLink.href = finalUrl;
+
+      const pct = Math.min(100, Math.max(12, Math.round((finalUrl.length / 260) * 100)));
+      barEl.style.width = `${pct}%`;
+
+      if (finalUrl.length <= 180) {
+        badgeEl.textContent = 'Óptimo para Ads y QR';
+        badgeEl.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700';
+        barEl.className = 'h-full bg-emerald-500 transition-all duration-300';
+      } else {
+        badgeEl.textContent = 'Enlace largo (acortar para QR)';
+        badgeEl.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-700';
+        barEl.className = 'h-full bg-amber-500 transition-all duration-300';
+      }
+    }
+
+    [opEl, refEl, zoneEl].forEach((el) => {
+      el.addEventListener('input', () => {
+        customMessage = false;
+        updateLink(true);
+      });
+      el.addEventListener('change', () => {
+        customMessage = false;
+        updateLink(true);
+      });
+    });
+
+    [countryEl, phoneEl].forEach((el) => {
+      el.addEventListener('input', () => updateLink(false));
+      el.addEventListener('change', () => updateLink(false));
+    });
+
+    msgEl.addEventListener('input', () => {
+      customMessage = true;
+      updateLink(false);
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(outUrlEl.textContent || '');
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = '¡Copiado!';
+        setTimeout(() => {
+          copyBtn.textContent = prev;
+        }, 1800);
+      } catch {
+        copyBtn.textContent = 'No se pudo copiar';
+      }
+    });
+
+    updateLink(true);
+  })();
+</script>
