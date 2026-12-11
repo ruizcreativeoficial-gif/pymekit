@@ -1,0 +1,11 @@
+node_modules
+dist
+.astro
+.git
+.github
+.env
+.env.*
+dashboard
+automation
+docs
+*.log

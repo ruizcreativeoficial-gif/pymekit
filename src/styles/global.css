@@ -1,0 +1,402 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-canvas: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-panel: #F1F5F9;
+  --color-panel-strong: #E2E8F0;
+  --color-ink: #0F172A;
+  --color-ink-secondary: #334155;
+  --color-ink-muted: #475569;
+  --color-line: #E2E8F0;
+  --color-line-strong: #CBD5E1;
+
+  --color-accent: #2563EB;
+  --color-accent-hover: #1D4ED8;
+  --color-accent-soft: #EFF6FF;
+  --color-accent-border: #BFDBFE;
+
+  --color-positive: #059669;
+  --color-positive-soft: #ECFDF5;
+  --color-positive-border: #A7F3D0;
+
+  --color-warning: #D97706;
+  --color-warning-soft: #FFFBEB;
+}
+
+/* Native zero-JS cross-page View Transitions */
+@view-transition {
+  navigation: auto;
+}
+
+:root {
+  --tool-accent: #2563EB;
+  --tool-accent-hover: #1D4ED8;
+  --tool-soft: #EFF6FF;
+  --tool-border: #BFDBFE;
+  --tool-ink: #1E40AF;
+  --tool-glow: rgba(37, 99, 235, 0.12);
+}
+
+/* Identidad cromática viva por categoría */
+[data-cat-theme="whatsapp"] {
+  --tool-accent: #059669;
+  --tool-accent-hover: #047857;
+  --tool-soft: #ECFDF5;
+  --tool-border: #A7F3D0;
+  --tool-ink: #065F46;
+  --tool-glow: rgba(5, 150, 105, 0.14);
+}
+
+[data-cat-theme="finanzas"] {
+  --tool-accent: #2563EB;
+  --tool-accent-hover: #1D4ED8;
+  --tool-soft: #EFF6FF;
+  --tool-border: #BFDBFE;
+  --tool-ink: #1E40AF;
+  --tool-glow: rgba(37, 99, 235, 0.14);
+}
+
+[data-cat-theme="marketing"] {
+  --tool-accent: #EA580C;
+  --tool-accent-hover: #C2410C;
+  --tool-soft: #FFF7ED;
+  --tool-border: #FED7AA;
+  --tool-ink: #9A3412;
+  --tool-glow: rgba(234, 88, 12, 0.14);
+}
+
+[data-cat-theme="ecommerce"] {
+  --tool-accent: #0D9488;
+  --tool-accent-hover: #0F766E;
+  --tool-soft: #F0FDFA;
+  --tool-border: #99F6E4;
+  --tool-ink: #115E59;
+  --tool-glow: rgba(13, 148, 136, 0.14);
+}
+
+[data-cat-theme="legal"] {
+  --tool-accent: #4F46E5;
+  --tool-accent-hover: #4338CA;
+  --tool-soft: #EEF2FF;
+  --tool-border: #C7D2FE;
+  --tool-ink: #3730A3;
+  --tool-glow: rgba(79, 70, 229, 0.14);
+}
+
+@layer base {
+  [hidden] {
+    display: none !important;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background-color: var(--tool-border);
+    color: var(--color-ink);
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--tool-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--tool-accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fondo atmosférico sutil para hero y cabeceras */
+.pk-hero-surface {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(640px circle at 12% 0%, rgba(37, 99, 235, 0.08), transparent 65%),
+    radial-gradient(540px circle at 88% 10%, rgba(16, 185, 129, 0.08), transparent 60%),
+    radial-gradient(480px circle at 55% 100%, rgba(234, 88, 12, 0.05), transparent 65%);
+}
+
+.pk-tool-wash {
+  background-image: radial-gradient(700px circle at 15% 0%, var(--tool-glow), transparent 68%);
+}
+
+/* Animaciones con propósito (60fps, visibles desde el frame 0 sin parpadeo invisible) */
+@keyframes pk-rise-in {
+  from {
+    transform: translateY(5px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes pk-result-flash {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 var(--tool-glow);
+  }
+  45% {
+    transform: scale(1.008);
+    box-shadow: 0 0 0 5px var(--tool-glow);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.pk-enter {
+  animation: pk-rise-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pk-enter-delay-1 {
+  animation: pk-rise-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pk-enter-delay-2 {
+  animation: pk-rise-in 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pk-pulse-once {
+  animation: pk-result-flash 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hover seguro: el contenedor queda quieto y la superficie hija se eleva */
+.pk-card-hover {
+  transition: border-color 180ms ease, box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+}
+
+.pk-card-hover:hover {
+  border-color: var(--tool-border);
+  box-shadow: 0 8px 24px -10px var(--tool-glow), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+}
+
+/* Workbench & Input Primitives adaptados al color de la herramienta */
+.pk-input {
+  width: 100%;
+  min-width: 0;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line-strong);
+  background-color: var(--color-surface);
+  padding: 0.7rem 0.9rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--color-ink);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.pk-input::placeholder {
+  color: #64748B;
+}
+
+.pk-input:hover {
+  border-color: #94A3B8;
+}
+
+.pk-input:focus {
+  outline: none;
+  border-color: var(--tool-accent);
+  box-shadow: 0 0 0 3.5px var(--tool-glow);
+}
+
+.pk-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+  margin-bottom: 0.375rem;
+}
+
+.pk-hint {
+  font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+  margin-top: 0.375rem;
+  line-height: 1.45;
+}
+
+.pk-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background-color: var(--tool-accent);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  padding: 0.725rem 1.15rem;
+  box-shadow: 0 2px 8px -2px var(--tool-glow);
+  transition: background-color 160ms ease, transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease;
+  cursor: pointer;
+}
+
+.pk-btn-primary:hover {
+  background-color: var(--tool-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -4px var(--tool-glow);
+}
+
+.pk-btn-primary:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.pk-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line-strong);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  padding: 0.725rem 1.15rem;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.pk-btn-secondary:hover {
+  background-color: var(--tool-soft);
+  border-color: var(--tool-border);
+  color: var(--tool-ink);
+  transform: translateY(-1px);
+}
+
+.pk-btn-secondary:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.pk-tool-badge {
+  background-color: var(--tool-soft);
+  color: var(--tool-ink);
+  border: 1px solid var(--tool-border);
+}
+
+.pk-tool-bar {
+  background-color: var(--tool-accent);
+}
+
+/* Micro-interacción de marca: las letras "PymeKit" emergen desde detrás del isotipo */
+.pk-brand-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.pk-brand-mark {
+  position: relative;
+  z-index: 10;
+  pointer-events: auto;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 240ms ease;
+}
+
+.pk-brand-word-mask {
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  padding-left: 0.625rem;
+  padding-right: 0.25rem;
+  margin-left: -0.125rem;
+  pointer-events: none;
+}
+
+.pk-brand-word {
+  display: inline-block;
+  transform: translateX(-112%);
+  opacity: 0;
+  transition:
+    transform 220ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 160ms ease;
+  will-change: transform, opacity;
+}
+
+.pk-brand-link:hover .pk-brand-mark,
+.pk-brand-link:focus-visible .pk-brand-mark {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px -3px rgba(37, 99, 235, 0.38);
+}
+
+.pk-brand-link:hover .pk-brand-word-mask,
+.pk-brand-link:focus-visible .pk-brand-word-mask {
+  pointer-events: auto;
+}
+
+.pk-brand-link:hover .pk-brand-word,
+.pk-brand-link:focus-visible .pk-brand-word {
+  transform: translateX(0);
+  opacity: 1;
+  transition:
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 240ms ease;
+}
+
+/* Protección universal contra desborde de URLs, fórmulas y código */
+.pk-safe-token {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .pk-enter,
+  .pk-enter-delay-1,
+  .pk-enter-delay-2,
+  .pk-pulse-once {
+    animation: none !important;
+  }
+  .pk-btn-primary:hover,
+  .pk-btn-secondary:hover,
+  .pk-brand-link:hover .pk-brand-mark {
+    transform: none !important;
+  }
+  .pk-brand-word {
+    transition: opacity 150ms ease !important;
+    transform: translateX(0) !important;
+  }
+}

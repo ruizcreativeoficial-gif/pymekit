@@ -1,0 +1,220 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AdSlot from '@/components/AdSlot.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import { CATEGORY_LIST, type CategoryDefinition } from '@/data/categories';
+import { CTA_PRESETS, getToolsByCategory } from '@/data/tools-registry';
+
+export function getStaticPaths() {
+  return CATEGORY_LIST.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: CategoryDefinition;
+}
+
+const { category } = Astro.props;
+const tools = getToolsByCategory(category.slug);
+const otherCategories = CATEGORY_LIST.filter((c) => c.slug !== category.slug);
+
+const presetKey = category.defaultCtaPreset;
+const baseCta = CTA_PRESETS[presetKey];
+const trackedCtaUrl = (() => {
+  try {
+    const u = new URL(baseCta.url);
+    u.searchParams.set('utm_source', 'pymekit');
+    u.searchParams.set('utm_medium', 'category_cta');
+    u.searchParams.set('utm_campaign', `${category.slug}_${presetKey}`);
+    return u.toString();
+  } catch {
+    return baseCta.url;
+  }
+})();
+
+const siteOrigin = Astro.site ? Astro.site.origin : 'https://pymekit.tech';
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: category.name,
+  description: category.seoDescription,
+  url: `${siteOrigin}/categoria/${category.slug}/`,
+  inLanguage: 'es',
+};
+---
+
+<BaseLayout
+  title={category.seoTitle}
+  description={category.seoDescription}
+  canonicalPath={`/categoria/${category.slug}/`}
+>
+  <Fragment slot="head">
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(collectionSchema)}
+    />
+  </Fragment>
+
+  <div data-cat-theme={category.slug} class="pk-tool-wash min-w-0">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-6 min-w-0">
+      <!-- Breadcrumb -->
+      <nav aria-label="Ruta de navegación" class="mb-5 pk-enter">
+        <ol class="flex items-center gap-1.5 text-xs sm:text-sm text-ink-muted">
+          <li>
+            <a href="/" class="hover:text-ink transition-colors">Inicio</a>
+          </li>
+          <li aria-hidden="true" class="text-line-strong">/</li>
+          <li class="font-semibold" style={`color: ${category.palette.accentHex}`} aria-current="page">
+            {category.name}
+          </li>
+        </ol>
+      </nav>
+
+      <header class="pb-8 border-b border-line pk-enter">
+        <div class="flex items-center gap-3.5">
+          <span
+            class:list={[
+              'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0',
+              category.palette.iconBg,
+            ]}
+            aria-hidden="true"
+          >
+            <svg
+              class="w-6 h-6"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              {category.iconPaths.map((d) => <path d={d} />)}
+            </svg>
+          </span>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-ink">
+            {category.name}
+          </h1>
+        </div>
+        <p class="mt-3 text-base sm:text-lg text-ink-secondary max-w-[66ch] leading-relaxed">
+          {category.description}
+        </p>
+      </header>
+
+      <section class="mt-8 pk-enter-delay-1" aria-label={`Listado de herramientas en ${category.name}`}>
+        {
+          tools.length > 0 ? (
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
+              {tools.map((tool) => (
+                <a
+                  href={`/${tool.slug}/`}
+                  class="pk-card-hover group relative rounded-2xl border border-line bg-surface p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0 overflow-hidden"
+                >
+                  <div
+                    class="absolute inset-x-0 top-0 h-1"
+                    style={`background-color: ${category.palette.accentHex}`}
+                    aria-hidden="true"
+                  />
+                  <div class="min-w-0">
+                    <h2 class="text-base sm:text-lg font-bold text-ink leading-snug">
+                      {tool.title}
+                    </h2>
+                    <p class="mt-2 text-sm text-ink-secondary leading-relaxed">
+                      {tool.summary}
+                    </p>
+                  </div>
+
+                  <div class="pt-3 border-t border-line/70 flex items-center justify-between gap-2.5">
+                    <span class="text-sm font-semibold" style={`color: ${category.palette.accentHex}`}>
+                      Abrir herramienta
+                    </span>
+                    <svg
+                      class="w-4 h-4 group-hover:translate-x-1 transition-transform"
+                      style={`color: ${category.palette.accentHex}`}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </div>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div class="rounded-2xl border border-line bg-surface p-8 text-center">
+              <h2 class="text-lg font-semibold text-ink">
+                Nuevas herramientas en preparación para {category.shortName}
+              </h2>
+              <p class="mt-1.5 text-sm text-ink-muted max-w-md mx-auto">
+                Estamos incorporando calculadoras y generadores verificados en esta categoría. Mientras tanto, explora el resto del directorio.
+              </p>
+              <a href="/" class="pk-btn-secondary mt-5 text-sm">
+                Volver al directorio completo
+              </a>
+            </div>
+          )
+        }
+      </section>
+
+      <AdSlot slotId={`category-${category.slug}`} format="horizontal" />
+
+      <CtaBanner
+        title={baseCta.title}
+        description={baseCta.description}
+        buttonText={baseCta.buttonText}
+        trackedUrl={trackedCtaUrl}
+        sourcePreset={presetKey}
+        toolSlug={`categoria-${category.slug}`}
+        note={baseCta.note}
+      />
+
+      <!-- Otras categorías con su propia identidad cromática -->
+      <section class="mt-12 pt-10 border-t border-line min-w-0" aria-labelledby="other-cats-heading">
+        <h2 id="other-cats-heading" class="text-lg font-bold text-ink mb-4">
+          Explorar otras áreas del negocio
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 min-w-0">
+          {
+            otherCategories.map((other) => (
+              <a
+                href={`/categoria/${other.slug}/`}
+                data-cat-theme={other.slug}
+                class="pk-card-hover rounded-xl border border-line bg-surface p-4 flex flex-col justify-between gap-2.5 min-w-0"
+              >
+                <div class="flex items-center gap-2.5">
+                  <span
+                    class:list={[
+                      'w-8 h-8 rounded-lg flex items-center justify-center shrink-0',
+                      other.palette.iconBg,
+                    ]}
+                    aria-hidden="true"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      {other.iconPaths.map((d) => <path d={d} />)}
+                    </svg>
+                  </span>
+                  <div class="font-bold text-sm text-ink">{other.shortName}</div>
+                </div>
+                <p class="text-xs text-ink-muted line-clamp-2">{other.description}</p>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

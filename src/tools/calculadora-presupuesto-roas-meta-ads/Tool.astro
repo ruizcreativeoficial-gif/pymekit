@@ -1,0 +1,262 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <!-- Entradas -->
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="ads-budget" class="pk-label">Presupuesto mensual en anuncios</label>
+        <input
+          id="ads-budget"
+          type="number"
+          min="1"
+          step="any"
+          value="500"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">En tu moneda local o USD.</p>
+      </div>
+
+      <div class="min-w-0">
+        <label for="ads-aov" class="pk-label">Ticket promedio de venta</label>
+        <input
+          id="ads-aov"
+          type="number"
+          min="1"
+          step="any"
+          value="65"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Facturación media por pedido o cliente cerrado.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="ads-margin" class="pk-label">Margen bruto (%)</label>
+        <input
+          id="ads-margin"
+          type="number"
+          min="5"
+          max="100"
+          step="1"
+          value="50"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Antes de publicidad.</p>
+      </div>
+
+      <div class="min-w-0">
+        <label for="ads-cpc" class="pk-label">Costo por clic (CPC)</label>
+        <input
+          id="ads-cpc"
+          type="number"
+          min="0.01"
+          step="0.05"
+          value="0.35"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Ej: 0,25 a 0,80 USD.</p>
+      </div>
+
+      <div class="min-w-0">
+        <label for="ads-cvr" class="pk-label">Conversión web (%)</label>
+        <input
+          id="ads-cvr"
+          type="number"
+          min="0.1"
+          max="50"
+          step="0.1"
+          value="2.0"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">% de visitas que compran.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Salidas con medidor visual de ROAS -->
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-gradient-to-b from-orange-50/55 via-panel/65 to-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4 min-w-0">
+      <div
+        id="ads-hero-card"
+        class="rounded-xl border border-orange-200 bg-surface p-4 sm:p-5 shadow-2xs min-w-0"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-orange-800">ROAS proyectado</span>
+          <span
+            id="ads-viability-badge"
+            class="inline-flex items-center rounded-md bg-positive-soft border border-positive-border px-2 py-0.5 text-[11px] font-semibold text-positive shrink-0"
+          >
+            Campaña rentable
+          </span>
+        </div>
+        <output
+          id="ads-out-roas"
+          class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums"
+        >
+          3,71x
+        </output>
+
+        <!-- Indicador visual ROAS Proyectado vs Punto de Equilibrio -->
+        <div class="mt-3">
+          <div class="h-2.5 w-full rounded-full bg-slate-200 overflow-hidden relative">
+            <div
+              id="ads-roas-fill"
+              class="h-full rounded-full bg-gradient-to-r from-orange-500 to-emerald-500"
+              style="width: 74%"
+            />
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-[11px] text-ink-muted">
+            <span>ROAS mínimo equilibrio:</span>
+            <strong id="ads-out-breakeven-roas" class="font-mono font-semibold text-ink tabular-nums">
+              2,00x
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+          <dt class="text-ink-secondary">CPA máximo permitido</dt>
+          <dd id="ads-out-max-cpa" class="font-mono font-semibold text-ink tabular-nums">
+            $32,50
+          </dd>
+        </div>
+
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+          <dt class="text-ink-secondary">CPA proyectado actual</dt>
+          <dd id="ads-out-est-cpa" class="font-mono font-semibold text-orange-700 tabular-nums">
+            $17,50
+          </dd>
+        </div>
+
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+          <dt class="text-ink-secondary">Visitas / Ventas estimadas</dt>
+          <dd id="ads-out-volume" class="font-mono font-semibold text-ink tabular-nums text-right">
+            1.428 clics · 28,6 ventas
+          </dd>
+        </div>
+
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+          <dt class="text-ink-secondary">Facturación bruta estimada</dt>
+          <dd id="ads-out-revenue" class="font-mono font-semibold text-ink tabular-nums">
+            $1.857,14
+          </dd>
+        </div>
+
+        <div class="px-4 py-3 flex items-center justify-between gap-2 bg-emerald-50/55">
+          <dt class="font-semibold text-ink">Utilidad limpia (post anuncios)</dt>
+          <dd id="ads-out-net-profit" class="font-mono font-bold text-positive tabular-nums">
+            +$428,57
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<script>
+  const budgetEl = document.getElementById('ads-budget') as HTMLInputElement | null;
+  const aovEl = document.getElementById('ads-aov') as HTMLInputElement | null;
+  const marginEl = document.getElementById('ads-margin') as HTMLInputElement | null;
+  const cpcEl = document.getElementById('ads-cpc') as HTMLInputElement | null;
+  const cvrEl = document.getElementById('ads-cvr') as HTMLInputElement | null;
+
+  const heroCard = document.getElementById('ads-hero-card');
+  const roasFill = document.getElementById('ads-roas-fill');
+  const badgeEl = document.getElementById('ads-viability-badge');
+  const outRoas = document.getElementById('ads-out-roas');
+  const outBreakevenRoas = document.getElementById('ads-out-breakeven-roas');
+  const outMaxCpa = document.getElementById('ads-out-max-cpa');
+  const outEstCpa = document.getElementById('ads-out-est-cpa');
+  const outVolume = document.getElementById('ads-out-volume');
+  const outRevenue = document.getElementById('ads-out-revenue');
+  const outNetProfit = document.getElementById('ads-out-net-profit');
+
+  let isInitial = true;
+
+  const numFmt = new Intl.NumberFormat('es-ES', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const intFmt = new Intl.NumberFormat('es-ES', {
+    maximumFractionDigits: 0,
+  });
+  const oneDecFmt = new Intl.NumberFormat('es-ES', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+
+  function updateAdsCalc() {
+    const budget = Math.max(0, parseFloat(budgetEl?.value || '0') || 0);
+    const aov = Math.max(0, parseFloat(aovEl?.value || '0') || 0);
+    const marginRatio = Math.min(1, Math.max(0.01, (parseFloat(marginEl?.value || '50') || 50) / 100));
+    const cpc = Math.max(0.01, parseFloat(cpcEl?.value || '0.35') || 0.35);
+    const cvrRatio = Math.min(1, Math.max(0.0001, (parseFloat(cvrEl?.value || '2') || 2) / 100));
+
+    const breakevenRoas = 1 / marginRatio;
+    const maxCpa = aov * marginRatio;
+
+    const clicks = budget / cpc;
+    const sales = clicks * cvrRatio;
+    const revenue = sales * aov;
+    const projectedRoas = budget > 0 ? revenue / budget : 0;
+    const estCpa = sales > 0 ? budget / sales : 0;
+
+    const grossMarginDollars = revenue * marginRatio;
+    const netProfit = grossMarginDollars - budget;
+
+    const ratioToBreakeven = breakevenRoas > 0 ? (projectedRoas / (breakevenRoas * 2)) * 100 : 0;
+    const fillPct = Math.max(8, Math.min(100, ratioToBreakeven));
+
+    if (roasFill) {
+      roasFill.style.width = `${fillPct}%`;
+      roasFill.className =
+        netProfit >= 0
+          ? 'h-full rounded-full bg-gradient-to-r from-orange-500 to-emerald-500'
+          : 'h-full rounded-full bg-amber-500';
+    }
+
+    if (outRoas) outRoas.textContent = `${numFmt.format(projectedRoas)}x`;
+    if (outBreakevenRoas) outBreakevenRoas.textContent = `${numFmt.format(breakevenRoas)}x`;
+    if (outMaxCpa) outMaxCpa.textContent = `$${numFmt.format(maxCpa)}`;
+    if (outEstCpa) outEstCpa.textContent = `$${numFmt.format(estCpa)}`;
+    if (outVolume) {
+      outVolume.textContent = `${intFmt.format(Math.floor(clicks))} clics · ${oneDecFmt.format(sales)} ventas`;
+    }
+    if (outRevenue) outRevenue.textContent = `$${numFmt.format(revenue)}`;
+
+    if (outNetProfit) {
+      const sign = netProfit > 0 ? '+' : netProfit < 0 ? '-' : '';
+      outNetProfit.textContent = `${sign}$${numFmt.format(Math.abs(netProfit))}`;
+      outNetProfit.className =
+        netProfit >= 0
+          ? 'font-mono font-bold text-positive tabular-nums'
+          : 'font-mono font-bold text-red-600 tabular-nums';
+    }
+
+    if (badgeEl) {
+      if (netProfit > 0) {
+        badgeEl.textContent = 'Campaña rentable';
+        badgeEl.className =
+          'inline-flex items-center rounded-md bg-positive-soft border border-positive-border px-2 py-0.5 text-[11px] font-semibold text-positive shrink-0';
+      } else {
+        badgeEl.textContent = 'Bajo equilibrio (pérdida)';
+        badgeEl.className =
+          'inline-flex items-center rounded-md bg-warning-soft border border-amber-300 px-2 py-0.5 text-[11px] font-semibold text-warning shrink-0';
+      }
+    }
+
+    if (!isInitial && heroCard) {
+      heroCard.classList.remove('pk-pulse-once');
+      void heroCard.offsetWidth;
+      heroCard.classList.add('pk-pulse-once');
+    }
+    isInitial = false;
+  }
+
+  [budgetEl, aovEl, marginEl, cpcEl, cvrEl].forEach((el) => {
+    el?.addEventListener('input', updateAdsCalc);
+  });
+
+  updateAdsCalc();
+</script>

@@ -1,0 +1,41 @@
+slug,keyword,category,country_focus,cta_preset,priority,status
+generador-link-whatsapp-inmobiliarias,Generador de link y mensajes de WhatsApp para inmobiliarias y agentes,whatsapp,LATAM y España,jason,1,pending
+generador-recordatorios-pago-whatsapp,Generador de mensajes de cobro y recordatorio de pago por WhatsApp,whatsapp,LATAM y España,jason,1,pending
+generador-link-whatsapp-gimnasios,Generador de mensajes y links de WhatsApp para gimnasios y centros deportivos,whatsapp,LATAM y España,jason,1,pending
+generador-mensajes-confirmacion-turnos-whatsapp,Generador de confirmación de citas y turnos por WhatsApp para clínicas y estéticas,whatsapp,LATAM y España,jason,1,pending
+generador-respuestas-rapidas-whatsapp-business,Generador de respuestas rápidas comerciales para WhatsApp Business,whatsapp,LATAM y España,jason,2,pending
+generador-link-whatsapp-restaurantes-reservas,Generador de enlace de reservas y pedidos por WhatsApp para restaurantes,whatsapp,LATAM y España,jason,2,pending
+generador-mensajes-recuperar-carritos-whatsapp,Generador de mensajes de WhatsApp para recuperar carritos abandonados,whatsapp,LATAM y España,ruiz-creative,2,pending
+generador-mensaje-bienvenida-whatsapp-business,Generador de mensaje de bienvenida y ausencia para WhatsApp Business,whatsapp,LATAM y España,jason,2,pending
+calculadora-comisiones-mercado-pago-argentina,Calculadora de comisiones e impuestos de Mercado Pago Argentina (link QR y Point),finanzas,Argentina,jason,1,pending
+calculadora-comisiones-mercado-pago-mexico,Calculadora de comisiones de Mercado Pago México y meses sin intereses,finanzas,México,jason,1,pending
+calculadora-comisiones-mercado-pago-colombia,Calculadora de comisiones y retenciones de Mercado Pago Colombia,finanzas,Colombia,jason,1,pending
+calculadora-punto-equilibrio-negocio,Calculadora de punto de equilibrio mensual en unidades y facturación para pymes,finanzas,LATAM y España,jason,1,pending
+calculadora-iva-incluido-desglosar,Calculadora de IVA para sumar o desglosar impuestos (España 21% México 16% Colombia 19% Argentina 21%),finanzas,LATAM y España,jason,1,pending
+calculadora-precio-hora-freelance-agencia,Calculadora de tarifa por hora rentable para freelancers consultores y agencias,finanzas,LATAM y España,ruiz-creative,1,pending
+calculadora-morosidad-intereses-cuotas,Calculadora de recargo por mora e intereses diarios en cuotas vencidas,finanzas,LATAM y España,jason,1,pending
+calculadora-descuento-pronto-pago,Calculadora de descuento máximo por pronto pago o pago en efectivo sin perder margen,finanzas,LATAM y España,jason,2,pending
+calculadora-comisiones-paypal-latam-espana,Calculadora de comisiones PayPal para recibir y enviar pagos comerciales,finanzas,LATAM y España,ruiz-creative,1,pending
+calculadora-comisiones-stripe-espana-mexico,Calculadora de comisiones de Stripe por cobro con tarjeta en España y México,finanzas,España y México,ruiz-creative,1,pending
+generador-enlaces-utm-campanas,Generador de URLs con parámetros UTM para Google Analytics Meta Ads y WhatsApp,marketing,LATAM y España,ruiz-creative,1,pending
+calculadora-costo-por-lead-cpl-inmobiliarias,Calculadora de Costo por Lead (CPL) y presupuesto publicitario para servicios e inmobiliarias,marketing,LATAM y España,ruiz-creative,1,pending
+calculadora-tasa-conversion-landing-page,Calculadora de impacto de tasa de conversión web en ventas y facturación,marketing,LATAM y España,ruiz-creative,1,pending
+calculadora-cac-ltv-suscripciones,Calculadora de CAC y LTV para gimnasios academias y negocios por suscripción,marketing,LATAM y España,jason,1,pending
+calculadora-roi-email-marketing,Calculadora de retorno de inversión (ROI) en campañas de Email Marketing,marketing,LATAM y España,ruiz-creative,2,pending
+calculadora-presupuesto-google-ads-pymes,Calculadora de clics prospectos y presupuesto mensual para Google Ads Búsqueda,marketing,LATAM y España,ruiz-creative,1,pending
+simulador-embudo-ventas-b2b,Simulador de embudo de ventas B2B desde visitas web hasta cierres comerciales,marketing,LATAM y España,ruiz-creative,2,pending
+calculadora-ctr-cpm-anuncios,Calculadora de CPM CPC y CTR para auditar campañas digitales,marketing,LATAM y España,ruiz-creative,2,pending
+calculadora-promociones-2x1-3x2-segunda-unidad,Calculadora de rentabilidad real en promos 2x1 3x2 y 50% en la segunda unidad,ecommerce,LATAM y España,ruiz-creative,1,pending
+calculadora-precio-venta-mercado-libre,Calculadora de costos fijos y margen real para publicar en marketplaces,ecommerce,LATAM,ruiz-creative,1,pending
+calculadora-peso-volumetrico-envios,Calculadora de peso volumétrico para paquetería y envíos de e-commerce,ecommerce,LATAM y España,ruiz-creative,2,pending
+calculadora-tasa-abandono-carrito,Calculadora de ingresos perdidos y recuperables por abandono de carrito online,ecommerce,LATAM y España,ruiz-creative,1,pending
+calculadora-descuento-volumen-mayorista,Calculadora de escalas de descuento por volumen para ventas mayoristas B2B,ecommerce,LATAM y España,ruiz-creative,2,pending
+calculadora-costo-packaging-unitario,Calculadora de incidencia de packaging etiquetas y devoluciones por pedido,ecommerce,LATAM y España,ruiz-creative,2,pending
+generador-terminos-condiciones-tienda-online,Generador de Términos y Condiciones de venta para tiendas online y servicios,legal,LATAM y España,hostinger,1,pending
+generador-politica-cookies-rgpd,Generador de Política de Cookies para sitios web en España (RGPD) y Latinoamérica,legal,España y LATAM,hostinger,1,pending
+generador-politica-devoluciones-cambios,Generador de Política de Cambios Devoluciones y Garantías para comercios,legal,LATAM y España,ruiz-creative,1,pending
+generador-aviso-legal-web-espana,Generador de Aviso Legal LSSI-CE para páginas web de autónomos y pymes en España,legal,España,hostinger,1,pending
+generador-presupuesto-comercial-servicios,Generador rápido de presupuesto y cotización formal para clientes B2B listo para imprimir,legal,LATAM y España,ruiz-creative,1,pending
+generador-recibo-pago-comprobante,Generador de recibo de pago simple para alquileres cuotas y servicios,legal,LATAM y España,jason,1,pending
+generador-contrato-prestacion-servicios-base,Generador de borrador de acuerdo de prestación de servicios profesionales,legal,LATAM y España,ruiz-creative,2,pending
+generador-reglamento-interno-gimnasio-academia,Generador de normas de convivencia y condiciones de pago de cuota para gimnasios y academias,legal,LATAM y España,jason,2,pending

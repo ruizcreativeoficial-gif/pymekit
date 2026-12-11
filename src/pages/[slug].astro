@@ -1,0 +1,23 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { getAllTools, type RegisteredTool } from '@/data/tools-registry';
+
+export function getStaticPaths() {
+  const tools = getAllTools();
+  return tools.map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+interface Props {
+  tool: RegisteredTool;
+}
+
+const { tool } = Astro.props;
+const ToolComponent = tool.Component;
+---
+
+<ToolLayout tool={tool}>
+  <ToolComponent />
+</ToolLayout>

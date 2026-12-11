@@ -1,0 +1,227 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import AdSlot from '@/components/AdSlot.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import FaqAccordion from '@/components/FaqAccordion.astro';
+import RelatedTools from '@/components/RelatedTools.astro';
+import { CATEGORIES } from '@/data/categories';
+import type { RegisteredTool } from '@/data/tools-registry';
+
+interface Props {
+  tool: RegisteredTool;
+}
+
+const { tool } = Astro.props;
+const category = CATEGORIES[tool.category];
+const siteOrigin = Astro.site ? Astro.site.origin : 'https://pymekit.tech';
+const toolUrl = `${siteOrigin}/${tool.slug}/`;
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: tool.title,
+  url: toolUrl,
+  description: tool.seoDescription,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'All',
+  inLanguage: 'es',
+  isAccessibleForFree: true,
+  datePublished: tool.createdAt,
+  ...(tool.updatedAt ? { dateModified: tool.updatedAt } : {}),
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  creator: {
+    '@type': 'Organization',
+    name: 'PymeKit',
+    url: siteOrigin,
+  },
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Inicio',
+      item: `${siteOrigin}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: category.name,
+      item: `${siteOrigin}/categoria/${category.slug}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: tool.shortTitle,
+      item: toolUrl,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={tool.seoTitle}
+  description={tool.seoDescription}
+  canonicalPath={`/${tool.slug}/`}
+>
+  <Fragment slot="head">
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(webAppSchema)}
+    />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(breadcrumbSchema)}
+    />
+  </Fragment>
+
+  <div data-cat-theme={tool.category} class="pk-tool-wash min-w-0">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-7 sm:pt-10 pb-6 min-w-0">
+      <!-- Breadcrumb + insignia cromática de categoría -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pk-enter">
+        <nav aria-label="Ruta de navegación" class="min-w-0">
+          <ol class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-ink-muted">
+            <li>
+              <a href="/" class="hover:text-ink transition-colors">Inicio</a>
+            </li>
+            <li aria-hidden="true" class="text-line-strong">/</li>
+            <li>
+              <a
+                href={`/categoria/${category.slug}/`}
+                class="inline-flex items-center gap-1.5 font-semibold hover:underline underline-offset-4"
+                style={`color: ${category.palette.accentHex}`}
+              >
+                {category.shortName}
+              </a>
+            </li>
+            <li aria-hidden="true" class="text-line-strong">/</li>
+            <li class="text-ink-secondary font-medium truncate max-w-[210px] sm:max-w-none" aria-current="page">
+              {tool.shortTitle}
+            </li>
+          </ol>
+        </nav>
+
+        <span class="pk-tool-badge inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold">
+          <svg
+            class="w-3.5 h-3.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            {category.iconPaths.map((d) => <path d={d} />)}
+          </svg>
+          <span>{category.name}</span>
+        </span>
+      </div>
+
+      <!-- Cabecera de la herramienta -->
+      <header class="mb-7 pk-enter">
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-ink leading-tight">
+          {tool.title}
+        </h1>
+        <p class="mt-2.5 text-base sm:text-lg text-ink-secondary max-w-[68ch] leading-relaxed">
+          {tool.summary}
+        </p>
+      </header>
+
+      <!-- Mesa de trabajo con acento cromático propio de la categoría -->
+      <section
+        aria-label="Herramienta interactiva"
+        class="pk-enter-delay-1 rounded-2xl border border-line-strong bg-surface shadow-sm overflow-hidden min-w-0"
+      >
+        <div class="h-1.5 w-full pk-tool-bar" aria-hidden="true" />
+        <slot />
+      </section>
+
+      <!-- Slot AdSense post-herramienta (CLS = 0) -->
+      <AdSlot slotId={`tool-top-${tool.category}`} format="horizontal" />
+
+      <!-- Guía editorial práctica y casos reales -->
+      <article class="mt-10 pt-10 border-t border-line min-w-0 pk-enter-delay-2">
+        <h2 class="text-xl sm:text-2xl font-bold text-ink mb-4">
+          {tool.editorial.heading}
+        </h2>
+
+        <div class="space-y-4 text-[15px] sm:text-base text-ink-secondary leading-relaxed max-w-[72ch]">
+          {tool.editorial.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+
+        {
+          tool.editorial.formulaOrLogic && (
+            <div class="mt-6 rounded-xl border border-line bg-surface px-5 py-4 max-w-[72ch] min-w-0 shadow-2xs">
+              <div class="text-xs font-semibold mb-1.5" style={`color: ${category.palette.accentHex}`}>
+                Fórmula o criterio aplicado
+              </div>
+              <code class="block font-mono text-xs sm:text-sm text-ink pk-safe-token">
+                {tool.editorial.formulaOrLogic}
+              </code>
+            </div>
+          )
+        }
+
+        <!-- Casos prácticos reales -->
+        <div class="mt-9 min-w-0">
+          <h3 class="text-lg font-bold text-ink mb-4">
+            Ejemplos aplicados en negocios reales
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
+            {
+              tool.editorial.practicalExamples.map((example) => (
+                <div class="pk-card-hover rounded-xl border border-line bg-surface p-5 flex flex-col justify-between gap-3 min-w-0">
+                  <div class="min-w-0">
+                    <h4 class="font-semibold text-[15px] text-ink">
+                      {example.title}
+                    </h4>
+                    <p class="mt-1.5 text-sm text-ink-secondary leading-relaxed">
+                      {example.scenario}
+                    </p>
+                  </div>
+                  <div
+                    class:list={[
+                      'rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-mono border pk-safe-token',
+                      category.palette.badgeBg,
+                      category.palette.badgeText,
+                    ]}
+                  >
+                    {example.result}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </article>
+
+      <!-- Recomendación contextual nativa (con vista previa en vivo, separada de los anuncios) -->
+      <CtaBanner
+        title={tool.resolvedCta.title}
+        description={tool.resolvedCta.description}
+        buttonText={tool.resolvedCta.buttonText}
+        trackedUrl={tool.resolvedCta.trackedUrl}
+        sourcePreset={tool.resolvedCta.sourcePreset}
+        toolSlug={tool.slug}
+        note={tool.resolvedCta.note}
+      />
+
+      <!-- Preguntas frecuentes con JSON-LD FAQPage -->
+      <FaqAccordion faqs={tool.faqs} />
+
+      <!-- Segundo slot publicitario discreto al cierre -->
+      <AdSlot slotId={`tool-bottom-${tool.category}`} format="horizontal" />
+
+      <!-- Enlazado interno automático por categoría -->
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </div>
+  </div>
+</BaseLayout>

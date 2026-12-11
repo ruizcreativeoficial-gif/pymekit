@@ -1,0 +1,11 @@
+{
+  "name": "pymekit-external-dashboard",
+  "version": "1.0.0",
+  "description": "Panel externo privado e independiente para monitorear producción diaria de herramientas (n8n), visitas e ingresos de PymeKit.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  }
+}

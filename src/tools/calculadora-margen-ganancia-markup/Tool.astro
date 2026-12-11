@@ -1,0 +1,339 @@
+---
+const taxPresets = [
+  { value: '0', label: 'Sin IVA (0%)' },
+  { value: '16', label: 'IVA 16% (México)' },
+  { value: '18', label: 'IGV 18% (Perú)' },
+  { value: '19', label: 'IVA 19% (Colombia / Chile)' },
+  { value: '21', label: 'IVA 21% (España / Argentina)' },
+  { value: '22', label: 'IVA 22% (Uruguay)' },
+];
+---
+
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <!-- Entradas -->
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <span class="pk-label">¿Qué deseas calcular?</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="group" aria-label="Modo de cálculo">
+        <button
+          type="button"
+          data-margin-mode="from-margin"
+          aria-pressed="true"
+          class="mode-btn rounded-xl border border-blue-600 bg-blue-600 text-white shadow-xs px-4 py-2.5 text-sm font-semibold text-left transition-all cursor-pointer"
+        >
+          Precio ideal según margen
+        </button>
+        <button
+          type="button"
+          data-margin-mode="from-price"
+          aria-pressed="false"
+          class="mode-btn rounded-xl border border-line bg-canvas text-ink-secondary hover:border-blue-300 hover:text-blue-800 px-4 py-2.5 text-sm font-medium text-left transition-all cursor-pointer"
+        >
+          Margen real según mi precio
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="mg-cost" class="pk-label">Costo unitario directo (sin IVA)</label>
+        <input
+          id="mg-cost"
+          type="number"
+          min="0"
+          step="any"
+          value="1000"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Mercadería + packaging + envío directo.</p>
+      </div>
+
+      <div id="mg-target-margin-wrap" class="min-w-0">
+        <label for="mg-margin" class="pk-label">Margen de ganancia deseado (%)</label>
+        <input
+          id="mg-margin"
+          type="number"
+          min="1"
+          max="99"
+          step="0.5"
+          value="35"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Porcentaje limpio sobre el precio de venta (1% a 99%).</p>
+      </div>
+
+      <div id="mg-current-price-wrap" class="min-w-0" hidden>
+        <label for="mg-price" class="pk-label">Precio de venta actual (sin IVA)</label>
+        <input
+          id="mg-price"
+          type="number"
+          min="0"
+          step="any"
+          value="1500"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Lo que cobras hoy antes de impuestos.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="mg-tax" class="pk-label">Impuesto / IVA aplicable</label>
+        <select id="mg-tax" class="pk-input">
+          {taxPresets.map((t) => <option value={t.value}>{t.label}</option>)}
+        </select>
+      </div>
+
+      <div class="min-w-0">
+        <label for="mg-units" class="pk-label">Unidades estimadas por mes</label>
+        <input
+          id="mg-units"
+          type="number"
+          min="1"
+          step="1"
+          value="50"
+          class="pk-input font-mono tabular-nums"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultados en vivo con barra visual de composición -->
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-gradient-to-b from-blue-50/55 via-panel/65 to-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4 min-w-0">
+      <div
+        id="mg-hero-card"
+        class="rounded-xl border border-blue-200 bg-surface p-4 sm:p-5 shadow-2xs min-w-0"
+      >
+        <span id="mg-primary-label" class="block text-xs font-semibold text-blue-700">
+          Precio de venta recomendado (sin IVA)
+        </span>
+        <output
+          id="mg-out-net-price"
+          class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums"
+        >
+          $1.538,46
+        </output>
+
+        <!-- Barra visual dinámica Costo vs. Ganancia -->
+        <div class="mt-3.5">
+          <div class="h-2.5 w-full rounded-full bg-slate-200 overflow-hidden flex">
+            <div
+              id="mg-bar-cost"
+              class="h-full bg-slate-400 transition-transform duration-200 origin-left"
+              style="width: 65%"
+            />
+            <div
+              id="mg-bar-profit"
+              class="h-full bg-emerald-500 transition-transform duration-200 origin-right"
+              style="width: 35%"
+            />
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-[11px] font-medium text-ink-muted">
+            <span class="inline-flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-slate-400" aria-hidden="true" />
+              <span id="mg-bar-cost-label">Costo 65%</span>
+            </span>
+            <span class="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
+              <span id="mg-bar-profit-label">Ganancia 35%</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-line flex items-center justify-between text-xs sm:text-sm">
+          <span class="text-ink-muted">Precio final con IVA:</span>
+          <strong id="mg-out-gross-price" class="font-mono font-semibold text-ink tabular-nums">
+            $1.538,46
+          </strong>
+        </div>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+          <dt class="text-ink-secondary">Ganancia neta por unidad</dt>
+          <dd id="mg-out-unit-profit" class="font-mono font-semibold text-positive tabular-nums">
+            $538,46
+          </dd>
+        </div>
+
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+          <dt class="text-ink-secondary">Margen real sobre venta</dt>
+          <dd id="mg-out-real-margin" class="font-mono font-semibold text-blue-700 tabular-nums">
+            35,00%
+          </dd>
+        </div>
+
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+          <dt class="text-ink-secondary">Recargo sobre costo (Markup)</dt>
+          <dd id="mg-out-markup" class="font-mono font-semibold text-ink tabular-nums">
+            +53,85%
+          </dd>
+        </div>
+
+        <div class="px-4 py-3 flex items-center justify-between gap-2 bg-emerald-50/55">
+          <dt class="font-semibold text-ink">Ganancia mensual proyectada</dt>
+          <dd id="mg-out-monthly-profit" class="font-mono font-bold text-positive tabular-nums">
+            $26.923,08
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <button type="button" id="mg-copy-summary" class="pk-btn-primary w-full text-sm">
+      Copiar resumen de precios
+    </button>
+  </div>
+</div>
+
+<script>
+  const modeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-margin-mode]'));
+  const costEl = document.getElementById('mg-cost') as HTMLInputElement | null;
+  const marginEl = document.getElementById('mg-margin') as HTMLInputElement | null;
+  const priceEl = document.getElementById('mg-price') as HTMLInputElement | null;
+  const taxEl = document.getElementById('mg-tax') as HTMLSelectElement | null;
+  const unitsEl = document.getElementById('mg-units') as HTMLInputElement | null;
+
+  const targetMarginWrap = document.getElementById('mg-target-margin-wrap');
+  const currentPriceWrap = document.getElementById('mg-current-price-wrap');
+
+  const heroCard = document.getElementById('mg-hero-card');
+  const outNetPrice = document.getElementById('mg-out-net-price');
+  const outGrossPrice = document.getElementById('mg-out-gross-price');
+  const outUnitProfit = document.getElementById('mg-out-unit-profit');
+  const outRealMargin = document.getElementById('mg-out-real-margin');
+  const outMarkup = document.getElementById('mg-out-markup');
+  const outMonthlyProfit = document.getElementById('mg-out-monthly-profit');
+
+  const barCost = document.getElementById('mg-bar-cost');
+  const barProfit = document.getElementById('mg-bar-profit');
+  const barCostLabel = document.getElementById('mg-bar-cost-label');
+  const barProfitLabel = document.getElementById('mg-bar-profit-label');
+
+  const copyBtn = document.getElementById('mg-copy-summary') as HTMLButtonElement | null;
+
+  let mode: 'from-margin' | 'from-price' = 'from-margin';
+  let summaryText = '';
+  let isInitial = true;
+
+  const moneyFmt = new Intl.NumberFormat('es-ES', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  function fmtMoney(val: number): string {
+    if (!Number.isFinite(val)) return '—';
+    return `$${moneyFmt.format(val)}`;
+  }
+
+  function fmtPct(val: number, sign = false): string {
+    if (!Number.isFinite(val)) return '—';
+    const prefix = sign && val > 0 ? '+' : '';
+    return `${prefix}${moneyFmt.format(val)}%`;
+  }
+
+  function calculate() {
+    const cost = Math.max(0, parseFloat(costEl?.value || '0') || 0);
+    const taxRate = Math.max(0, parseFloat(taxEl?.value || '0') || 0) / 100;
+    const units = Math.max(1, parseInt(unitsEl?.value || '1', 10) || 1);
+
+    let netPrice = 0;
+    let realMarginPct = 0;
+
+    if (mode === 'from-margin') {
+      const desiredMargin = Math.min(99.5, Math.max(0, parseFloat(marginEl?.value || '0') || 0));
+      netPrice = desiredMargin >= 100 ? 0 : cost / (1 - desiredMargin / 100);
+      realMarginPct = desiredMargin;
+    } else {
+      netPrice = Math.max(0, parseFloat(priceEl?.value || '0') || 0);
+      realMarginPct = netPrice > 0 ? ((netPrice - cost) / netPrice) * 100 : 0;
+    }
+
+    const grossPrice = netPrice * (1 + taxRate);
+    const unitProfit = netPrice - cost;
+    const markupPct = cost > 0 ? ((netPrice - cost) / cost) * 100 : 0;
+    const monthlyProfit = unitProfit * units;
+
+    const clampedProfitShare = Math.max(0, Math.min(100, realMarginPct));
+    const clampedCostShare = 100 - clampedProfitShare;
+
+    if (barCost) barCost.style.width = `${clampedCostShare}%`;
+    if (barProfit) {
+      barProfit.style.width = `${clampedProfitShare}%`;
+      barProfit.className =
+        unitProfit >= 0 ? 'h-full bg-emerald-500' : 'h-full bg-red-500';
+    }
+    if (barCostLabel) barCostLabel.textContent = `Costo ${Math.round(clampedCostShare)}%`;
+    if (barProfitLabel) {
+      barProfitLabel.textContent =
+        unitProfit >= 0
+          ? `Ganancia ${Math.round(clampedProfitShare)}%`
+          : 'Precio bajo costo';
+    }
+
+    if (outNetPrice) outNetPrice.textContent = fmtMoney(netPrice);
+    if (outGrossPrice) outGrossPrice.textContent = fmtMoney(grossPrice);
+    if (outUnitProfit) {
+      outUnitProfit.textContent = fmtMoney(unitProfit);
+      outUnitProfit.className =
+        unitProfit >= 0
+          ? 'font-mono font-semibold text-positive tabular-nums'
+          : 'font-mono font-semibold text-red-600 tabular-nums';
+    }
+    if (outRealMargin) outRealMargin.textContent = fmtPct(realMarginPct);
+    if (outMarkup) outMarkup.textContent = fmtPct(markupPct, true);
+    if (outMonthlyProfit) outMonthlyProfit.textContent = fmtMoney(monthlyProfit);
+
+    if (!isInitial && heroCard) {
+      heroCard.classList.remove('pk-pulse-once');
+      void heroCard.offsetWidth;
+      heroCard.classList.add('pk-pulse-once');
+    }
+    isInitial = false;
+
+    summaryText = [
+      `Costo unitario: ${fmtMoney(cost)}`,
+      `Precio sin IVA: ${fmtMoney(netPrice)}`,
+      `Precio con IVA (${Math.round(taxRate * 100)}%): ${fmtMoney(grossPrice)}`,
+      `Ganancia por unidad: ${fmtMoney(unitProfit)}`,
+      `Margen real: ${fmtPct(realMarginPct)} | Markup: ${fmtPct(markupPct, true)}`,
+      `Ganancia mensual (${units} uds.): ${fmtMoney(monthlyProfit)}`,
+    ].join('\n');
+  }
+
+  for (const btn of modeBtns) {
+    btn.addEventListener('click', () => {
+      mode = (btn.dataset.marginMode as 'from-margin' | 'from-price') || 'from-margin';
+      for (const b of modeBtns) {
+        const active = b.dataset.marginMode === mode;
+        b.setAttribute('aria-pressed', String(active));
+        b.className = active
+          ? 'mode-btn rounded-xl border border-blue-600 bg-blue-600 text-white shadow-xs px-4 py-2.5 text-sm font-semibold text-left transition-all cursor-pointer'
+          : 'mode-btn rounded-xl border border-line bg-canvas text-ink-secondary hover:border-blue-300 hover:text-blue-800 px-4 py-2.5 text-sm font-medium text-left transition-all cursor-pointer';
+      }
+      if (targetMarginWrap) targetMarginWrap.hidden = mode !== 'from-margin';
+      if (currentPriceWrap) currentPriceWrap.hidden = mode !== 'from-price';
+      calculate();
+    });
+  }
+
+  [costEl, marginEl, priceEl, taxEl, unitsEl].forEach((el) => {
+    el?.addEventListener('input', calculate);
+    el?.addEventListener('change', calculate);
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    if (!summaryText) return;
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      copyBtn.textContent = '¡Resumen copiado!';
+      setTimeout(() => {
+        copyBtn.textContent = 'Copiar resumen de precios';
+      }, 2000);
+    } catch {
+      // Fallback silencioso
+    }
+  });
+
+  calculate();
+</script>

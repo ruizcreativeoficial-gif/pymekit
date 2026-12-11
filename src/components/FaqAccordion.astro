@@ -1,0 +1,73 @@
+---
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  faqs: FaqItem[];
+  heading?: string;
+}
+
+const { faqs, heading = 'Preguntas frecuentes' } = Astro.props;
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+
+{
+  faqs.length > 0 && (
+    <section class="my-12" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" class="text-xl sm:text-2xl font-bold text-ink mb-5">
+        {heading}
+      </h2>
+
+      <div class="rounded-xl border border-line bg-surface divide-y divide-line">
+        {faqs.map((faq, idx) => (
+          <details
+            name="pymekit-faq"
+            open={idx === 0}
+            class="group"
+          >
+            <summary class="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer select-none text-left font-semibold text-[15px] sm:text-base text-ink hover:bg-panel/50 transition-colors">
+              <span>{faq.question}</span>
+              <span
+                class="shrink-0 w-6 h-6 rounded-md border border-line bg-canvas flex items-center justify-center text-ink-muted group-open:rotate-45 transition-transform duration-150"
+                aria-hidden="true"
+              >
+                <svg
+                  class="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </span>
+            </summary>
+            <div class="px-5 pb-5 pt-1 text-sm sm:text-[15px] leading-relaxed text-ink-secondary max-w-[72ch]">
+              {faq.answer}
+            </div>
+          </details>
+        ))}
+      </div>
+
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(faqJsonLd)}
+      />
+    </section>
+  )
+}

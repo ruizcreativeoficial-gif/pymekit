@@ -1,0 +1,40 @@
+<!--
+  PLANTILLA BASE DE INTERFAZ Y LÓGICA CLIENT-SIDE (Tool.astro)
+  Importante: mantener siempre min-w-0 en columnas de grilla y .pk-safe-token en salidas con URLs o textos largos.
+-->
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="min-w-0">
+      <label for="tpl-input-a" class="pk-label">Monto base</label>
+      <input
+        id="tpl-input-a"
+        type="number"
+        value="1000"
+        class="pk-input font-mono tabular-nums"
+      />
+      <p class="pk-hint">Texto breve de ayuda para el usuario.</p>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="rounded-xl border border-line-strong bg-surface p-4 sm:p-5 min-w-0">
+      <span class="block text-xs font-semibold text-ink-muted">Resultado calculado</span>
+      <output id="tpl-output" class="mt-1 block font-mono text-2xl font-bold text-ink tabular-nums pk-safe-token">
+        $1.000,00
+      </output>
+    </div>
+  </div>
+</div>
+
+<script>
+  const inputA = document.getElementById('tpl-input-a') as HTMLInputElement | null;
+  const output = document.getElementById('tpl-output');
+
+  function update() {
+    const val = parseFloat(inputA?.value || '0') || 0;
+    if (output) output.textContent = `$${val.toFixed(2)}`;
+  }
+
+  inputA?.addEventListener('input', update);
+  update();
+</script>

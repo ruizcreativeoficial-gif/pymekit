@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>PymeKit Control — Dashboard Externo de Fábrica & Monetización</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!-- Pantalla de acceso privado (solo visible si DASHBOARD_PASSWORD está activa) -->
+    <div id="login-view" class="login-screen" hidden>
+      <div class="card login-box">
+        <div class="brand" style="margin-bottom: 1rem">
+          <span class="brand-mark">P</span>
+          <span>PymeKit Control</span>
+          <span class="brand-tag">Privado</span>
+        </div>
+        <h1 style="margin: 0 0 0.35rem; font-size: 1.25rem">Acceso al panel externo</h1>
+        <p style="margin: 0 0 1.15rem; font-size: 0.85rem; color: var(--ink-muted)">
+          Ingresa la clave configurada en <code>DASHBOARD_PASSWORD</code>.
+        </p>
+        <form id="login-form">
+          <label for="login-pass" class="label">Contraseña</label>
+          <input
+            id="login-pass"
+            type="password"
+            required
+            autocomplete="current-password"
+            class="input"
+            placeholder="••••••••••••"
+          />
+          <p id="login-error" hidden style="color: var(--danger); font-size: 0.8rem; margin: 0.5rem 0 0"></p>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.9rem">
+            Entrar al Dashboard
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Vista Principal del Dashboard Externo -->
+    <div id="app-view" hidden>
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <span class="brand-mark">P</span>
+            <span>PymeKit Control</span>
+            <span class="brand-tag">App Externa</span>
+          </div>
+
+          <div class="topbar-actions">
+            <span id="manifest-pill" class="status-pill">
+              <span class="status-dot"></span>
+              <span id="manifest-pill-text">Sincronizado</span>
+            </span>
+            <button type="button" id="refresh-btn" class="btn btn-ghost">Actualizar</button>
+            <button type="button" id="logout-btn" class="btn btn-ghost" hidden>Salir</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- 4 KPIs Principales -->
+        <section class="kpi-grid" aria-label="Indicadores principales">
+          <div class="card kpi-card">
+            <div class="kpi-bar" style="background: var(--blue)"></div>
+            <span class="kpi-label">Herramientas Publicadas</span>
+            <div id="kpi-total-tools" class="kpi-value">0</div>
+            <div class="kpi-sub">
+              <span>Fabricadas hoy:</span>
+              <strong id="kpi-tools-today" class="mono" style="color: var(--emerald)">+0</strong>
+            </div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-bar" style="background: var(--teal)"></div>
+            <span class="kpi-label">Producción n8n (30 días)</span>
+            <div id="kpi-tools-30d" class="kpi-value">0</div>
+            <div class="kpi-sub">
+              <span>Últimos 7 días:</span>
+              <strong id="kpi-tools-7d" class="mono">0 herramientas</strong>
+            </div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-bar" style="background: var(--orange)"></div>
+            <span class="kpi-label">Visitas (30 días)</span>
+            <div id="kpi-visits-30d" class="kpi-value">0</div>
+            <div class="kpi-sub">
+              <span id="kpi-visits-source">Visitas hoy:</span>
+              <strong id="kpi-visits-today" class="mono">0</strong>
+            </div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-bar" style="background: var(--emerald)"></div>
+            <span class="kpi-label">Ingresos del Mes (USD)</span>
+            <div id="kpi-rev-month" class="kpi-value" style="color: var(--emerald)">$0.00</div>
+            <div class="kpi-sub">
+              <span>MRR Recurrente:</span>
+              <strong id="kpi-rev-mrr" class="mono">$0.00/mes</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Termómetro de Escenarios de Monetización -->
+        <section class="card scenario-card" aria-labelledby="scenario-title">
+          <div class="section-head">
+            <div>
+              <h2 id="scenario-title" class="section-title">Progreso de Monetización Mensual</h2>
+              <span id="scenario-status-label" class="section-subtitle">Cargando escenario...</span>
+            </div>
+            <div class="mono" style="font-size: 0.82rem; color: var(--ink-secondary)">
+              RPM efectivo: <strong id="kpi-rpm">$0.00</strong> / 1k visitas · Histórico: <strong id="kpi-rev-alltime">$0.00</strong>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div id="scenario-bar" class="progress-fill" style="width: 4%"></div>
+          </div>
+
+          <div class="scenario-markers">
+            <div id="tier-pesimista" class="marker-box">
+              <div style="font-weight: 700; color: var(--ink)">1. Escenario Base</div>
+              <div class="mono" style="color: var(--ink-muted); margin-top: 2px">$8 – $50 USD/mes</div>
+            </div>
+            <div id="tier-realista" class="marker-box">
+              <div style="font-weight: 700; color: var(--ink)">2. Escenario Realista</div>
+              <div class="mono" style="color: var(--ink-muted); margin-top: 2px">$170 – $480 USD/mes</div>
+            </div>
+            <div id="tier-optimista" class="marker-box">
+              <div style="font-weight: 700; color: var(--ink)">3. Escenario Optimista</div>
+              <div class="mono" style="color: var(--ink-muted); margin-top: 2px">$1.050 – $2.400+ USD</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fila 1 de Gráficos: Herramientas fabricadas por día + Visitas por día -->
+        <div class="grid-2">
+          <section class="card">
+            <div class="section-head">
+              <h2 class="section-title">Herramientas fabricadas por día (14d)</h2>
+              <span class="section-subtitle">Leído automáticamente de <code>tools-manifest.json</code></span>
+            </div>
+            <div class="chart-wrap">
+              <div id="factory-chart" class="bar-grid"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="section-head">
+              <h2 class="section-title">Evolución de Visitas Diarias (14d)</h2>
+              <span id="traffic-mode-badge" class="section-subtitle">Registro directo / Umami API</span>
+            </div>
+            <div class="chart-wrap">
+              <div id="traffic-chart" class="bar-grid"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Fila 2: Desglose de Ingresos (4 vías) & Balance de Categorías / Últimas Herramientas -->
+        <div class="grid-2">
+          <!-- Módulo de Ingresos -->
+          <section class="card">
+            <div class="section-head">
+              <h2 class="section-title">Ingresos por Vía (AdSense, Afiliados, JASON y Ruiz Creative)</h2>
+            </div>
+
+            <div id="revenue-split" class="split-list" style="margin-bottom: 1.15rem"></div>
+
+            <form id="revenue-form" class="form-grid">
+              <div class="grid-2" style="margin-top: 0; gap: 0.65rem">
+                <div>
+                  <label for="rev-source" class="label">Vía de ingreso</label>
+                  <select id="rev-source" class="input">
+                    <option value="jason">JASON (Cobranzas WhatsApp)</option>
+                    <option value="ruiz-creative">Ruiz Creative (Webs a medida)</option>
+                    <option value="adsense">Google AdSense</option>
+                    <option value="afiliados">Afiliados (Hostinger / B2B)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="rev-amount" class="label">Monto (USD)</label>
+                  <input id="rev-amount" type="number" min="0.01" step="0.01" required placeholder="75.00" class="input mono" />
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top: 0; gap: 0.65rem">
+                <div>
+                  <label for="rev-date" class="label">Fecha</label>
+                  <input id="rev-date" type="date" required class="input mono" />
+                </div>
+                <div>
+                  <label for="rev-desc" class="label">Detalle / Herramienta origen</label>
+                  <input id="rev-desc" type="text" placeholder="Ej: Abono gimnasio vía link WA" class="input" />
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap">
+                <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; font-weight: 600; cursor: pointer">
+                  <input id="rev-recurring" type="checkbox" style="width: 15px; height: 15px; accent-color: var(--emerald)" />
+                  <span>Es ingreso mensual recurrente (suma al MRR)</span>
+                </label>
+                <button type="submit" class="btn btn-primary">Registrar ingreso</button>
+              </div>
+            </form>
+
+            <div id="revenue-ledger" class="ledger"></div>
+          </section>
+
+          <!-- Módulo de Catálogo & Registro rápido de Visitas -->
+          <div style="display: flex; flex-direction: column; gap: 1.25rem; min-width: 0">
+            <section class="card">
+              <div class="section-head">
+                <h2 class="section-title">Cobertura del Catálogo por Categoría</h2>
+                <span id="cta-distribution" class="section-subtitle"></span>
+              </div>
+              <div id="category-split" class="split-list" style="margin-bottom: 1rem"></div>
+
+              <h3 style="font-size: 0.82rem; font-weight: 700; margin: 0 0 0.5rem; color: var(--ink-secondary)">
+                Últimas herramientas detectadas en PymeKit
+              </h3>
+              <div id="tools-ledger" class="ledger" style="max-height: 195px"></div>
+            </section>
+
+            <section id="manual-traffic-section" class="card">
+              <div class="section-head">
+                <h2 class="section-title">Actualizar Visitas Diarias</h2>
+                <span class="section-subtitle">Opcional si aún no conectaste Umami API</span>
+              </div>
+              <form id="traffic-form" class="form-grid" style="margin-bottom: 0.75rem">
+                <div class="grid-2" style="margin-top: 0; gap: 0.65rem">
+                  <div>
+                    <label for="tr-date" class="label">Fecha</label>
+                    <input id="tr-date" type="date" required class="input mono" />
+                  </div>
+                  <div>
+                    <label for="tr-visits" class="label">Visitas del día</label>
+                    <input id="tr-visits" type="number" min="0" step="1" required placeholder="450" class="input mono" />
+                  </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end">
+                  <button type="submit" class="btn btn-ghost">Guardar visitas del día</button>
+                </div>
+              </form>
+              <div id="traffic-ledger" class="ledger" style="max-height: 140px"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

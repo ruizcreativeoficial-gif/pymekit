@@ -1,0 +1,397 @@
+---
+import '@/styles/global.css';
+import { CATEGORY_LIST, CATEGORIES } from '@/data/categories';
+import { getAllTools } from '@/data/tools-registry';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  noindex = false,
+} = Astro.props;
+
+const siteOrigin = Astro.site ? Astro.site.origin : 'https://pymekit.tech';
+const normalizedPath = canonicalPath.endsWith('/') || canonicalPath.includes('.')
+  ? canonicalPath
+  : `${canonicalPath}/`;
+const canonicalUrl = new URL(normalizedPath, siteOrigin).toString();
+
+const allTools = getAllTools();
+
+const adsenseClient = import.meta.env.PUBLIC_ADSENSE_CLIENT;
+const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
+const umamiScriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="PymeKit" />
+    <meta property="og:locale" content="es_LA" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Tipografías: Plus Jakarta Sans + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {
+      adsenseClient && (
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+
+    {
+      umamiWebsiteId && umamiScriptUrl && (
+        <script
+          defer
+          src={umamiScriptUrl}
+          data-website-id={umamiWebsiteId}
+        />
+      )
+    }
+
+    <slot name="head" />
+  </head>
+
+  <body class="min-h-screen flex flex-col bg-canvas text-ink">
+    <header class="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4">
+        <div class="flex items-center justify-self-start">
+          <a
+            href="/"
+            aria-label="PymeKit — Ir al inicio"
+            class="pk-brand-link font-bold text-lg text-ink tracking-tight"
+          >
+            <span class="pk-brand-mark w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-sm shadow-blue-600/25 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M6 5h6.5a4.5 4.5 0 0 1 0 9H9.5v5H6V5zm3.5 3v3h2.8a1.5 1.5 0 0 0 0-3H9.5z"
+                  fill="currentColor"
+                />
+                <rect x="14.5" y="15" width="3.5" height="4" rx="0.8" fill="#6EE7B7" />
+              </svg>
+            </span>
+            <span class="pk-brand-word-mask" aria-hidden="true">
+              <span class="pk-brand-word whitespace-nowrap">PymeKit</span>
+            </span>
+          </a>
+        </div>
+
+        <nav aria-label="Categorías principales" class="hidden md:flex items-center justify-self-center gap-1">
+          {
+            CATEGORY_LIST.map((cat) => {
+              const isActive = Astro.url.pathname.startsWith(`/categoria/${cat.slug}`);
+              return (
+                <a
+                  href={`/categoria/${cat.slug}/`}
+                  class:list={[
+                    'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+                    isActive
+                      ? `${cat.palette.badgeBg} ${cat.palette.badgeText} border font-semibold`
+                      : 'text-ink-muted hover:text-ink hover:bg-panel/70',
+                  ]}
+                >
+                  {cat.shortName}
+                </a>
+              );
+            })
+          }
+        </nav>
+
+        <div class="flex items-center justify-self-end gap-2">
+          <button
+            type="button"
+            id="open-global-search"
+            aria-haspopup="dialog"
+            aria-controls="global-search-dialog"
+            class="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-surface hover:border-blue-300 hover:bg-blue-50/50 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-ink-secondary hover:text-blue-700 transition-colors cursor-pointer"
+          >
+            <svg
+              class="w-3.5 h-3.5 text-blue-600"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="M21 21l-4.35-4.35" />
+            </svg>
+            <span>Buscar</span>
+            <kbd class="hidden sm:inline-block rounded border border-line bg-panel px-1.5 py-0.2 font-mono text-[10px] text-ink-muted">
+              Ctrl K
+            </kbd>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Buscador Global Instantáneo (funciona desde cualquier página de la web) -->
+    <dialog
+      id="global-search-dialog"
+      aria-label="Buscador rápido de herramientas"
+      class="m-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl border border-line-strong bg-surface p-0 text-ink shadow-2xl backdrop:bg-slate-900/45 backdrop:backdrop-blur-[2px]"
+    >
+      <div class="p-3.5 sm:p-4 border-b border-line flex items-center gap-3">
+        <svg
+          class="w-5 h-5 text-blue-600 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="M21 21l-4.35-4.35" />
+        </svg>
+
+        <input
+          id="global-search-input"
+          type="search"
+          autocomplete="off"
+          placeholder="Escribe qué quieres calcular o generar..."
+          class="w-full bg-transparent text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none"
+        />
+
+        <button
+          type="button"
+          id="close-global-search"
+          class="rounded-lg border border-line bg-panel hover:bg-panel-strong px-2 py-1 text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer shrink-0"
+        >
+          Esc
+        </button>
+      </div>
+
+      <div class="max-h-[60vh] overflow-y-auto p-2" id="global-search-list">
+        {
+          allTools.map((tool) => {
+            const cat = CATEGORIES[tool.category];
+            const searchStr = [
+              tool.title,
+              tool.shortTitle,
+              tool.summary,
+              cat.name,
+              ...tool.tags,
+            ]
+              .join(' ')
+              .toLowerCase();
+
+            return (
+              <a
+                href={`/${tool.slug}/`}
+                data-modal-tool
+                data-modal-search={searchStr}
+                class="flex items-start justify-between gap-3 rounded-xl px-3.5 py-3 hover:bg-panel/80 focus:bg-blue-50 focus:outline-none transition-colors"
+              >
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm text-ink">{tool.shortTitle}</div>
+                  <p class="text-xs text-ink-muted line-clamp-1 mt-0.5">{tool.summary}</p>
+                </div>
+                <span
+                  class:list={[
+                    'shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-semibold',
+                    cat.palette.badgeBg,
+                    cat.palette.badgeText,
+                  ]}
+                >
+                  {cat.shortName}
+                </span>
+              </a>
+            );
+          })
+        }
+
+        <div id="global-search-empty" hidden class="py-8 px-4 text-center text-sm text-ink-muted">
+          No hay herramientas que coincidan con esa búsqueda.
+        </div>
+      </div>
+    </dialog>
+
+    <main class="flex-1 min-w-0">
+      <slot />
+    </main>
+
+    <footer class="mt-20 border-t border-line bg-surface">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-line">
+          <div class="md:col-span-6">
+            <a href="/" class="inline-flex items-center gap-2 font-bold text-base text-ink">
+              <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center text-xs">
+                P
+              </span>
+              <span>PymeKit</span>
+            </a>
+            <p class="mt-2.5 text-sm text-ink-muted leading-relaxed max-w-md">
+              Calculadoras, generadores y utilidades operativas gratuitas para emprendedores, comercios y pymes en Latinoamérica y España.
+            </p>
+            <p class="mt-2.5 text-xs text-ink-muted">
+              100% procesamiento local en tu navegador · Sin registro ni guardado de datos sensibles.
+            </p>
+          </div>
+
+          <div class="md:col-span-6">
+            <h3 class="text-sm font-semibold text-ink mb-3">Explorar por área</h3>
+            <ul class="flex flex-wrap gap-2 text-sm">
+              {
+                CATEGORY_LIST.map((cat) => (
+                  <li>
+                    <a
+                      href={`/categoria/${cat.slug}/`}
+                      class:list={[
+                        'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-transform hover:-translate-y-0.5',
+                        cat.palette.badgeBg,
+                        cat.palette.badgeText,
+                      ]}
+                    >
+                      {cat.name}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ink-muted">
+          <p>© {new Date().getFullYear()} PymeKit (pymekit.tech). Todos los derechos reservados.</p>
+          <p>
+            Un proyecto de{' '}
+            <a
+              href="https://ruizcreative.com.ar/?utm_source=pymekit&utm_medium=footer_credit"
+              target="_blank"
+              rel="noopener"
+              class="font-semibold text-ink-secondary hover:text-blue-700 underline underline-offset-4 transition-colors"
+            >
+              Ruiz Creative
+            </a>
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const dialog = document.getElementById('global-search-dialog') as HTMLDialogElement | null;
+      const openBtn = document.getElementById('open-global-search');
+      const closeBtn = document.getElementById('close-global-search');
+      const modalInput = document.getElementById('global-search-input') as HTMLInputElement | null;
+      const modalEmpty = document.getElementById('global-search-empty');
+      const modalItems = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-modal-tool]'));
+
+      function norm(str: string): string {
+        return str
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim();
+      }
+
+      const itemHaystack = new Map<HTMLAnchorElement, string>();
+      for (const el of modalItems) {
+        itemHaystack.set(el, norm(el.dataset.modalSearch || ''));
+      }
+
+      function filterModal() {
+        const q = norm(modalInput?.value || '');
+        const tokens = q ? q.split(/\s+/) : [];
+        let visibleCount = 0;
+
+        for (const el of modalItems) {
+          const text = itemHaystack.get(el) || '';
+          const match = tokens.length === 0 || tokens.every((t) => text.includes(t));
+          el.hidden = !match;
+          el.classList.toggle('hidden', !match);
+          if (match) visibleCount++;
+        }
+
+        if (modalEmpty) {
+          modalEmpty.hidden = visibleCount > 0;
+          modalEmpty.classList.toggle('hidden', visibleCount > 0);
+        }
+      }
+
+      function openSearchModal() {
+        if (!dialog) return;
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+        filterModal();
+        setTimeout(() => modalInput?.focus(), 15);
+      }
+
+      openBtn?.addEventListener('click', openSearchModal);
+      closeBtn?.addEventListener('click', () => dialog?.close());
+
+      // Cerrar al hacer clic fuera del cuadro del diálogo
+      dialog?.addEventListener('click', (e) => {
+        if (e.target === dialog) {
+          dialog.close();
+        }
+      });
+
+      modalInput?.addEventListener('input', filterModal);
+
+      // Enter abre el primer resultado visible en el buscador global
+      modalInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const firstMatch = modalItems.find((el) => !el.hidden);
+          if (firstMatch) {
+            e.preventDefault();
+            window.location.href = firstMatch.href;
+          }
+        }
+      });
+
+      // Atajo global Ctrl+K / Cmd+K
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (dialog?.open) {
+            dialog.close();
+          } else {
+            openSearchModal();
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

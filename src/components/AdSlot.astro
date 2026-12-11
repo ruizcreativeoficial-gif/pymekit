@@ -1,0 +1,53 @@
+---
+interface Props {
+  slotId: string;
+  format?: 'horizontal' | 'rectangle';
+  label?: string;
+}
+
+const {
+  slotId,
+  format = 'horizontal',
+  label = 'Espacio publicitario',
+} = Astro.props;
+
+const adsenseClient = import.meta.env.PUBLIC_ADSENSE_CLIENT;
+const minHeightClass =
+  format === 'rectangle' ? 'min-h-[250px]' : 'min-h-[96px] sm:min-h-[100px]';
+---
+
+<aside
+  aria-label={label}
+  data-ad-slot={slotId}
+  data-ad-format={format}
+  class:list={[
+    'w-full my-8 rounded-xl border border-line bg-panel/60 flex flex-col items-center justify-center overflow-hidden px-4 py-3',
+    minHeightClass,
+  ]}
+>
+  {
+    adsenseClient ? (
+      <div class="w-full flex flex-col items-center">
+        <span class="text-[11px] text-ink-muted mb-1 select-none">{label}</span>
+        <ins
+          class="adsbygoogle block w-full"
+          style="display:block"
+          data-ad-client={adsenseClient}
+          data-ad-slot={slotId}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+        <script is:inline>
+          (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+      </div>
+    ) : (
+      <div class="flex flex-col items-center justify-center text-center select-none">
+        <span class="text-xs font-medium text-ink-muted">{label}</span>
+        <span class="text-[11px] text-ink-muted/75 font-mono mt-0.5">
+          AdSense · {slotId} (CLS reservado)
+        </span>
+      </div>
+    )
+  }
+</aside>

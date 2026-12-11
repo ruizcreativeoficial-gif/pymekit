@@ -1,0 +1,464 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AdSlot from '@/components/AdSlot.astro';
+import { CATEGORY_LIST } from '@/data/categories';
+import { getAllTools } from '@/data/tools-registry';
+
+const allTools = getAllTools();
+const siteOrigin = Astro.site ? Astro.site.origin : 'https://pymekit.tech';
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'PymeKit',
+  url: `${siteOrigin}/`,
+  inLanguage: 'es',
+  description:
+    'Directorio de calculadoras, generadores y micro-herramientas gratuitas para emprendedores, comercios y pymes en Latinoamérica y España.',
+};
+---
+
+<BaseLayout
+  title="PymeKit — Calculadoras y Herramientas Gratuitas para Pymes y Emprendedores"
+  description="Calculadoras de comisiones, generadores de links de WhatsApp, simuladores de precios, márgenes y marketing digital para negocios en Latinoamérica y España. Gratis y sin registro."
+  canonicalPath="/"
+>
+  <Fragment slot="head">
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(websiteSchema)}
+    />
+  </Fragment>
+
+  <!-- Hero con atmósfera luminosa sutil y buscador instantáneo -->
+  <section class="pk-hero-surface border-b border-line">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-12 sm:pt-16 sm:pb-14">
+      <div class="max-w-3xl pk-enter">
+        <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-3 py-1 text-xs font-semibold text-blue-800 mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+          <span>100% gratis · Sin registro · Resultados en tiempo real</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-[2.85rem] font-bold text-ink leading-[1.13]">
+          Calculadoras y herramientas operativas para hacer crecer tu negocio
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-ink-secondary leading-relaxed max-w-[62ch]">
+          Resuelve márgenes reales, enlaces comerciales de WhatsApp y presupuestos de anuncios en segundos. Elige un área o busca directamente la tarea que necesitas hoy.
+        </p>
+      </div>
+
+      <!-- Buscador instantáneo en cliente -->
+      <search id="buscador" class="mt-8 max-w-3xl pk-enter-delay-1" aria-label="Buscar herramientas en el directorio">
+        <div class="relative">
+          <label for="tool-search-input" class="sr-only">
+            Buscar herramienta por nombre, rubro o necesidad
+          </label>
+          <svg
+            class="w-5 h-5 text-blue-600 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+
+          <input
+            id="tool-search-input"
+            type="search"
+            autocomplete="off"
+            placeholder="Busca por tarea o rubro: ej. WhatsApp, margen, envío, privacidad..."
+            class="w-full rounded-2xl border border-line-strong bg-surface shadow-sm pl-12 pr-24 py-3.5 sm:py-4 text-base text-ink placeholder:text-ink-muted focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/12 transition-all"
+          />
+
+          <div class="flex items-center gap-1.5 absolute right-3.5 top-1/2 -translate-y-1/2">
+            <button
+              type="button"
+              id="clear-search-inline"
+              hidden
+              class="rounded-lg bg-panel hover:bg-panel-strong px-2 py-1 text-xs font-semibold text-ink-secondary cursor-pointer"
+            >
+              Limpiar
+            </button>
+            <kbd
+              id="search-kbd-hint"
+              class="hidden sm:inline-block rounded-lg border border-line bg-panel px-2.5 py-0.5 font-mono text-xs font-semibold text-ink-secondary pointer-events-none"
+            >
+              /
+            </kbd>
+          </div>
+        </div>
+
+        <!-- Filtros rápidos con identidad cromática por categoría + contador en vivo -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por categoría">
+            <button
+              type="button"
+              data-filter-cat="all"
+              data-active-color="#0F172A"
+              aria-pressed="true"
+              class="cat-chip inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold border border-ink bg-ink text-white shadow-2xs transition-all cursor-pointer"
+            >
+              <span>Todas</span>
+              <span class="font-mono text-xs opacity-85 tabular-nums">({allTools.length})</span>
+            </button>
+
+            {
+              CATEGORY_LIST.map((cat) => {
+                const count = allTools.filter((t) => t.category === cat.slug).length;
+                return (
+                  <button
+                    type="button"
+                    data-filter-cat={cat.slug}
+                    data-active-color={cat.palette.accentHex}
+                    aria-pressed="false"
+                    class="cat-chip inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold border border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink hover:-translate-y-0.5 transition-all cursor-pointer"
+                  >
+                    <span
+                      class="w-2 h-2 rounded-full shrink-0"
+                      style={`background-color: ${cat.palette.accentHex}`}
+                      aria-hidden="true"
+                    />
+                    <span>{cat.shortName}</span>
+                    <span class="font-mono text-xs text-ink-muted tabular-nums">({count})</span>
+                  </button>
+                );
+              })
+            }
+          </div>
+
+          <p
+            id="search-results-status"
+            aria-live="polite"
+            class="text-xs font-medium text-ink-muted tabular-nums"
+          >
+            Mostrando las {allTools.length} herramientas
+          </p>
+        </div>
+      </search>
+    </div>
+  </section>
+
+  <!-- Directorio por Categorías con Identidad Visual Propia -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 min-w-0">
+    <!-- Estado vacío de búsqueda -->
+    <div
+      id="search-empty-state"
+      hidden
+      class="rounded-2xl border border-line bg-surface p-8 sm:p-10 text-center my-4"
+    >
+      <h2 class="text-lg font-bold text-ink">
+        No encontramos herramientas para esa búsqueda
+      </h2>
+      <p class="mt-1.5 text-sm text-ink-muted max-w-md mx-auto">
+        Prueba con términos como "WhatsApp", "margen", "precio", "Meta Ads" o selecciona otra categoría.
+      </p>
+      <button
+        type="button"
+        id="reset-search-btn"
+        class="pk-btn-secondary mt-5 text-sm"
+      >
+        Mostrar todas las herramientas
+      </button>
+    </div>
+
+    <!-- Bloques por categoría -->
+    <div id="directory-ledger" class="space-y-12 pk-enter-delay-2">
+      {
+        CATEGORY_LIST.map((cat) => {
+          const catTools = allTools.filter((t) => t.category === cat.slug);
+          if (catTools.length === 0) return null;
+
+          return (
+            <section
+              data-category-section={cat.slug}
+              data-cat-theme={cat.slug}
+              aria-labelledby={`cat-heading-${cat.slug}`}
+              class="min-w-0"
+            >
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                  <span
+                    class:list={[
+                      'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 sm:mt-0',
+                      cat.palette.iconBg,
+                    ]}
+                    aria-hidden="true"
+                  >
+                    <svg
+                      class="w-5 h-5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      {cat.iconPaths.map((d) => <path d={d} />)}
+                    </svg>
+                  </span>
+                  <div>
+                    <h2
+                      id={`cat-heading-${cat.slug}`}
+                      class="text-xl font-bold text-ink"
+                    >
+                      {cat.name}
+                    </h2>
+                    <p class="text-sm text-ink-muted">{cat.description}</p>
+                  </div>
+                </div>
+
+                <a
+                  href={`/categoria/${cat.slug}/`}
+                  class="shrink-0 inline-flex items-center gap-1 text-sm font-semibold hover:underline underline-offset-4"
+                  style={`color: ${cat.palette.accentHex}`}
+                >
+                  <span>Ver categoría {cat.shortName}</span>
+                </a>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
+                {catTools.map((tool) => {
+                  const searchableText = [
+                    tool.title,
+                    tool.shortTitle,
+                    tool.summary,
+                    cat.name,
+                    ...tool.tags,
+                  ]
+                    .join(' ')
+                    .toLowerCase();
+
+                  return (
+                    <a
+                      href={`/${tool.slug}/`}
+                      data-tool-row
+                      data-tool-cat={tool.category}
+                      data-search-index={searchableText}
+                      class="pk-card-hover group relative rounded-2xl border border-line bg-surface p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0 overflow-hidden"
+                    >
+                      <div
+                        class="absolute inset-x-0 top-0 h-1 opacity-85 group-hover:opacity-100 transition-opacity"
+                        style={`background-color: ${cat.palette.accentHex}`}
+                        aria-hidden="true"
+                      />
+
+                      <div class="min-w-0">
+                        <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                          <span
+                            class:list={[
+                              'inline-flex items-center rounded-lg border px-2.5 py-0.5 text-xs font-semibold',
+                              cat.palette.badgeBg,
+                              cat.palette.badgeText,
+                            ]}
+                          >
+                            {cat.shortName}
+                          </span>
+
+                          {tool.targetAudience && (
+                            <span class="text-xs font-medium text-ink-muted">
+                              {tool.targetAudience}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 class="text-lg font-bold text-ink leading-snug group-hover:text-ink">
+                          {tool.shortTitle}
+                        </h3>
+
+                        <p class="mt-1.5 text-sm text-ink-secondary leading-relaxed">
+                          {tool.summary}
+                        </p>
+                      </div>
+
+                      <div class="pt-3 border-t border-line/70 flex items-center justify-between gap-2">
+                        <span
+                          class="text-xs sm:text-sm font-semibold"
+                          style={`color: ${cat.palette.accentHex}`}
+                        >
+                          Usar herramienta gratis
+                        </span>
+                        <span
+                          class="w-7 h-7 rounded-lg border border-line bg-canvas flex items-center justify-center transition-transform duration-150 group-hover:translate-x-1"
+                          style={`color: ${cat.palette.accentHex}`}
+                        >
+                          <svg
+                            class="w-3.5 h-3.5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M9 18l6-6-6-6" />
+                          </svg>
+                        </span>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })
+      }
+    </div>
+
+    <AdSlot slotId="home-directory-bottom" format="horizontal" />
+  </div>
+
+  <!-- Motor ligero de búsqueda instantánea en cliente (Vanilla JS, 0 dependencias) -->
+  <script>
+    const searchInput = document.getElementById('tool-search-input') as HTMLInputElement | null;
+    const clearInlineBtn = document.getElementById('clear-search-inline');
+    const kbdHint = document.getElementById('search-kbd-hint');
+    const statusText = document.getElementById('search-results-status');
+    const catChips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-cat]'));
+    const toolRows = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-tool-row]'));
+    const catSections = Array.from(document.querySelectorAll<HTMLElement>('[data-category-section]'));
+    const emptyState = document.getElementById('search-empty-state');
+    const resetBtn = document.getElementById('reset-search-btn');
+
+    let activeCategory = 'all';
+    const totalCount = toolRows.length;
+
+    function normalizeText(value: string): string {
+      return value
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    }
+
+    const normalizedRowIndex = new Map<HTMLAnchorElement, string>();
+    for (const row of toolRows) {
+      normalizedRowIndex.set(row, normalizeText(row.dataset.searchIndex || ''));
+    }
+
+    function applyFilter() {
+      const rawVal = searchInput?.value || '';
+      const query = normalizeText(rawVal);
+      const tokens = query ? query.split(/\s+/) : [];
+      let totalVisible = 0;
+
+      if (clearInlineBtn) {
+        clearInlineBtn.hidden = rawVal.length === 0;
+        clearInlineBtn.classList.toggle('hidden', rawVal.length === 0);
+      }
+      if (kbdHint) {
+        kbdHint.classList.toggle('sm:inline-block', rawVal.length === 0);
+        kbdHint.classList.toggle('sm:hidden', rawVal.length > 0);
+      }
+
+      for (const row of toolRows) {
+        const rowCat = row.dataset.toolCat || '';
+        const haystack = normalizedRowIndex.get(row) || '';
+
+        const matchesCategory = activeCategory === 'all' || rowCat === activeCategory;
+        const matchesQuery =
+          tokens.length === 0 || tokens.every((token) => haystack.includes(token));
+
+        const visible = matchesCategory && matchesQuery;
+        row.hidden = !visible;
+        row.classList.toggle('hidden', !visible);
+        if (visible) totalVisible++;
+      }
+
+      for (const section of catSections) {
+        const hasVisibleRow = Array.from(
+          section.querySelectorAll<HTMLElement>('[data-tool-row]')
+        ).some((r) => !r.hidden);
+        section.hidden = !hasVisibleRow;
+        section.classList.toggle('hidden', !hasVisibleRow);
+      }
+
+      if (emptyState) {
+        emptyState.hidden = totalVisible > 0;
+        emptyState.classList.toggle('hidden', totalVisible > 0);
+      }
+
+      if (statusText) {
+        if (tokens.length === 0 && activeCategory === 'all') {
+          statusText.textContent = `Mostrando las ${totalCount} herramientas`;
+        } else {
+          statusText.textContent =
+            totalVisible === 1
+              ? '1 herramienta encontrada (Enter para abrir)'
+              : `${totalVisible} herramientas encontradas`;
+        }
+      }
+    }
+
+    function setActiveChip(catSlug: string) {
+      activeCategory = catSlug;
+      for (const chip of catChips) {
+        const isSelected = chip.dataset.filterCat === catSlug;
+        const activeHex = chip.dataset.activeColor || '#0F172A';
+        chip.setAttribute('aria-pressed', String(isSelected));
+        if (isSelected) {
+          chip.className =
+            'cat-chip inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold border text-white shadow-sm transition-all cursor-pointer';
+          chip.style.backgroundColor = activeHex;
+          chip.style.borderColor = activeHex;
+        } else {
+          chip.className =
+            'cat-chip inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold border border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink hover:-translate-y-0.5 transition-all cursor-pointer';
+          chip.style.backgroundColor = '';
+          chip.style.borderColor = '';
+        }
+      }
+      applyFilter();
+    }
+
+    searchInput?.addEventListener('input', applyFilter);
+
+    // Presionar Enter abre la primera herramienta visible
+    searchInput?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        const firstVisible = toolRows.find((r) => !r.hidden);
+        if (firstVisible) {
+          event.preventDefault();
+          window.location.href = firstVisible.href;
+        }
+      }
+    });
+
+    clearInlineBtn?.addEventListener('click', () => {
+      if (searchInput) {
+        searchInput.value = '';
+        applyFilter();
+        searchInput.focus();
+      }
+    });
+
+    for (const chip of catChips) {
+      chip.addEventListener('click', () => {
+        setActiveChip(chip.dataset.filterCat || 'all');
+      });
+    }
+
+    resetBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      setActiveChip('all');
+      searchInput?.focus();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (
+        event.key === '/' &&
+        document.activeElement !== searchInput &&
+        !(document.activeElement instanceof HTMLInputElement) &&
+        !(document.activeElement instanceof HTMLTextAreaElement)
+      ) {
+        event.preventDefault();
+        searchInput?.focus();
+      }
+    });
+  </script>
+</BaseLayout>

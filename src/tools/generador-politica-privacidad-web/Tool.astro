@@ -1,0 +1,303 @@
+---
+const jurisdictions = [
+  {
+    id: 'latam',
+    label: 'Latinoamérica (Estándar Derechos ARCO)',
+    lawText:
+      'las normativas vigentes de protección de datos personales aplicables en Latinoamérica y los principios internacionales de autodeterminación informativa (derechos ARCO: Acceso, Rectificación, Cancelación y Oposición)',
+  },
+  {
+    id: 'es',
+    label: 'España / Unión Europea (RGPD + LOPDGDD)',
+    lawText:
+      'el Reglamento (UE) 2016/679 General de Protección de Datos (RGPD) y la Ley Orgánica 3/2018 de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD)',
+  },
+  {
+    id: 'ar',
+    label: 'Argentina (Ley 25.326 — Habeas Data)',
+    lawText:
+      'la Ley N.º 25.326 de Protección de los Datos Personales de la República Argentina y las disposiciones de la Agencia de Acceso a la Información Pública (AAIP)',
+  },
+  {
+    id: 'mx',
+    label: 'México (LFPDPPP — Aviso de Privacidad)',
+    lawText:
+      'la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP) de los Estados Unidos Mexicanos (derechos ARCO)',
+  },
+  {
+    id: 'co',
+    label: 'Colombia (Ley 1581 de 2012)',
+    lawText:
+      'la Ley Estatutaria 1581 de 2012 y el Decreto 1377 de 2013 sobre Protección de Datos Personales en la República de Colombia',
+  },
+  {
+    id: 'cl',
+    label: 'Chile (Ley N.º 19.628 / Reforma de Datos)',
+    lawText:
+      'la Ley N.º 19.628 sobre Protección de la Vida Privada y sus actualizaciones vigentes en la República de Chile',
+  },
+];
+---
+
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <!-- Entradas -->
+  <div class="lg:col-span-6 p-5 sm:p-7 space-y-4 bg-surface min-w-0">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="pp-company" class="pk-label">Nombre del negocio o titular</label>
+        <input
+          id="pp-company"
+          type="text"
+          value="Estudio Comercial Norte"
+          placeholder="Ej: Mi Empresa S.A.S."
+          class="pk-input"
+        />
+      </div>
+
+      <div class="min-w-0">
+        <label for="pp-domain" class="pk-label">Sitio web (URL)</label>
+        <input
+          id="pp-domain"
+          type="url"
+          value="https://miempresa.com"
+          placeholder="https://minegocio.com"
+          class="pk-input font-mono text-sm"
+        />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="pp-email" class="pk-label">Email para consultas de privacidad</label>
+        <input
+          id="pp-email"
+          type="email"
+          value="contacto@miempresa.com"
+          placeholder="privacidad@minegocio.com"
+          class="pk-input font-mono text-sm"
+        />
+      </div>
+
+      <div class="min-w-0">
+        <label for="pp-jurisdiction" class="pk-label">País o marco normativo</label>
+        <select id="pp-jurisdiction" class="pk-input">
+          {
+            jurisdictions.map((j) => (
+              <option value={j.id} data-law={j.lawText}>
+                {j.label}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+    </div>
+
+    <fieldset class="pt-2 min-w-0">
+      <legend class="pk-label mb-2">¿Qué funciones utiliza tu sitio web?</legend>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+        <label class="flex items-center gap-2.5 rounded-xl border border-line bg-canvas hover:border-indigo-300 px-3 py-2.5 cursor-pointer">
+          <input id="pp-chk-forms" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+          <span class="text-ink-secondary font-medium">Formularios / WhatsApp</span>
+        </label>
+
+        <label class="flex items-center gap-2.5 rounded-xl border border-line bg-canvas hover:border-indigo-300 px-3 py-2.5 cursor-pointer">
+          <input id="pp-chk-analytics" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+          <span class="text-ink-secondary font-medium">Analítica y Cookies</span>
+        </label>
+
+        <label class="flex items-center gap-2.5 rounded-xl border border-line bg-canvas hover:border-indigo-300 px-3 py-2.5 cursor-pointer">
+          <input id="pp-chk-ads" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+          <span class="text-ink-secondary font-medium">Meta Pixel / Google Ads</span>
+        </label>
+
+        <label class="flex items-center gap-2.5 rounded-xl border border-line bg-canvas hover:border-indigo-300 px-3 py-2.5 cursor-pointer">
+          <input id="pp-chk-payments" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded" />
+          <span class="text-ink-secondary font-medium">Pagos online / Tienda</span>
+        </label>
+      </div>
+    </fieldset>
+  </div>
+
+  <!-- Vista previa del documento legal -->
+  <div class="lg:col-span-6 p-5 sm:p-7 bg-gradient-to-b from-indigo-50/55 via-panel/65 to-panel flex flex-col justify-between gap-4 min-w-0">
+    <div class="min-w-0">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-semibold text-indigo-900">
+          Documento generado en tiempo real
+        </span>
+        <span id="pp-word-count" class="font-mono text-[11px] text-indigo-700 font-semibold tabular-nums">
+          0 palabras
+        </span>
+      </div>
+
+      <div
+        id="pp-preview-card"
+        class="rounded-xl border border-indigo-200 bg-surface p-4 max-h-[320px] overflow-y-auto text-xs sm:text-[13px] text-ink-secondary leading-relaxed whitespace-pre-wrap pk-safe-token shadow-2xs"
+      />
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 min-w-0">
+      <button type="button" id="pp-copy-text" class="pk-btn-primary w-full text-sm">
+        Copiar texto completo
+      </button>
+      <button type="button" id="pp-copy-html" class="pk-btn-secondary w-full text-sm">
+        Copiar en HTML (&lt;h2&gt;/&lt;p&gt;)
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const companyEl = document.getElementById('pp-company') as HTMLInputElement | null;
+  const domainEl = document.getElementById('pp-domain') as HTMLInputElement | null;
+  const emailEl = document.getElementById('pp-email') as HTMLInputElement | null;
+  const jurisdictionEl = document.getElementById('pp-jurisdiction') as HTMLSelectElement | null;
+
+  const chkForms = document.getElementById('pp-chk-forms') as HTMLInputElement | null;
+  const chkAnalytics = document.getElementById('pp-chk-analytics') as HTMLInputElement | null;
+  const chkAds = document.getElementById('pp-chk-ads') as HTMLInputElement | null;
+  const chkPayments = document.getElementById('pp-chk-payments') as HTMLInputElement | null;
+
+  const previewCard = document.getElementById('pp-preview-card');
+  const wordCountEl = document.getElementById('pp-word-count');
+  const copyTextBtn = document.getElementById('pp-copy-text') as HTMLButtonElement | null;
+  const copyHtmlBtn = document.getElementById('pp-copy-html') as HTMLButtonElement | null;
+
+  let plainDoc = '';
+  let htmlDoc = '';
+  let isFirst = true;
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildDocument() {
+    const company = (companyEl?.value || 'Nuestra Empresa').trim() || 'Nuestra Empresa';
+    const domain = (domainEl?.value || 'https://ejemplo.com').trim() || 'https://ejemplo.com';
+    const email = (emailEl?.value || 'contacto@ejemplo.com').trim() || 'contacto@ejemplo.com';
+    const law =
+      jurisdictionEl?.selectedOptions?.[0]?.dataset.law ||
+      'las normativas vigentes de protección de datos personales';
+    const today = new Date().toISOString().slice(0, 10);
+
+    const sections: Array<{ title: string; body: string }> = [
+      {
+        title: '1. Responsable del tratamiento',
+        body: `El titular y responsable del tratamiento de los datos personales recopilados a través del sitio web ${domain} es ${company}. Para cualquier consulta vinculada con esta Política de Privacidad puede escribirnos a ${email}. El tratamiento se realiza conforme a ${law}.`,
+      },
+    ];
+
+    const collectedParts: string[] = [];
+    if (chkForms?.checked) {
+      collectedParts.push(
+        'datos de contacto proporcionados voluntariamente (como nombre, teléfono, correo electrónico y contenido de su consulta) al completar formularios web o iniciar conversaciones directas por WhatsApp'
+      );
+    }
+    if (chkPayments?.checked) {
+      collectedParts.push(
+        'datos necesarios para facturación, despacho de pedidos y confirmación de compras online (los datos sensibles de tarjetas son procesados de forma cifrada directamente por la pasarela de pago certificada y no se almacenan en nuestros servidores)'
+      );
+    }
+    if (chkAnalytics?.checked) {
+      collectedParts.push(
+        'datos técnicos de navegación agregados mediante cookies propias o herramientas de analítica web (dirección IP anonimizada, tipo de dispositivo, páginas visitadas y tiempo de permanencia)'
+      );
+    }
+    if (collectedParts.length === 0) {
+      collectedParts.push(
+        'únicamente los datos técnicos mínimos necesarios para servir correctamente el contenido del sitio en su navegador'
+      );
+    }
+
+    sections.push({
+      title: '2. Datos que recopilamos y finalidad',
+      body: `En ${domain} recopilamos ${collectedParts.join('; así como ')}. Utilizamos esta información exclusivamente para responder sus consultas comerciales, prestar los servicios o productos solicitados, mejorar el rendimiento técnico del sitio y cumplir obligaciones legales aplicables. No vendemos ni cedemos bases de datos personales a terceros.`,
+    });
+
+    if (chkAds?.checked || chkAnalytics?.checked) {
+      sections.push({
+        title: '3. Cookies y herramientas de terceros',
+        body: chkAds?.checked
+          ? `Este sitio puede emplear cookies de medición y etiquetas publicitarias (como píxeles de conversión de Meta Ads o Google Ads) para evaluar la eficacia de nuestras campañas y mostrar anuncios relevantes. El usuario puede bloquear o eliminar las cookies en cualquier momento desde la configuración de privacidad de su navegador.`
+          : `Este sitio utiliza cookies estadísticas para comprender cómo interactúan los visitantes con nuestras páginas. Puede desactivar las cookies desde los ajustes de su navegador sin que ello impida acceder a la información principal.`,
+      });
+    }
+
+    const nextNum = sections.length + 1;
+    sections.push({
+      title: `${nextNum}. Conservación y derechos del usuario`,
+      body: `Conservamos los datos únicamente durante el tiempo necesario para cumplir la finalidad por la cual fueron recabados o mientras exista relación comercial. Usted tiene derecho a solicitar el acceso, rectificación, actualización, oposición o eliminación de sus datos personales enviando un correo electrónico a ${email} indicando su solicitud.`,
+    });
+
+    plainDoc = [
+      `POLÍTICA DE PRIVACIDAD — ${company.toUpperCase()}`,
+      `Última actualización: ${today}`,
+      '',
+      ...sections.flatMap((s) => [s.title, s.body, '']),
+    ]
+      .join('\n')
+      .trim();
+
+    htmlDoc = [
+      `<h1>Política de Privacidad</h1>`,
+      `<p><small>Última actualización: ${escapeHtml(today)}</small></p>`,
+      ...sections.map(
+        (s) => `<h2>${escapeHtml(s.title)}</h2>\n<p>${escapeHtml(s.body)}</p>`
+      ),
+    ].join('\n');
+
+    if (previewCard) {
+      previewCard.textContent = plainDoc;
+      if (!isFirst) {
+        previewCard.classList.remove('pk-pulse-once');
+        void previewCard.offsetWidth;
+        previewCard.classList.add('pk-pulse-once');
+      }
+    }
+    isFirst = false;
+
+    const words = plainDoc.split(/\s+/).filter(Boolean).length;
+    if (wordCountEl) {
+      wordCountEl.textContent = `${words} palabras`;
+    }
+  }
+
+  [companyEl, domainEl, emailEl, jurisdictionEl, chkForms, chkAnalytics, chkAds, chkPayments].forEach(
+    (el) => {
+      el?.addEventListener('input', buildDocument);
+      el?.addEventListener('change', buildDocument);
+    }
+  );
+
+  copyTextBtn?.addEventListener('click', async () => {
+    if (!plainDoc) return;
+    try {
+      await navigator.clipboard.writeText(plainDoc);
+      copyTextBtn.textContent = '¡Texto copiado!';
+      setTimeout(() => {
+        copyTextBtn.textContent = 'Copiar texto completo';
+      }, 2000);
+    } catch {
+      // Fallback silencioso
+    }
+  });
+
+  copyHtmlBtn?.addEventListener('click', async () => {
+    if (!htmlDoc) return;
+    try {
+      await navigator.clipboard.writeText(htmlDoc);
+      copyHtmlBtn.textContent = '¡HTML copiado!';
+      setTimeout(() => {
+        copyHtmlBtn.textContent = 'Copiar en HTML (<h2>/<p>)';
+      }, 2000);
+    } catch {
+      // Fallback silencioso
+    }
+  });
+
+  buildDocument();
+</script>

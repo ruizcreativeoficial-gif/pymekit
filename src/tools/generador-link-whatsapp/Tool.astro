@@ -1,0 +1,390 @@
+---
+const countries = [
+  { code: '54', label: 'Argentina (+54)', hint: 'Ej: 91123456789 (incluye el 9 para celulares)' },
+  { code: '52', label: 'México (+52)', hint: 'Ej: 5512345678 (10 dígitos)' },
+  { code: '34', label: 'España (+34)', hint: 'Ej: 612345678 (9 dígitos)' },
+  { code: '57', label: 'Colombia (+57)', hint: 'Ej: 3001234567 (10 dígitos)' },
+  { code: '56', label: 'Chile (+56)', hint: 'Ej: 912345678 (9 dígitos)' },
+  { code: '51', label: 'Perú (+51)', hint: 'Ej: 987654321 (9 dígitos)' },
+  { code: '598', label: 'Uruguay (+598)', hint: 'Ej: 99123456 (sin el 0 inicial)' },
+  { code: '593', label: 'Ecuador (+593)', hint: 'Ej: 991234567 (sin el 0 inicial)' },
+  { code: '595', label: 'Paraguay (+595)', hint: 'Ej: 981123456 (sin el 0 inicial)' },
+  { code: '591', label: 'Bolivia (+591)', hint: 'Ej: 71234567' },
+  { code: '507', label: 'Panamá (+507)', hint: 'Ej: 61234567' },
+  { code: '506', label: 'Costa Rica (+506)', hint: 'Ej: 81234567' },
+  { code: '1', label: 'EE. UU. / Rep. Dom. / P. Rico (+1)', hint: 'Ej: 3051234567 (10 dígitos)' },
+];
+
+const templates = [
+  {
+    label: 'Consulta comercial',
+    text: 'Hola, vi su información online y me gustaría recibir asesoramiento y precios.',
+  },
+  {
+    label: 'Inmobiliaria',
+    text: 'Hola, me interesa coordinar una visita para la propiedad publicada. ¿Qué disponibilidad tienen?',
+  },
+  {
+    label: 'Gimnasio / Clases',
+    text: 'Hola, quiero consultar los planes mensuales y horarios disponibles para empezar esta semana.',
+  },
+  {
+    label: 'Tienda / Pedido',
+    text: 'Hola, quisiera confirmar stock y costo de envío para realizar un pedido.',
+  },
+];
+---
+
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <!-- Panel izquierdo: Entradas -->
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 min-w-0">
+      <div class="sm:col-span-5 min-w-0">
+        <label for="wa-country" class="pk-label">País</label>
+        <select id="wa-country" class="pk-input">
+          {
+            countries.map((c) => (
+              <option value={c.code} data-hint={c.hint}>
+                {c.label}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+
+      <div class="sm:col-span-7 min-w-0">
+        <label for="wa-phone" class="pk-label">Número de WhatsApp</label>
+        <input
+          id="wa-phone"
+          type="tel"
+          inputmode="numeric"
+          placeholder="91123456789"
+          value="91123456789"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p id="wa-phone-hint" class="pk-hint">
+          {countries[0].hint}
+        </p>
+      </div>
+    </div>
+
+    <div class="min-w-0">
+      <div class="flex items-baseline justify-between gap-2 mb-1.5">
+        <label for="wa-message" class="pk-label !mb-0">
+          Mensaje que enviará el cliente
+        </label>
+        <span id="wa-char-count" class="text-xs font-mono text-ink-muted tabular-nums">
+          0 caracteres
+        </span>
+      </div>
+
+      <textarea
+        id="wa-message"
+        rows="4"
+        placeholder="Escribe aquí el mensaje con el que iniciará el chat..."
+        class="pk-input resize-y"
+      >Hola, vi su información online y me gustaría recibir asesoramiento y precios.</textarea>
+
+      <!-- Plantillas rápidas por rubro -->
+      <div class="mt-3">
+        <span class="block text-xs font-semibold text-ink-muted mb-2">
+          Plantillas rápidas por rubro:
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+          {
+            templates.map((tpl, idx) => (
+              <button
+                type="button"
+                data-wa-template={tpl.text}
+                data-active={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'wa-tpl-chip rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer',
+                  idx === 0
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                    : 'border-line bg-canvas hover:border-emerald-200 hover:bg-emerald-50/50 text-ink-secondary hover:text-emerald-800',
+                ]}
+              >
+                {tpl.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="min-w-0">
+      <label for="wa-btn-label" class="pk-label">
+        Texto del botón HTML (opcional, para pegar en tu web)
+      </label>
+      <input
+        id="wa-btn-label"
+        type="text"
+        value="Consultar por WhatsApp"
+        class="pk-input"
+      />
+    </div>
+  </div>
+
+  <!-- Panel derecho: Salida en vivo y vista previa (min-w-0 evita cualquier desborde) -->
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-gradient-to-b from-emerald-50/45 via-panel/65 to-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5 min-w-0">
+      <div class="min-w-0">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-semibold text-ink-secondary">
+            Enlace oficial listo para compartir
+          </span>
+          <span
+            id="wa-status-pill"
+            class="inline-flex items-center gap-1 rounded-md bg-emerald-100/80 border border-emerald-300 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 shrink-0"
+          >
+            Número válido
+          </span>
+        </div>
+
+        <div
+          id="wa-url-card"
+          class="rounded-xl border border-emerald-200 bg-surface p-3.5 shadow-2xs min-w-0 overflow-hidden"
+        >
+          <output
+            id="wa-output-url"
+            for="wa-country wa-phone wa-message"
+            class="block font-mono text-xs sm:text-[13px] text-emerald-950 leading-relaxed select-all pk-safe-token"
+          >
+            https://wa.me/5491123456789
+          </output>
+        </div>
+      </div>
+
+      <!-- Acciones principales -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0">
+        <button type="button" id="wa-copy-url-btn" class="pk-btn-primary w-full">
+          <svg
+            class="w-4 h-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span id="wa-copy-url-text">Copiar enlace</span>
+        </button>
+
+        <a
+          id="wa-open-link"
+          href="https://wa.me/5491123456789"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pk-btn-secondary w-full text-center"
+        >
+          <span>Probar en WhatsApp</span>
+        </a>
+      </div>
+
+      <!-- Vista previa realista de pantalla de chat WhatsApp -->
+      <div class="rounded-xl border border-emerald-200/90 bg-[#EFEAE2] overflow-hidden shadow-2xs min-w-0">
+        <div class="bg-emerald-700 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-[11px] font-bold shrink-0">
+              WA
+            </span>
+            <span class="text-xs font-semibold truncate">Vista previa del chat</span>
+          </div>
+          <span id="wa-preview-phone" class="font-mono text-[11px] text-emerald-100 tabular-nums shrink-0">
+            +54 91123456789
+          </span>
+        </div>
+
+        <div class="p-3.5 min-w-0">
+          <div class="ml-auto max-w-[92%] rounded-xl rounded-tr-xs bg-[#D9FDD3] border border-emerald-300/60 px-3 py-2.5 text-sm text-slate-900 shadow-2xs min-w-0">
+            <div
+              id="wa-preview-bubble"
+              class="leading-relaxed whitespace-pre-wrap pk-safe-token"
+            >
+              Hola, vi su información online y me gustaría recibir asesoramiento y precios.
+            </div>
+            <div class="mt-1 text-right text-[10px] font-mono text-emerald-800/80 select-none">
+              Ahora · ✓✓
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Snippet HTML listo para insertar (con wrap seguro, cero scroll horizontal roto) -->
+    <div class="pt-4 border-t border-emerald-200/60 min-w-0">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span class="text-xs font-semibold text-ink-secondary">
+          Código HTML para tu página web
+        </span>
+        <button
+          type="button"
+          id="wa-copy-html-btn"
+          class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 underline underline-offset-4 cursor-pointer shrink-0"
+        >
+          Copiar HTML
+        </button>
+      </div>
+      <div class="rounded-xl border border-line bg-surface p-3 min-w-0 overflow-hidden">
+        <code
+          id="wa-output-html"
+          class="block text-[11px] font-mono text-ink-secondary leading-relaxed pk-safe-token"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const countryEl = document.getElementById('wa-country') as HTMLSelectElement | null;
+  const phoneEl = document.getElementById('wa-phone') as HTMLInputElement | null;
+  const phoneHintEl = document.getElementById('wa-phone-hint');
+  const messageEl = document.getElementById('wa-message') as HTMLTextAreaElement | null;
+  const charCountEl = document.getElementById('wa-char-count');
+  const btnLabelEl = document.getElementById('wa-btn-label') as HTMLInputElement | null;
+
+  const urlCardEl = document.getElementById('wa-url-card');
+  const outputUrlEl = document.getElementById('wa-output-url');
+  const outputHtmlEl = document.getElementById('wa-output-html');
+  const openLinkEl = document.getElementById('wa-open-link') as HTMLAnchorElement | null;
+  const previewPhoneEl = document.getElementById('wa-preview-phone');
+  const previewBubbleEl = document.getElementById('wa-preview-bubble');
+  const statusPillEl = document.getElementById('wa-status-pill');
+
+  const copyUrlBtn = document.getElementById('wa-copy-url-btn') as HTMLButtonElement | null;
+  const copyUrlText = document.getElementById('wa-copy-url-text');
+  const copyHtmlBtn = document.getElementById('wa-copy-html-btn') as HTMLButtonElement | null;
+  const templateBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-wa-template]'));
+
+  let currentUrl = '';
+  let currentHtml = '';
+  let isInitialRun = true;
+
+  function sanitizeDigits(raw: string): string {
+    return raw.replace(/\D+/g, '').replace(/^0+/, '');
+  }
+
+  function triggerPulse(el: HTMLElement | null) {
+    if (!el || isInitialRun) return;
+    el.classList.remove('pk-pulse-once');
+    void el.offsetWidth;
+    el.classList.add('pk-pulse-once');
+  }
+
+  function updateGenerator() {
+    const countryCode = countryEl?.value || '54';
+    const selectedOption = countryEl?.selectedOptions?.[0];
+    if (phoneHintEl && selectedOption?.dataset.hint) {
+      phoneHintEl.textContent = selectedOption.dataset.hint;
+    }
+
+    const cleanPhone = sanitizeDigits(phoneEl?.value || '');
+    const msg = (messageEl?.value || '').trim();
+    const rawMsgLength = (messageEl?.value || '').length;
+    const labelText = (btnLabelEl?.value || 'Consultar por WhatsApp').trim() || 'Consultar por WhatsApp';
+
+    if (charCountEl) {
+      charCountEl.textContent = `${rawMsgLength} ${rawMsgLength === 1 ? 'carácter' : 'caracteres'}`;
+    }
+
+    const isValidPhone = cleanPhone.length >= 6 && cleanPhone.length <= 14;
+    const fullNumber = `${countryCode}${cleanPhone}`;
+
+    currentUrl = msg
+      ? `https://wa.me/${fullNumber}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/${fullNumber}`;
+
+    if (outputUrlEl) {
+      outputUrlEl.textContent = isValidPhone
+        ? currentUrl
+        : 'Ingresa al menos 6 dígitos numéricos válidos en el teléfono.';
+    }
+
+    if (openLinkEl) {
+      openLinkEl.href = isValidPhone ? currentUrl : '#';
+      openLinkEl.setAttribute('aria-disabled', String(!isValidPhone));
+    }
+
+    if (statusPillEl) {
+      if (isValidPhone) {
+        statusPillEl.textContent = 'Número válido';
+        statusPillEl.className =
+          'inline-flex items-center gap-1 rounded-md bg-emerald-100/80 border border-emerald-300 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 shrink-0';
+      } else {
+        statusPillEl.textContent = 'Revisa el número';
+        statusPillEl.className =
+          'inline-flex items-center gap-1 rounded-md bg-warning-soft border border-amber-300 px-2 py-0.5 text-[11px] font-semibold text-warning shrink-0';
+      }
+    }
+
+    if (previewPhoneEl) {
+      previewPhoneEl.textContent = cleanPhone ? `+${countryCode} ${cleanPhone}` : `+${countryCode}`;
+    }
+
+    if (previewBubbleEl) {
+      previewBubbleEl.textContent = msg || '(Chat directo sin texto inicial)';
+    }
+
+    currentHtml = `<a href="${currentUrl}" target="_blank" rel="noopener noreferrer">${labelText}</a>`;
+    if (outputHtmlEl) {
+      outputHtmlEl.textContent = currentHtml;
+    }
+
+    triggerPulse(urlCardEl);
+    isInitialRun = false;
+  }
+
+  countryEl?.addEventListener('change', updateGenerator);
+  phoneEl?.addEventListener('input', updateGenerator);
+  messageEl?.addEventListener('input', updateGenerator);
+  btnLabelEl?.addEventListener('input', updateGenerator);
+
+  for (const btn of templateBtns) {
+    btn.addEventListener('click', () => {
+      for (const b of templateBtns) {
+        const active = b === btn;
+        b.className = active
+          ? 'wa-tpl-chip rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer'
+          : 'wa-tpl-chip rounded-lg border border-line bg-canvas hover:border-emerald-200 hover:bg-emerald-50/50 text-ink-secondary hover:text-emerald-800 px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer';
+      }
+      if (messageEl) {
+        messageEl.value = btn.dataset.waTemplate || '';
+        updateGenerator();
+        messageEl.focus();
+      }
+    });
+  }
+
+  copyUrlBtn?.addEventListener('click', async () => {
+    if (!currentUrl) return;
+    try {
+      await navigator.clipboard.writeText(currentUrl);
+      if (copyUrlText) copyUrlText.textContent = '¡Enlace copiado!';
+      triggerPulse(urlCardEl);
+      setTimeout(() => {
+        if (copyUrlText) copyUrlText.textContent = 'Copiar enlace';
+      }, 2000);
+    } catch {
+      // Fallback silencioso
+    }
+  });
+
+  copyHtmlBtn?.addEventListener('click', async () => {
+    if (!currentHtml) return;
+    try {
+      await navigator.clipboard.writeText(currentHtml);
+      copyHtmlBtn.textContent = '¡HTML copiado!';
+      setTimeout(() => {
+        copyHtmlBtn.textContent = 'Copiar HTML';
+      }, 2000);
+    } catch {
+      // Fallback silencioso
+    }
+  });
+
+  updateGenerator();
+</script>
