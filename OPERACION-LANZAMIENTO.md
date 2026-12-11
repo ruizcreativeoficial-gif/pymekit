@@ -11,7 +11,7 @@ Sigue estos **5 pasos exactos** en orden para dejar toda la fábrica operando en
 2. Abre una terminal en esta carpeta (`c:\Users\Lucio\Documents\D.W\Herramientas Emprendedor`) y ejecuta:
 
 ```powershell
-git remote add origin https://github.com/TU_USUARIO_GITHUB/pymekit.git
+git remote add origin https://github.com/ruizcreativeoficial-gif/pymekit.git
 git push -u origin main
 ```
 
@@ -22,9 +22,9 @@ En el panel DNS de `pymekit.tech` en Hostinger, agrega estos 3 registros apuntan
 
 | Tipo | Nombre / Host | Apunta a / Valor | Uso |
 |---|---|---|---|
-| `A` | `@` | `IP_DE_TU_VPS` | Web pública `https://pymekit.tech` |
+| `A` | `@` | `2.25.225.127` | Web pública `https://pymekit.tech` |
 | `CNAME` | `www` | `pymekit.tech` | Redirección `www` → `pymekit.tech` |
-| `A` | `panel` | `IP_DE_TU_VPS` | Dashboard externo privado `https://panel.pymekit.tech` |
+| `A` | `panel` | `2.25.225.127` | Dashboard externo privado `https://panel.pymekit.tech` |
 
 ---
 
