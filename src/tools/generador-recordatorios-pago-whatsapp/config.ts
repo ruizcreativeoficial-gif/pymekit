@@ -47,8 +47,8 @@ export const toolConfig: ToolConfigInput = {
   ],
   cta: {
     preset: "jason",
-    title: "Automatiza tus cobros y ventas con JASON en PymeKit",
-    description: "Conecta tu negocio con herramientas inteligentes de gestion y comunicacion para escalar tus operaciones sin fricciones.",
-    buttonText: "Conocer JASON"
+    title: "Deja que JASON envíe los recordatorios de cobro por WhatsApp automáticamente",
+    description: "Si manejas decenas de clientes o cuotas recurrentes, JASON envía los avisos antes del vencimiento, hace el seguimiento de pagos pendientes y registra cada cobro por WhatsApp sin intervención manual.",
+    buttonText: "Ver cómo cobra JASON"
   }
 };
