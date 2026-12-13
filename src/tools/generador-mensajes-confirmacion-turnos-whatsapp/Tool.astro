@@ -1,0 +1,191 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="inp-patient" class="pk-label">Nombre del paciente / cliente</label>
+        <input id="inp-patient" type="text" class="pk-input" value="Sofía Martínez" placeholder="Ej. Sofía Martínez" />
+      </div>
+      <div class="min-w-0">
+        <label for="inp-clinic" class="pk-label">Clínica o centro</label>
+        <input id="inp-clinic" type="text" class="pk-input" value="Estética Integral Aura" placeholder="Ej. Clínica Dental Sur" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="inp-service" class="pk-label">Servicio o especialidad</label>
+        <input id="inp-service" type="text" class="pk-input" value="Limpieza facial profunda" placeholder="Ej. Control odontológico" />
+      </div>
+      <div class="min-w-0">
+        <label for="inp-datetime" class="pk-label">Fecha y hora del turno</label>
+        <input id="inp-datetime" type="text" class="pk-input" value="Jueves 17 de diciembre a las 16:30 hs" placeholder="Ej. Martes 10:00 hs" />
+      </div>
+    </div>
+
+    <div class="min-w-0">
+      <label for="inp-location" class="pk-label">Dirección o modalidad</label>
+      <input id="inp-location" type="text" class="pk-input" value="Av. Libertador 2450, Piso 3" placeholder="Ej. Av. Principal 123 o Teleconsulta" />
+      <p class="pk-hint">Incluye piso, consultorio o enlace si es atención virtual.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="inp-tone" class="pk-label">Tono del mensaje</label>
+        <select id="inp-tone" class="pk-input">
+          <option value="cercano" selected>Cercano y amable</option>
+          <option value="formal">Formal y clínico</option>
+          <option value="directo">Directo con política de cambio</option>
+        </select>
+      </div>
+      <div class="min-w-0">
+        <label for="inp-hours" class="pk-label">Anticipación para cancelar (horas)</label>
+        <input id="inp-hours" type="number" min="1" max="72" step="1" class="pk-input font-mono tabular-nums" value="24" />
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4 min-w-0">
+      <div class="min-w-0">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Estado del mensaje</span>
+        <output id="out-status" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">Listo para enviar</output>
+      </div>
+
+      <div class="rounded-xl border border-line bg-surface p-4 min-w-0">
+        <p class="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Vista previa de WhatsApp</p>
+        <div id="out-message" class="text-sm text-ink whitespace-pre-wrap leading-relaxed pk-safe-token"></div>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between px-4 py-2.5 gap-2 min-w-0">
+          <dt class="text-muted">Longitud</dt>
+          <dd id="out-length" class="font-mono font-semibold text-ink tabular-nums">0 caracteres</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-2 min-w-0">
+          <dt class="text-muted">Tono aplicado</dt>
+          <dd id="out-tone-label" class="font-medium text-ink">Cercano y amable</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-2 min-w-0">
+          <dt class="text-muted">Ventana de cambio</dt>
+          <dd id="out-window" class="font-mono font-semibold text-ink tabular-nums">24 hs antes</dd>
+        </div>
+      </dl>
+
+      <div class="space-y-1.5 min-w-0">
+        <div class="flex items-center justify-between text-xs text-muted">
+          <span>Legibilidad móvil</span>
+          <span id="out-readability-label" class="font-medium text-ink">Óptima</span>
+        </div>
+        <div class="h-2 w-full rounded-full bg-line overflow-hidden">
+          <div id="out-bar" class="h-full bg-accent transition-all duration-300" style="width: 85%"></div>
+        </div>
+      </div>
+    </div>
+
+    <button id="btn-copy" type="button" class="pk-btn-primary w-full text-sm">
+      Copiar mensaje para WhatsApp
+    </button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const elPatient = document.getElementById("inp-patient");
+    const elClinic = document.getElementById("inp-clinic");
+    const elService = document.getElementById("inp-service");
+    const elDatetime = document.getElementById("inp-datetime");
+    const elLocation = document.getElementById("inp-location");
+    const elTone = document.getElementById("inp-tone");
+    const elHours = document.getElementById("inp-hours");
+
+    const outStatus = document.getElementById("out-status");
+    const outMessage = document.getElementById("out-message");
+    const outLength = document.getElementById("out-length");
+    const outToneLabel = document.getElementById("out-tone-label");
+    const outWindow = document.getElementById("out-window");
+    const outReadabilityLabel = document.getElementById("out-readability-label");
+    const outBar = document.getElementById("out-bar");
+    const btnCopy = document.getElementById("btn-copy");
+
+    function buildMessage() {
+      const patient = (elPatient.value || "Paciente").trim();
+      const clinic = (elClinic.value || "nuestra clínica").trim();
+      const service = (elService.value || "tu consulta").trim();
+      const datetime = (elDatetime.value || "fecha a confirmar").trim();
+      const location = (elLocation.value || "nuestra sede").trim();
+      const tone = elTone.value;
+      const hours = Math.max(1, parseInt(elHours.value || "24", 10));
+
+      let msg = "";
+      let toneText = "Cercano y amable";
+
+      if (tone === "cercano") {
+        toneText = "Cercano y amable";
+        msg =
+          "Hola " + patient + ", te escribimos de " + clinic + " para recordarte tu turno de " + service + ".\n\n" +
+          "Fecha y hora: " + datetime + "\n" +
+          "Lugar: " + location + "\n\n" +
+          "Por favor, respóndenos con un SÍ para confirmar tu asistencia. Si necesitas reprogramar, avísanos con al menos " + hours + " horas de anticipación. ¡Te esperamos!";
+      } else if (tone === "formal") {
+        toneText = "Formal y clínico";
+        msg =
+          "Estimado/a " + patient + ", le recordamos su cita programada en " + clinic + ".\n\n" +
+          "Servicio: " + service + "\n" +
+          "Fecha y hora: " + datetime + "\n" +
+          "Dirección: " + location + "\n\n" +
+          "Le solicitamos confirmar su asistencia respondiendo SÍ a este mensaje. En caso de no poder asistir, agradecemos notificar con " + hours + " horas de antelación.";
+      } else {
+        toneText = "Directo con política";
+        msg =
+          "Recordatorio de turno - " + clinic + "\n\n" +
+          "Paciente: " + patient + "\n" +
+          "Servicio: " + service + "\n" +
+          "Cuándo: " + datetime + "\n" +
+          "Dónde: " + location + "\n\n" +
+          "Responde SÍ para confirmar. Recuerda que las cancelaciones o cambios se realizan únicamente hasta " + hours + " horas antes del turno.";
+      }
+
+      const len = msg.length;
+      outMessage.textContent = msg;
+      outLength.textContent = len + " caracteres";
+      outToneLabel.textContent = toneText;
+      outWindow.textContent = hours + " hs antes";
+      outStatus.textContent = len <= 380 ? "Listo para enviar" : "Mensaje extenso";
+
+      let pct = 90;
+      let readLabel = "Óptima";
+      if (len > 420) {
+        pct = 55;
+        readLabel = "Largo para móvil";
+      } else if (len > 320) {
+        pct = 75;
+        readLabel = "Buena";
+      }
+      outReadabilityLabel.textContent = readLabel;
+      outBar.style.width = pct + "%";
+
+      outStatus.classList.remove("pk-pulse-once");
+      void outStatus.offsetWidth;
+      outStatus.classList.add("pk-pulse-once");
+    }
+
+    [elPatient, elClinic, elService, elDatetime, elLocation, elTone, elHours].forEach(function (el) {
+      el.addEventListener("input", buildMessage);
+      el.addEventListener("change", buildMessage);
+    });
+
+    btnCopy.addEventListener("click", function () {
+      const text = outMessage.textContent || "";
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(function () {
+        const original = btnCopy.textContent;
+        btnCopy.textContent = "¡Copiado!";
+        setTimeout(function () {
+          btnCopy.textContent = original;
+        }, 1800);
+      });
+    });
+
+    buildMessage();
+  })();
+</script>
