@@ -64,11 +64,14 @@ const umamiScriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL;
 
     {
       adsenseClient && (
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
-          crossorigin="anonymous"
-        />
+        <>
+          <meta name="google-adsense-account" content={adsenseClient} />
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+            crossorigin="anonymous"
+          />
+        </>
       )
     }
 
