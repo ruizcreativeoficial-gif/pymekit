@@ -1,0 +1,42 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  intro?: string;
+  updatedAt?: string;
+  canonicalPath: string;
+}
+
+const { title, description, heading, intro, updatedAt, canonicalPath } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath}>
+  <Fragment slot="head">
+    <slot name="head" />
+  </Fragment>
+
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <header class="pb-6 border-b border-line">
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-ink leading-tight">
+        {heading}
+      </h1>
+      {intro && (
+        <p class="mt-3 text-base text-ink-secondary leading-relaxed max-w-[70ch]">
+          {intro}
+        </p>
+      )}
+      {updatedAt && (
+        <p class="mt-3 text-xs font-mono text-ink-muted tabular-nums">
+          Última actualización: {updatedAt}
+        </p>
+      )}
+    </header>
+
+    <div class="mt-8 pk-prose">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>

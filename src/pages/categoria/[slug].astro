@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import AdSlot from '@/components/AdSlot.astro';
 import CtaBanner from '@/components/CtaBanner.astro';
 import { CATEGORY_LIST, type CategoryDefinition } from '@/data/categories';
+import { ADSENSE_SLOTS } from '@/data/adsense';
 import { CTA_PRESETS, getToolsByCategory } from '@/data/tools-registry';
 
 export function getStaticPaths() {
@@ -162,7 +163,7 @@ const collectionSchema = {
         }
       </section>
 
-      <AdSlot slotId={`category-${category.slug}`} format="horizontal" />
+      <AdSlot slot={ADSENSE_SLOTS.category} format="horizontal" />
 
       <CtaBanner
         title={baseCta.title}

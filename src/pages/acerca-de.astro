@@ -1,0 +1,77 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { SITE } from '@/data/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'Acerca de PymeKit',
+  url: `${SITE.url}/acerca-de/`,
+  inLanguage: 'es',
+  isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+  about: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    email: SITE.email,
+    parentOrganization: { '@type': 'Organization', name: SITE.legalName, url: SITE.legalUrl },
+  },
+};
+---
+
+<PageLayout
+  title="Acerca de PymeKit | Herramientas gratuitas para pymes"
+  description="Qué es PymeKit, cómo se crean y revisan las herramientas, con qué criterio editorial trabajamos y cómo se financia el proyecto."
+  heading="Acerca de PymeKit"
+  intro="PymeKit es un directorio de calculadoras, generadores y utilidades operativas gratuitas para emprendedores, comercios y pymes de Latinoamérica y España."
+  canonicalPath="/acerca-de/"
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <h2>Qué es PymeKit</h2>
+  <p>
+    {SITE.name} resuelve tareas concretas que aparecen todos los días en un negocio pequeño:
+    calcular un margen real, armar un enlace de WhatsApp con mensaje prearmado, estimar un
+    presupuesto de anuncios o generar un texto legal base. Cada herramienta hace una cosa y la
+    hace sin pedir registro.
+  </p>
+
+  <h2>Cómo se crean las herramientas</h2>
+  <ul>
+    <li>
+      <strong>Contrato técnico verificable:</strong> cada ficha cumple un esquema estricto de
+      metadatos, ejemplos y preguntas frecuentes que se valida automáticamente antes de publicar.
+    </li>
+    <li>
+      <strong>Revisión editorial:</strong> parte del contenido se redacta con asistencia de modelos
+      de lenguaje y se revisa antes de salir al aire. Si detectas un error, escríbenos y lo
+      corregimos.
+    </li>
+    <li>
+      <strong>Cálculo en el navegador:</strong> las operaciones se ejecutan en tu dispositivo. Los
+      datos que ingresas no se envían ni se guardan.
+    </li>
+  </ul>
+
+  <h2>Cómo nos financiamos</h2>
+  <p>
+    El sitio es gratuito y se sostiene con publicidad de Google AdSense y con recomendaciones de
+    servicios que consideramos útiles para pymes. Cuando un enlace es comercial, se identifica como
+    tal. La publicidad no condiciona el contenido de las guías ni de las calculadoras.
+  </p>
+
+  <h2>Independencia</h2>
+  <p>
+    Las recomendaciones se basan en utilidad para el negocio, no en el monto de una comisión. No
+    publicamos reseñas pagadas ni afirmaciones sobre resultados que no podamos sostener con un
+    criterio verificable.
+  </p>
+
+  <h2>Quién está detrás</h2>
+  <p>
+    {SITE.name} es un proyecto de <strong>{SITE.legalName}</strong>, un estudio de diseño y
+    desarrollo web. Puedes conocer más en
+    <a href={SITE.legalUrl} target="_blank" rel="noopener">{SITE.legalUrl}</a> o escribir a
+    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+  </p>
+</PageLayout>

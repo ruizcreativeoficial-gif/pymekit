@@ -2,6 +2,8 @@
 import '@/styles/global.css';
 import { CATEGORY_LIST, CATEGORIES } from '@/data/categories';
 import { getAllTools } from '@/data/tools-registry';
+import { ADSENSE_CLIENT } from '@/data/adsense';
+import { LEGAL_LINKS, SITE } from '@/data/site';
 
 interface Props {
   title: string;
@@ -27,7 +29,7 @@ const canonicalUrl = new URL(normalizedPath, siteOrigin).toString();
 
 const allTools = getAllTools();
 
-const adsenseClient = import.meta.env.PUBLIC_ADSENSE_CLIENT;
+const adsenseClient = ADSENSE_CLIENT;
 const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
 const umamiScriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL;
 ---
@@ -58,13 +60,7 @@ const umamiScriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
 
-    <!-- Tipografías: Plus Jakarta Sans + JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Tipografías auto-hospedadas vía @fontsource (sin conexiones a Google) -->
 
     {
       adsenseClient && (
@@ -293,18 +289,31 @@ const umamiScriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL;
         </div>
 
         <div class="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ink-muted">
-          <p>© {new Date().getFullYear()} PymeKit (pymekit.tech). Todos los derechos reservados.</p>
-          <p>
-            Un proyecto de{' '}
-            <a
-              href="https://ruizcreative.com.ar/?utm_source=pymekit&utm_medium=footer_credit"
-              target="_blank"
-              rel="noopener"
-              class="font-semibold text-ink-secondary hover:text-blue-700 underline underline-offset-4 transition-colors"
-            >
-              Ruiz Creative
-            </a>
-          </p>
+          <p>© {new Date().getFullYear()} PymeKit ({SITE.domain}). Todos los derechos reservados.</p>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {
+              LEGAL_LINKS.map((link) => (
+                <a
+                  href={link.href}
+                  class="font-medium text-ink-muted hover:text-blue-700 underline-offset-4 hover:underline transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))
+            }
+            <span class="hidden sm:inline text-line-strong" aria-hidden="true">·</span>
+            <p>
+              Un proyecto de{' '}
+              <a
+                href="https://ruizcreative.com.ar/?utm_source=pymekit&utm_medium=footer_credit"
+                target="_blank"
+                rel="noopener"
+                class="font-semibold text-ink-secondary hover:text-blue-700 underline underline-offset-4 transition-colors"
+              >
+                Ruiz Creative
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

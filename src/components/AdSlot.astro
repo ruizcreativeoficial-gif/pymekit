@@ -1,24 +1,27 @@
 ---
+import { ADSENSE_CLIENT, isNumericSlot } from '@/data/adsense';
+
 interface Props {
-  slotId: string;
+  /** ID numérico del bloque de anuncio creado en AdSense. Vacío = marcador neutro. */
+  slot: string;
   format?: 'horizontal' | 'rectangle';
   label?: string;
 }
 
 const {
-  slotId,
+  slot,
   format = 'horizontal',
   label = 'Espacio publicitario',
 } = Astro.props;
 
-const adsenseClient = import.meta.env.PUBLIC_ADSENSE_CLIENT;
+const showAd = Boolean(ADSENSE_CLIENT) && isNumericSlot(slot);
 const minHeightClass =
   format === 'rectangle' ? 'min-h-[250px]' : 'min-h-[96px] sm:min-h-[100px]';
 ---
 
 <aside
-  aria-label={label}
-  data-ad-slot={slotId}
+  aria-label={showAd ? 'Publicidad' : label}
+  data-ad-slot={showAd ? slot : undefined}
   data-ad-format={format}
   class:list={[
     'w-full my-8 rounded-xl border border-line bg-panel/60 flex flex-col items-center justify-center overflow-hidden px-4 py-3',
@@ -26,26 +29,26 @@ const minHeightClass =
   ]}
 >
   {
-    adsenseClient ? (
+    showAd ? (
       <div class="w-full flex flex-col items-center">
-        <span class="text-[11px] text-ink-muted mb-1 select-none">{label}</span>
+        <span class="text-[11px] text-ink-muted mb-1 select-none">Publicidad</span>
         <ins
           class="adsbygoogle block w-full"
           style="display:block"
-          data-ad-client={adsenseClient}
-          data-ad-slot={slotId}
-          data-ad-format="auto"
+          data-ad-client={ADSENSE_CLIENT}
+          data-ad-slot={slot}
+          data-ad-format={format === 'rectangle' ? 'rectangle' : 'auto'}
           data-full-width-responsive="true"
         />
         <script is:inline>
-          (adsbygoogle = window.adsbygoogle || []).push({});
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
         </script>
       </div>
     ) : (
       <div class="flex flex-col items-center justify-center text-center select-none">
         <span class="text-xs font-medium text-ink-muted">{label}</span>
         <span class="text-[11px] text-ink-muted/75 font-mono mt-0.5">
-          AdSense · {slotId} (CLS reservado)
+          AdSense pendiente de configuración
         </span>
       </div>
     )

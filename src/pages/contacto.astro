@@ -1,0 +1,57 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { SITE } from '@/data/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Contacto de PymeKit',
+  url: `${SITE.url}/contacto/`,
+  inLanguage: 'es',
+  isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
+};
+---
+
+<PageLayout
+  title="Contacto | PymeKit"
+  description="Escribe al equipo de PymeKit para proponer una herramienta, informar un error de cálculo o consultar por colaboraciones y patrocinios."
+  heading="Contacto"
+  intro="Respondemos consultas sobre el catálogo, errores en los cálculos, sugerencias de nuevas herramientas y propuestas comerciales."
+  canonicalPath="/contacto/"
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <h2>Escríbenos</h2>
+  <p>
+    Correo: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+  </p>
+  <p>
+    Para agilizar la respuesta, incluye:
+  </p>
+  <ul>
+    <li>La URL exacta de la herramienta o página a la que se refiere el mensaje.</li>
+    <li>Si se trata de un error de cálculo, los valores de entrada y el resultado esperado.</li>
+    <li>El dispositivo y navegador que usaste, si el problema es visual.</li>
+  </ul>
+
+  <h2>Plazos de respuesta</h2>
+  <p>
+    Procuramos responder en un plazo de 2 a 5 días hábiles. Las correcciones de cálculo tienen
+    prioridad sobre las sugerencias de nuevas herramientas.
+  </p>
+
+  <h2>Propuestas y colaboraciones</h2>
+  <p>
+    Si representas a una empresa de software, hosting o servicios para pymes y quieres proponer
+    una integración o un patrocinio, indícalo en el asunto del correo. Evaluamos cada propuesta
+    según su utilidad real para el público de {SITE.name} y no publicamos reseñas pagadas
+    disfrazadas de recomendación editorial.
+  </p>
+
+  <h2>Aviso importante</h2>
+  <p>
+    {SITE.name} ofrece calculadoras y generadores de apoyo operativo. No brindamos asesoramiento
+    legal, contable ni fiscal personalizado. Para decisiones que afecten a tu empresa, consulta
+    con un profesional habilitado en tu país.
+  </p>
+</PageLayout>

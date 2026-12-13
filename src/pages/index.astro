@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import AdSlot from '@/components/AdSlot.astro';
 import { CATEGORY_LIST } from '@/data/categories';
+import { ADSENSE_SLOTS } from '@/data/adsense';
 import { getAllTools } from '@/data/tools-registry';
 
 const allTools = getAllTools();
@@ -310,7 +311,7 @@ const websiteSchema = {
       }
     </div>
 
-    <AdSlot slotId="home-directory-bottom" format="horizontal" />
+    <AdSlot slot={ADSENSE_SLOTS.homeBottom} format="horizontal" />
   </div>
 
   <!-- Motor ligero de búsqueda instantánea en cliente (Vanilla JS, 0 dependencias) -->

@@ -5,6 +5,7 @@ import CtaBanner from '@/components/CtaBanner.astro';
 import FaqAccordion from '@/components/FaqAccordion.astro';
 import RelatedTools from '@/components/RelatedTools.astro';
 import { CATEGORIES } from '@/data/categories';
+import { ADSENSE_SLOTS } from '@/data/adsense';
 import type { RegisteredTool } from '@/data/tools-registry';
 
 interface Props {
@@ -145,7 +146,7 @@ const breadcrumbSchema = {
       </section>
 
       <!-- Slot AdSense post-herramienta (CLS = 0) -->
-      <AdSlot slotId={`tool-top-${tool.category}`} format="horizontal" />
+      <AdSlot slot={ADSENSE_SLOTS.toolTop} format="horizontal" />
 
       <!-- Guía editorial práctica y casos reales -->
       <article class="mt-10 pt-10 border-t border-line min-w-0 pk-enter-delay-2">
@@ -218,7 +219,7 @@ const breadcrumbSchema = {
       <FaqAccordion faqs={tool.faqs} />
 
       <!-- Segundo slot publicitario discreto al cierre -->
-      <AdSlot slotId={`tool-bottom-${tool.category}`} format="horizontal" />
+      <AdSlot slot={ADSENSE_SLOTS.toolBottom} format="horizontal" />
 
       <!-- Enlazado interno automático por categoría -->
       <RelatedTools currentSlug={tool.slug} category={tool.category} />
