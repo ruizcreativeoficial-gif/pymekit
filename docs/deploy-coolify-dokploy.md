@@ -1,5 +1,10 @@
 # Guía de Despliegue en VPS (Coolify / Dokploy + Dominio `pymekit.tech`)
 
+> **Documento alternativo.** El VPS actual ya sirve otros sitios con nginx, así que PymeKit
+> se desplegó sin Coolify. La guía vigente es
+> **[`DESPLIEGUE-PASO-A-PASO.md`](../DESPLIEGUE-PASO-A-PASO.md)**. Usa esta página sólo si
+> montas un VPS nuevo y dedicado.
+
 Esta guía cubre la puesta en producción tanto de la **web pública (`pymekit.tech`)** como del **Dashboard Externo privado (`panel.pymekit.tech`)**, aislados en dos servicios independientes dentro de tu VPS.
 
 ---

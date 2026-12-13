@@ -1,5 +1,9 @@
 # Guía de Puesta en Marcha — PymeKit (`pymekit.tech`)
 
+> **Nota:** este documento describe el plan original con Coolify. El sitio **ya está en
+> producción** sobre nginx + certbot (el VPS tenía otros sitios que Coolify habría
+> desmontado). Para operar y redesplegar usa **[`DESPLIEGUE-PASO-A-PASO.md`](DESPLIEGUE-PASO-A-PASO.md)**.
+
 El repositorio local ya está inicializado con **Git** en la rama `main` con su primer commit limpio (incluyendo las 5 herramientas iniciales, la configuración Docker para Coolify/Dokploy, el Dashboard Externo y el flujo de n8n con **Gemini 4 Carbon**).
 
 Sigue estos **5 pasos exactos** en orden para dejar toda la fábrica operando en automático.
