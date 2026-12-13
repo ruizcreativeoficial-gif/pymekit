@@ -1,0 +1,195 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <label for="gym-country" class="pk-label">Codigo de pais</label>
+      <select id="gym-country" class="pk-input font-mono tabular-nums">
+        <option value="34">+34 Espana</option>
+        <option value="52">+52 Mexico</option>
+        <option value="57">+57 Colombia</option>
+        <option value="549">+54 9 Argentina</option>
+        <option value="56">+56 Chile</option>
+        <option value="51">+51 Peru</option>
+        <option value="1">+1 USA / Puerto Rico</option>
+        <option value="593">+593 Ecuador</option>
+        <option value="598">+598 Uruguay</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="gym-phone" class="pk-label">Numero de WhatsApp del gimnasio</label>
+      <input
+        id="gym-phone"
+        type="tel"
+        class="pk-input font-mono tabular-nums"
+        value="612345678"
+        placeholder="Ej. 612345678"
+      />
+      <p class="pk-hint">Ingresa solo numeros, sin espacios, guiones ni el codigo de pais.</p>
+    </div>
+
+    <div>
+      <label for="gym-template" class="pk-label">Objetivo del mensaje</label>
+      <select id="gym-template" class="pk-input">
+        <option value="prueba">Solicitar clase de prueba gratis</option>
+        <option value="precios">Consultar precios y membresias</option>
+        <option value="horarios">Preguntar por horarios y actividades</option>
+        <option value="renovacion">Renovar plan o consultar estado</option>
+        <option value="personalizado">Mensaje personalizado desde cero</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="gym-name" class="pk-label">Nombre de tu gimnasio o centro</label>
+      <input
+        id="gym-name"
+        type="text"
+        class="pk-input"
+        value="IronFit Center"
+        placeholder="Ej. IronFit Center"
+      />
+    </div>
+
+    <div>
+      <label for="gym-message" class="pk-label">Mensaje prellenado para el socio</label>
+      <textarea
+        id="gym-message"
+        rows="3"
+        class="pk-input"
+      ></textarea>
+      <p class="pk-hint">Este texto aparecera listo en el chat del usuario antes de que presione enviar.</p>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5 min-w-0">
+      <div class="min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Enlace wa.me generado</span>
+          <span id="gym-status-badge" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-500/10 text-emerald-700">Listo para usar</span>
+        </div>
+        <output id="gym-output-url" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token"></output>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between gap-3 px-4 py-3 min-w-0">
+          <dt class="text-muted">Numero internacional</dt>
+          <dd id="gym-detail-phone" class="font-mono font-medium text-ink tabular-nums pk-safe-token">-</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3 px-4 py-3 min-w-0">
+          <dt class="text-muted">Longitud del mensaje</dt>
+          <dd id="gym-detail-chars" class="font-mono font-medium text-ink tabular-nums">0 caracteres</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3 px-4 py-3 min-w-0">
+          <dt class="text-muted">Longitud total URL</dt>
+          <dd id="gym-detail-url-len" class="font-mono font-medium text-ink tabular-nums">0 caracteres</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="space-y-3 min-w-0">
+      <button type="button" id="gym-copy-btn" class="pk-btn-primary w-full text-sm">
+        Copiar enlace de WhatsApp
+      </button>
+      <a
+        id="gym-test-link"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="block w-full text-center rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:bg-panel transition-colors"
+      >
+        Probar enlace en WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const countryEl = document.getElementById("gym-country");
+  const phoneEl = document.getElementById("gym-phone");
+  const templateEl = document.getElementById("gym-template");
+  const nameEl = document.getElementById("gym-name");
+  const messageEl = document.getElementById("gym-message");
+  const outputUrlEl = document.getElementById("gym-output-url");
+  const detailPhoneEl = document.getElementById("gym-detail-phone");
+  const detailCharsEl = document.getElementById("gym-detail-chars");
+  const detailUrlLenEl = document.getElementById("gym-detail-url-len");
+  const statusBadgeEl = document.getElementById("gym-status-badge");
+  const copyBtnEl = document.getElementById("gym-copy-btn");
+  const testLinkEl = document.getElementById("gym-test-link");
+
+  const templates = {
+    prueba: (gym) => `Hola ${gym}, quiero agendar una clase de prueba gratis. Que horarios tienen disponibles?`,
+    precios: (gym) => `Hola ${gym}, me gustaria recibir informacion sobre precios de membresias y planes actuales.`,
+    horarios: (gym) => `Hola ${gym}, podrian enviarme la grilla de horarios y actividades disponibles?`,
+    renovacion: (gym) => `Hola ${gym}, quiero consultar por la renovacion de mi plan actual.`,
+    personalizado: () => ""
+  };
+
+  function applyTemplate() {
+    const tpl = templateEl.value;
+    const gymName = nameEl.value.trim() || "el gimnasio";
+    if (tpl !== "personalizado" && templates[tpl]) {
+      messageEl.value = templates[tpl](gymName);
+    }
+    updateLink();
+  }
+
+  function updateLink() {
+    const country = countryEl.value.replace(/\D/g, "");
+    const rawPhone = phoneEl.value.replace(/\D/g, "");
+    const fullPhone = country + rawPhone;
+    const message = messageEl.value.trim();
+
+    const baseUrl = `https://wa.me/${fullPhone}`;
+    const finalUrl = message ? `${baseUrl}?text=${encodeURIComponent(message)}` : baseUrl;
+
+    outputUrlEl.textContent = finalUrl;
+    outputUrlEl.classList.remove("pk-pulse-once");
+    void outputUrlEl.offsetWidth;
+    outputUrlEl.classList.add("pk-pulse-once");
+
+    detailPhoneEl.textContent = rawPhone ? `+${fullPhone}` : "Falta numero";
+    detailCharsEl.textContent = `${message.length} caracteres`;
+    detailUrlLenEl.textContent = `${finalUrl.length} caracteres`;
+
+    if (!rawPhone || rawPhone.length < 6) {
+      statusBadgeEl.textContent = "Revisa el numero";
+      statusBadgeEl.className = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-700";
+    } else {
+      statusBadgeEl.textContent = "Listo para usar";
+      statusBadgeEl.className = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-500/10 text-emerald-700";
+    }
+
+    testLinkEl.href = finalUrl;
+  }
+
+  templateEl.addEventListener("change", applyTemplate);
+  nameEl.addEventListener("input", () => {
+    if (templateEl.value !== "personalizado") {
+      applyTemplate();
+    }
+  });
+  countryEl.addEventListener("change", updateLink);
+  phoneEl.addEventListener("input", updateLink);
+  messageEl.addEventListener("input", () => {
+    templateEl.value = "personalizado";
+    updateLink();
+  });
+
+  copyBtnEl.addEventListener("click", async () => {
+    const urlToCopy = outputUrlEl.textContent || "";
+    if (!urlToCopy) return;
+    try {
+      await navigator.clipboard.writeText(urlToCopy);
+      const originalText = copyBtnEl.textContent;
+      copyBtnEl.textContent = "¡Copiado!";
+      setTimeout(() => {
+        copyBtnEl.textContent = originalText;
+      }, 1800);
+    } catch (e) {
+      copyBtnEl.textContent = "Error al copiar";
+    }
+  });
+
+  applyTemplate();
+</script>
