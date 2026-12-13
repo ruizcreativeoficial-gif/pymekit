@@ -1,5 +1,7 @@
 {
-  "name": "PymeKit — Fábrica Automática 2x/Día (Gemini 4 Carbon + GitHub Atomic Commit)",
+  "name": "Fabricar y publicar micro-herramientas B2B en PymeKit",
+  "description": "Fabrica 2 micro-herramientas B2B al dia desde seed-keywords-b2b.csv con Gemini 4 (gemini-4-hydrogen Free Tier, Interactions v1) y sube config.ts + Tool.astro en un commit atomico a GitHub para auto-deploy en VPS sin requerir Google Sheets.",
+  "active": false,
   "nodes": [
     {
       "parameters": {
@@ -12,64 +14,68 @@
           ]
         }
       },
-      "id": "f4000001-0001-4000-8000-000000000001",
-      "name": "Programación 2x/Día (09:00 y 17:00)",
+      "id": "8d7c0bd8-200e-4f3f-905c-882f723f5479",
+      "name": "Programar Fabricacion 09h y 17h",
       "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [180, 220]
-    },
-    {
-      "parameters": {},
-      "id": "f4000001-0002-4000-8000-000000000002",
-      "name": "Prueba Manual (1 Clic)",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [180, 400]
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        64
+      ]
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "cfg-owner",
+              "id": "github-owner",
               "name": "githubOwner",
-              "value": "ruizcreativeoficial-gif",
-              "type": "string"
+              "type": "string",
+              "value": "ruizcreativeoficial-gif"
             },
             {
-              "id": "cfg-repo",
+              "id": "github-repo",
               "name": "githubRepo",
-              "value": "pymekit",
-              "type": "string"
+              "type": "string",
+              "value": "pymekit"
             },
             {
-              "id": "cfg-branch",
+              "id": "github-branch",
               "name": "githubBranch",
-              "value": "main",
-              "type": "string"
+              "type": "string",
+              "value": "main"
             },
             {
-              "id": "cfg-model",
+              "id": "gemini-model",
               "name": "geminiModel",
-              "value": "gemini-4-carbon",
-              "type": "string"
+              "type": "string",
+              "value": "gemini-4-hydrogen"
+            },
+            {
+              "id": "gemini-fallback-model",
+              "name": "geminiFallbackModel",
+              "type": "string",
+              "value": "gemini-3.5-flash-lite"
             }
           ]
         },
-        "options": {}
+        "includeOtherFields": false,
+        "mode": "manual"
       },
-      "id": "f4000001-0003-4000-8000-000000000003",
-      "name": "Configuración del Repositorio",
+      "id": "e42ccb74-dce1-4c36-b019-d89e038122f3",
+      "name": "Definir Parametros del Repositorio",
       "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [430, 310]
+      "typeVersion": 3.5,
+      "position": [
+        272,
+        224
+      ]
     },
     {
       "parameters": {
-        "method": "GET",
-        "url": "=https://api.github.com/repos/{{ $json.githubOwner }}/{{ $json.githubRepo }}/contents/src/tools?ref={{ $json.githubBranch }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "url": "=https://api.github.com/repos/{{ $('Definir Parametros del Repositorio').first().json.githubOwner }}/{{ $('Definir Parametros del Repositorio').first().json.githubRepo }}/contents/src/tools?ref={{ $('Definir Parametros del Repositorio').first().json.githubBranch }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -83,20 +89,33 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "timeout": 20000
+        }
       },
-      "id": "f4000001-0004-4000-8000-000000000004",
-      "name": "Listar Herramientas Ya Existentes",
+      "id": "2d145305-1329-4c07-9413-1caa6f2c5ec7",
+      "name": "Listar Herramientas Actuales en GitHub",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [680, 310]
+      "typeVersion": 4.5,
+      "position": [
+        496,
+        224
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "githubApi": {
+          "id": "kRFwBhU9BO2Jy4Jb",
+          "name": "GitHub account"
+        }
+      }
     },
     {
       "parameters": {
-        "method": "GET",
-        "url": "=https://api.github.com/repos/{{ $('Configuración del Repositorio').first().json.githubOwner }}/{{ $('Configuración del Repositorio').first().json.githubRepo }}/contents/automation/seed-keywords-b2b.csv?ref={{ $('Configuración del Repositorio').first().json.githubBranch }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "url": "=https://api.github.com/repos/{{ $('Definir Parametros del Repositorio').first().json.githubOwner }}/{{ $('Definir Parametros del Repositorio').first().json.githubRepo }}/contents/automation/seed-keywords-b2b.csv?ref={{ $('Definir Parametros del Repositorio').first().json.githubBranch }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -113,92 +132,104 @@
         "options": {
           "response": {
             "response": {
-              "responseFormat": "text"
+              "responseFormat": "text",
+              "outputPropertyName": "csvText"
             }
-          }
+          },
+          "timeout": 20000
         }
       },
-      "id": "f4000001-0005-4000-8000-000000000005",
-      "name": "Leer Cola CSV desde GitHub",
+      "id": "19858f03-5066-46bd-8750-65dc2d7326e7",
+      "name": "Leer Matriz CSV de Keywords en GitHub",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [930, 310]
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        224
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "githubApi": {
+          "id": "kRFwBhU9BO2Jy4Jb",
+          "name": "GitHub account"
+        }
+      }
     },
     {
       "parameters": {
-        "jsCode": "const existingItems = $('Listar Herramientas Ya Existentes').all().map(i => i.json);\nconst existingSlugs = new Set();\n\nfor (const item of existingItems) {\n  if (Array.isArray(item)) {\n    item.forEach(entry => entry?.name && existingSlugs.add(entry.name));\n  } else if (item?.name) {\n    existingSlugs.add(item.name);\n  }\n}\n\nconst rawCsv = typeof $input.first().json === 'string'\n  ? $input.first().json\n  : ($input.first().json?.data || '');\n\nconst lines = String(rawCsv).split(/\\r?\\n/).map(l => l.trim()).filter(Boolean);\nif (lines.length < 2) {\n  throw new Error('El archivo seed-keywords-b2b.csv está vacío o no pudo leerse.');\n}\n\nconst headers = lines[0].split(',').map(h => h.trim());\nconst candidates = [];\n\nfor (let i = 1; i < lines.length; i++) {\n  const cols = lines[i].split(',').map(c => c.trim());\n  if (cols.length < 6) continue;\n  const row = {};\n  headers.forEach((h, idx) => { row[h] = cols[idx] || ''; });\n  if (!row.slug || existingSlugs.has(row.slug)) continue;\n  if (row.status === 'skip') continue;\n  row.priorityNum = Number(row.priority || 2);\n  candidates.push(row);\n}\n\ncandidates.sort((a, b) => a.priorityNum - b.priorityNum);\n\nif (candidates.length === 0) {\n  return [{ json: { queueEmpty: true, message: 'Todas las keywords del CSV ya están fabricadas en src/tools.' } }];\n}\n\nconst next = candidates[0];\nconst today = new Date().toISOString().slice(0, 10);\n\nconst systemPrompt = `Eres el Ingeniero Principal y Especialista SEO B2B de PymeKit (https://pymekit.tech), un directorio estático en Astro + Tailwind CSS de calculadoras, simuladores y generadores gratuitos en español para emprendedores, pymes, inmobiliarias, gimnasios, tiendas online y agencias en Latinoamérica y España.\n\nDevuelve un objeto JSON válido con EXACTAMENTE dos propiedades string:\n1. \"configTs\": código TypeScript completo para src/tools/${next.slug}/config.ts.\n2. \"toolAstro\": código Astro + HTML + Vanilla JS completo para src/tools/${next.slug}/Tool.astro.\n\nREGLAS OBLIGATORIAS PARA configTs:\n- Comenzar con: import type { ToolConfigInput } from '@/data/tools-registry';\\nexport const toolConfig: ToolConfigInput = { ... };\n- slug: '${next.slug}'\n- title: >= 14 caracteres (H1 claro orientado a intención de búsqueda)\n- shortTitle: >= 8 caracteres\n- seoTitle: entre 30 y 72 caracteres, terminando en ' | PymeKit'\n- seoDescription: entre 95 y 168 caracteres\n- summary: entre 45 y 240 caracteres\n- category: '${next.category}'\n- tags: array de 5 a 8 strings en minúscula\n- createdAt: '${today}'\n- targetAudience: string corto descriptivo\n- editorial: { heading (>= 12 chars), paragraphs: array de 2 strings (cada uno >= 70 chars con criterios reales y sin relleno), formulaOrLogic (>= 12 chars), practicalExamples: array de 2 objetos { title, scenario, result } con números reales }\n- faqs: array de 3 o 4 objetos { question (>= 12 chars), answer (>= 40 chars) }\n- cta: { preset: '${next.cta_preset}', title (natural y consultivo, 18-78 chars), description (conectando con JASON si preset='jason', Ruiz Creative si preset='ruiz-creative', o dominio+hosting SSL si preset='hostinger'), buttonText (4-30 chars) }. NO incluyas el campo url dentro de cta.\n\nREGLAS OBLIGATORIAS PARA toolAstro:\n- 100% Client-Side en Vanilla JS puro (<script> estándar de Astro). Cero imports externos, cero APIs externas.\n- Estructura de 12 columnas con min-w-0 obligatorio en TODAS las columnas de grilla y .pk-safe-token en cualquier salida de texto largo o URL:\n  <div class=\"grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0\">\n  * Izquierda (lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0): controles con .pk-label, .pk-input (font-mono tabular-nums para números) y .pk-hint.\n  * Derecha (lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0): tarjeta principal con <output class=\"mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token\">, desglose en <dl class=\"rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0\">, barra visual proporcional o badge de estado, y botón .pk-btn-primary w-full text-sm para copiar el resumen al portapapeles con feedback '¡Copiado!' y animación .pk-pulse-once al recalcular.\n- Sin emojis como íconos. Ejecutar el cálculo inicial al final del <script> con valores por defecto realistas para que muestre resultados válidos desde el segundo cero.`;\n\nconst userPrompt = `Fabrica la herramienta completa para PymeKit:\\n- slug: ${next.slug}\\n- tema / keyword: ${next.keyword}\\n- category: ${next.category}\\n- enfoque geográfico: ${next.country_focus}\\n- cta_preset: ${next.cta_preset}\\n- createdAt: ${today}`;\n\nconst geminiRequestBody = {\n  model: $('Configuración del Repositorio').first().json.geminiModel || 'gemini-4-carbon',\n  store: false,\n  system_instruction: systemPrompt,\n  input: userPrompt,\n  generation_config: {\n    temperature: 0.2,\n    thinking_level: 'medium'\n  },\n  response_format: {\n    type: 'text',\n    mime_type: 'application/json',\n    schema: {\n      type: 'object',\n      properties: {\n        configTs: { type: 'string' },\n        toolAstro: { type: 'string' }\n      },\n      required: ['configTs', 'toolAstro']\n    }\n  }\n};\n\nreturn [{\n  json: {\n    queueEmpty: false,\n    remainingInQueue: candidates.length,\n    targetTool: next,\n    geminiRequestBody\n  }\n}];"
+        "jsCode": "const existingItems = $('Listar Herramientas Actuales en GitHub').all().map(i => i.json);\nconst existingSlugs = new Set();\n\nfor (const item of existingItems) {\n  if (Array.isArray(item)) {\n    item.forEach(entry => entry?.name && existingSlugs.add(entry.name));\n  } else if (item?.name) {\n    existingSlugs.add(item.name);\n  }\n}\n\nconst firstInput = $input.first().json;\nconst rawCsv = typeof firstInput === 'string' ? firstInput : (firstInput.csvText || firstInput.data || '');\nconst lines = String(rawCsv).split(/\\r?\\n/).map(l => l.trim()).filter(Boolean);\n\nif (lines.length < 2) {\n  throw new Error('No se pudo leer automation/seed-keywords-b2b.csv desde GitHub.');\n}\n\nconst headers = lines[0].split(',').map(h => h.trim());\nconst candidates = [];\n\nfor (let i = 1; i < lines.length; i++) {\n  const cols = lines[i].split(',').map(c => c.trim());\n  if (cols.length < 6) continue;\n  const row = {};\n  headers.forEach((h, idx) => { row[h] = cols[idx] || ''; });\n  if (!row.slug || existingSlugs.has(row.slug)) continue;\n  if (row.status === 'skip') continue;\n  row.priorityNum = Number(row.priority || 2);\n  candidates.push(row);\n}\n\ncandidates.sort((a, b) => a.priorityNum - b.priorityNum);\n\nif (candidates.length === 0) {\n  return [];\n}\n\nconst next = candidates[0];\nconst today = $now.toFormat('yyyy-MM-dd');\nconst cfg = $('Definir Parametros del Repositorio').first().json;\n\nconst systemPrompt = [\n  'Eres el Ingeniero Principal y Especialista SEO B2B de PymeKit (https://pymekit.tech), un directorio estatico en Astro + Tailwind CSS de calculadoras, simuladores y generadores gratuitos en espanol para emprendedores, pymes, inmobiliarias, gimnasios, tiendas online y agencias en Latinoamerica y Espana.',\n  'Devuelve un objeto JSON valido con EXACTAMENTE dos propiedades string: \"configTs\" (para src/tools/' + next.slug + '/config.ts) y \"toolAstro\" (para src/tools/' + next.slug + '/Tool.astro).',\n  'REGLAS OBLIGATORIAS PARA configTs:',\n  '- Iniciar con: import type { ToolConfigInput } from \"@/data/tools-registry\";\\nexport const toolConfig: ToolConfigInput = { ... };',\n  '- slug: \"' + next.slug + '\"',\n  '- title: >= 14 caracteres (H1 claro orientado a intencion de busqueda)',\n  '- shortTitle: >= 8 caracteres',\n  '- seoTitle: entre 30 y 68 caracteres terminando en \" | PymeKit\" (ESTRICTAMENTE <= 72 caracteres)',\n  '- seoDescription: entre 95 y 160 caracteres (ESTRICTAMENTE <= 170 caracteres)',\n  '- summary: entre 45 y 220 caracteres',\n  '- category: \"' + next.category + '\"',\n  '- tags: array de 5 a 8 strings en minuscula',\n  '- createdAt: \"' + today + '\"',\n  '- targetAudience: string corto descriptivo',\n  '- editorial: { heading (>= 12 chars), paragraphs: array de 2 strings (cada uno >= 70 chars con criterios reales y sin relleno), formulaOrLogic (>= 12 chars), practicalExamples: array de 2 objetos { title, scenario, result } con cifras reales }',\n  '- faqs: array de 3 o 4 objetos { question (>= 12 chars), answer (>= 40 chars) }',\n  '- cta: { preset: \"' + next.cta_preset + '\", title (natural y consultivo, 18-72 chars), description (conectando con JASON si preset=\"jason\", Ruiz Creative si preset=\"ruiz-creative\", o dominio+hosting SSL si preset=\"hostinger\"), buttonText (4-28 chars) }. NO incluyas url dentro de cta.',\n  'REGLAS OBLIGATORIAS PARA toolAstro:',\n  '- 100% Client-Side en Vanilla JS puro (<script> estandar de Astro). Cero imports externos, cero APIs externas.',\n  '- En el HTML de Tool.astro NUNCA escribas placeholders entre llaves {variable} en texto plano porque Astro evalua { } como expresiones JS; usa corchetes [variable] si necesitas mostrar variables de ejemplo.',\n  '- Grilla de 12 columnas con min-w-0 obligatorio en TODAS las columnas y .pk-safe-token en cualquier salida de texto largo o URL:',\n  '  <div class=\"grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0\">',\n  '  * Izquierda (lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0): controles con .pk-label, .pk-input (font-mono tabular-nums para numeros) y .pk-hint.',\n  '  * Derecha (lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0): tarjeta principal con <output class=\"mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token\">, desglose en <dl class=\"rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0\">, barra visual proporcional o badge de estado, y boton .pk-btn-primary w-full text-sm para copiar al portapapeles con feedback \"¡Copiado!\" y animacion .pk-pulse-once al recalcular.',\n  '- Sin emojis como iconos. Ejecutar el calculo inicial al final del <script> con valores por defecto realistas.'\n].join('\\n');\n\nconst userPrompt = [\n  'Fabrica la herramienta completa para PymeKit:',\n  '- slug: ' + next.slug,\n  '- tema / keyword: ' + next.keyword,\n  '- category: ' + next.category,\n  '- enfoque geografico: ' + next.country_focus,\n  '- cta_preset: ' + next.cta_preset,\n  '- createdAt: ' + today\n].join('\\n');\n\nconst sharedSchema = {\n  type: 'text',\n  mime_type: 'application/json',\n  schema: {\n    type: 'object',\n    properties: {\n      configTs: { type: 'string' },\n      toolAstro: { type: 'string' }\n    },\n    required: ['configTs', 'toolAstro']\n  }\n};\n\nreturn [{\n  json: {\n    remainingInQueue: candidates.length,\n    targetTool: next,\n    geminiRequestBody: {\n      model: cfg.geminiModel || 'gemini-4-hydrogen',\n      store: false,\n      system_instruction: systemPrompt,\n      input: userPrompt,\n      generation_config: {\n        thinking_level: 'low'\n      },\n      response_format: sharedSchema\n    },\n    geminiFallbackRequestBody: {\n      model: cfg.geminiFallbackModel || 'gemini-3.5-flash-lite',\n      store: false,\n      system_instruction: systemPrompt,\n      input: userPrompt,\n      generation_config: {\n        thinking_level: 'minimal'\n      },\n      response_format: sharedSchema\n    }\n  }\n}];"
       },
-      "id": "f4000001-0006-4000-8000-000000000006",
-      "name": "Seleccionar Próxima Keyword No Fabricada",
+      "id": "60c4e173-faf8-42bd-9d0c-e1b683f60f55",
+      "name": "Elegir Proxima Keyword y Armar Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1180, 310]
+      "position": [
+        944,
+        224
+      ]
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          },
-          "conditions": [
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
             {
-              "id": "cond-not-empty",
-              "leftValue": "={{ $json.queueEmpty }}",
-              "rightValue": false,
-              "operator": {
-                "type": "boolean",
-                "operation": "equals"
-              }
+              "name": "Api-Revision",
+              "value": "2026-05-20"
             }
-          ],
-          "combinator": "and"
+          ]
         },
-        "options": {}
-      },
-      "id": "f4000001-0007-4000-8000-000000000007",
-      "name": "¿Hay Herramientas Pendientes?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [1420, 310]
-    },
-    {
-      "parameters": {
+        "jsonBody": "={{ JSON.stringify($('Elegir Proxima Keyword y Armar Prompt').first().json.geminiRequestBody) }}",
         "method": "POST",
-        "url": "https://generativelanguage.googleapis.com/v1/interactions",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($json.geminiRequestBody) }}",
+        "nodeCredentialType": "googlePalmApi",
         "options": {
           "timeout": 180000
+        },
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "https://generativelanguage.googleapis.com/v1/interactions"
+      },
+      "id": "a96cb989-249d-4055-99cb-d398c6289bf6",
+      "name": "Generar Codigo con Gemini 4",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        800,
+        224
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9rLOOoZpMVu4hSEP",
+          "name": "Google Gemini(PaLM) Api account"
         }
       },
-      "id": "f4000001-0008-4000-8000-000000000008",
-      "name": "Gemini 4 Carbon — Interactions API v1",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1680, 240]
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "const resp = $input.first().json;\nconst steps = Array.isArray(resp.steps) ? resp.steps : [];\n\nlet rawJsonText = '';\nfor (let i = steps.length - 1; i >= 0; i--) {\n  const step = steps[i];\n  if (step?.type === 'model_output' && Array.isArray(step.content)) {\n    const textParts = step.content\n      .filter(p => p?.type === 'text' && typeof p.text === 'string')\n      .map(p => p.text);\n    if (textParts.length > 0) {\n      rawJsonText = textParts.join('');\n      break;\n    }\n  }\n}\n\nif (!rawJsonText && typeof resp.output_text === 'string') {\n  rawJsonText = resp.output_text;\n}\n\nif (!rawJsonText) {\n  throw new Error('Gemini 4 Carbon no devolvió un bloque model_output de texto válido.');\n}\n\nconst parsed = JSON.parse(rawJsonText);\nconst target = $('Seleccionar Próxima Keyword No Fabricada').first().json.targetTool;\nconst slug = target.slug;\n\nconst configTs = String(parsed.configTs || '').trim();\nconst toolAstro = String(parsed.toolAstro || '').trim();\n\n// Validaciones de seguridad previas al commit\nif (!configTs.includes('export const toolConfig')) {\n  throw new Error('Validación fallida: configTs no exporta toolConfig.');\n}\nif (!configTs.includes(`'${slug}'`) && !configTs.includes(`\"${slug}\"`)) {\n  throw new Error(`Validación fallida: configTs no contiene el slug exacto ${slug}.`);\n}\nif (!toolAstro.includes('min-w-0')) {\n  throw new Error('Validación fallida: toolAstro debe incluir protección anti-overflow min-w-0.');\n}\nif (!toolAstro.includes('<script>')) {\n  throw new Error('Validación fallida: toolAstro no incluye lógica interactiva <script>.');\n}\n\nreturn [{\n  json: {\n    slug,\n    configPath: `src/tools/${slug}/config.ts`,\n    toolPath: `src/tools/${slug}/Tool.astro`,\n    configTs: configTs + '\\n',\n    toolAstro: toolAstro + '\\n'\n  }\n}];"
+        "jsCode": "const resp = $input.first().json;\nconst steps = Array.isArray(resp.steps) ? resp.steps : [];\n\nlet rawJsonText = '';\nfor (let i = steps.length - 1; i >= 0; i--) {\n  const step = steps[i];\n  if (step?.type === 'model_output' && Array.isArray(step.content)) {\n    const parts = step.content\n      .filter(p => p?.type === 'text' && typeof p.text === 'string')\n      .map(p => p.text);\n    if (parts.length > 0) {\n      rawJsonText = parts.join('');\n      break;\n    }\n  }\n}\n\nif (!rawJsonText && typeof resp.output_text === 'string') {\n  rawJsonText = resp.output_text;\n}\n\nif (!rawJsonText) {\n  throw new Error('Gemini no devolvio texto JSON en model_output.');\n}\n\nconst cleaned = rawJsonText.replace(/^\\`\\`\\`json\\s*/i, '').replace(/\\`\\`\\`\\s*$/i, '').trim();\nconst parsed = JSON.parse(cleaned);\nconst target = $('Elegir Proxima Keyword y Armar Prompt').first().json.targetTool;\nconst slug = target.slug;\n\nconst configTs = String(parsed.configTs || '').trim();\nconst toolAstro = String(parsed.toolAstro || '').trim();\n\nif (!configTs.includes('export const toolConfig')) {\n  throw new Error('Validacion fallida: configTs no exporta toolConfig.');\n}\nif (!configTs.includes(\"'\" + slug + \"'\") && !configTs.includes('\"' + slug + '\"')) {\n  throw new Error('Validacion fallida: configTs no declara el slug exacto ' + slug);\n}\nif (!toolAstro.includes('min-w-0')) {\n  throw new Error('Validacion fallida: toolAstro debe incluir min-w-0 en sus columnas de grilla.');\n}\nif (!toolAstro.includes('<script>')) {\n  throw new Error('Validacion fallida: toolAstro no contiene bloque interactivo <script>.');\n}\n\nreturn [{\n  json: {\n    slug,\n    modelUsed: resp.model || 'gemini',\n    configPath: 'src/tools/' + slug + '/config.ts',\n    toolPath: 'src/tools/' + slug + '/Tool.astro',\n    configTs: configTs + '\\n',\n    toolAstro: toolAstro + '\\n'\n  }\n}];"
       },
-      "id": "f4000001-0009-4000-8000-000000000009",
-      "name": "Extraer y Validar Código Generado",
+      "id": "d0e9aeb5-2fcf-45bc-9d03-7fa1cd089fa2",
+      "name": "Validar Contrato Zod y Anti-Overflow",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1940, 240]
+      "position": [
+        1024,
+        224
+      ]
     },
     {
       "parameters": {
-        "method": "GET",
-        "url": "=https://api.github.com/repos/{{ $('Configuración del Repositorio').first().json.githubOwner }}/{{ $('Configuración del Repositorio').first().json.githubRepo }}/commits/{{ $('Configuración del Repositorio').first().json.githubBranch }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "url": "=https://api.github.com/repos/{{ $('Definir Parametros del Repositorio').first().json.githubOwner }}/{{ $('Definir Parametros del Repositorio').first().json.githubRepo }}/commits/{{ $('Definir Parametros del Repositorio').first().json.githubBranch }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -208,21 +239,31 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "timeout": 20000
+        }
       },
-      "id": "f4000001-0010-4000-8000-000000000010",
-      "name": "Git 1 — Obtener Último Commit y Tree de Main",
+      "id": "9de69a63-cc00-482b-876f-f451d66a29b9",
+      "name": "Obtener Ultimo Commit y Tree de Main",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [2200, 240]
+      "typeVersion": 4.5,
+      "position": [
+        1328,
+        224
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "githubApi": {
+          "id": "kRFwBhU9BO2Jy4Jb",
+          "name": "GitHub account"
+        }
+      }
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "=https://api.github.com/repos/{{ $('Configuración del Repositorio').first().json.githubOwner }}/{{ $('Configuración del Repositorio').first().json.githubRepo }}/git/trees",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
         "headerParameters": {
           "parameters": [
             {
@@ -230,25 +271,39 @@
               "value": "application/vnd.github+json"
             }
           ]
+        },
+        "jsonBody": "={{ JSON.stringify({ base_tree: $('Obtener Ultimo Commit y Tree de Main').first().json.commit.tree.sha, tree: [{ path: $('Validar Contrato Zod y Anti-Overflow').first().json.configPath, mode: '100644', type: 'blob', content: $('Validar Contrato Zod y Anti-Overflow').first().json.configTs }, { path: $('Validar Contrato Zod y Anti-Overflow').first().json.toolPath, mode: '100644', type: 'blob', content: $('Validar Contrato Zod y Anti-Overflow').first().json.toolAstro }] }) }}",
+        "method": "POST",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "timeout": 25000
         },
         "sendBody": true,
+        "sendHeaders": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  base_tree: $json.commit.tree.sha,\n  tree: [\n    {\n      path: $('Extraer y Validar Código Generado').first().json.configPath,\n      mode: '100644',\n      type: 'blob',\n      content: $('Extraer y Validar Código Generado').first().json.configTs\n    },\n    {\n      path: $('Extraer y Validar Código Generado').first().json.toolPath,\n      mode: '100644',\n      type: 'blob',\n      content: $('Extraer y Validar Código Generado').first().json.toolAstro\n    }\n  ]\n}) }}",
-        "options": {}
+        "url": "=https://api.github.com/repos/{{ $('Definir Parametros del Repositorio').first().json.githubOwner }}/{{ $('Definir Parametros del Repositorio').first().json.githubRepo }}/git/trees"
       },
-      "id": "f4000001-0011-4000-8000-000000000011",
-      "name": "Git 2 — Crear Tree con Ambos Archivos",
+      "id": "80d1cef5-143b-4837-be8e-9ef40c1855fa",
+      "name": "Crear Git Tree con Config y Componente",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [2450, 240]
+      "typeVersion": 4.5,
+      "position": [
+        1552,
+        224
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "githubApi": {
+          "id": "kRFwBhU9BO2Jy4Jb",
+          "name": "GitHub account"
+        }
+      }
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "=https://api.github.com/repos/{{ $('Configuración del Repositorio').first().json.githubOwner }}/{{ $('Configuración del Repositorio').first().json.githubRepo }}/git/commits",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
         "headerParameters": {
           "parameters": [
             {
@@ -257,171 +312,262 @@
             }
           ]
         },
+        "jsonBody": "={{ JSON.stringify({ message: 'feat(tool): publish ' + $('Validar Contrato Zod y Anti-Overflow').first().json.slug, tree: $('Crear Git Tree con Config y Componente').first().json.sha, parents: [$('Obtener Ultimo Commit y Tree de Main').first().json.sha] }) }}",
+        "method": "POST",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "timeout": 20000
+        },
         "sendBody": true,
+        "sendHeaders": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  message: 'feat(tool): publish ' + $('Extraer y Validar Código Generado').first().json.slug,\n  tree: $json.sha,\n  parents: [$('Git 1 — Obtener Último Commit y Tree de Main').first().json.sha]\n}) }}",
-        "options": {}
+        "url": "=https://api.github.com/repos/{{ $('Definir Parametros del Repositorio').first().json.githubOwner }}/{{ $('Definir Parametros del Repositorio').first().json.githubRepo }}/git/commits"
       },
-      "id": "f4000001-0012-4000-8000-000000000012",
-      "name": "Git 3 — Crear Commit Atómico",
+      "id": "651ac57b-45d5-42b0-9b52-086af9bc2b3a",
+      "name": "Crear Commit Atomico de Herramienta",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [2700, 240]
+      "typeVersion": 4.5,
+      "position": [
+        1776,
+        224
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "githubApi": {
+          "id": "kRFwBhU9BO2Jy4Jb",
+          "name": "GitHub account"
+        }
+      }
     },
     {
       "parameters": {
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "jsonBody": "={{ JSON.stringify({ sha: $('Crear Commit Atomico de Herramienta').first().json.sha, force: false }) }}",
         "method": "PATCH",
-        "url": "=https://api.github.com/repos/{{ $('Configuración del Repositorio').first().json.githubOwner }}/{{ $('Configuración del Repositorio').first().json.githubRepo }}/git/refs/heads/{{ $('Configuración del Repositorio').first().json.githubBranch }}",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
         "sendHeaders": true,
+        "specifyBody": "json",
+        "url": "=https://api.github.com/repos/{{ $('Definir Parametros del Repositorio').first().json.githubOwner }}/{{ $('Definir Parametros del Repositorio').first().json.githubRepo }}/git/refs/heads/{{ $('Definir Parametros del Repositorio').first().json.githubBranch }}"
+      },
+      "id": "3748e7fe-73dd-4b99-86b4-c037560b2838",
+      "name": "Actualizar Rama Main y Disparar Deploy",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2000,
+        224
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "githubApi": {
+          "id": "kRFwBhU9BO2Jy4Jb",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "7d19abf0-30f4-4a3b-8705-5bfc179098e3",
+      "name": "Ejecutar Fabricacion Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        384
+      ]
+    },
+    {
+      "id": "3a5819b6-3f43-4699-8708-a2987232c994",
+      "name": "Respaldo Gemini 3.5 Flash-Lite",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        416
+      ],
+      "parameters": {
+        "authentication": "predefinedCredentialType",
         "headerParameters": {
           "parameters": [
             {
-              "name": "Accept",
-              "value": "application/vnd.github+json"
+              "name": "Api-Revision",
+              "value": "2026-05-20"
             }
           ]
         },
+        "jsonBody": "={{ JSON.stringify($('Elegir Proxima Keyword y Armar Prompt').first().json.geminiFallbackRequestBody) }}",
+        "method": "POST",
+        "nodeCredentialType": "googlePalmApi",
+        "options": {
+          "timeout": 180000
+        },
         "sendBody": true,
+        "sendHeaders": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ sha: $json.sha, force: false }) }}",
-        "options": {}
+        "url": "https://generativelanguage.googleapis.com/v1/interactions"
       },
-      "id": "f4000001-0013-4000-8000-000000000013",
-      "name": "Git 4 — Publicar en Main (Dispara Auto-Deploy)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [2960, 240]
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9rLOOoZpMVu4hSEP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "notes": "Se dispara automaticamente por la salida de error cuando gemini-4-hydrogen devuelve 503 Service Unavailable en Free Tier.",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
     }
   ],
   "connections": {
-    "Programación 2x/Día (09:00 y 17:00)": {
+    "Programar Fabricacion 09h y 17h": {
       "main": [
         [
           {
-            "node": "Configuración del Repositorio",
+            "node": "Definir Parametros del Repositorio",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Prueba Manual (1 Clic)": {
+    "Definir Parametros del Repositorio": {
       "main": [
         [
           {
-            "node": "Configuración del Repositorio",
+            "node": "Listar Herramientas Actuales en GitHub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Configuración del Repositorio": {
+    "Listar Herramientas Actuales en GitHub": {
       "main": [
         [
           {
-            "node": "Listar Herramientas Ya Existentes",
+            "node": "Leer Matriz CSV de Keywords en GitHub",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Listar Herramientas Ya Existentes": {
+    "Leer Matriz CSV de Keywords en GitHub": {
       "main": [
         [
           {
-            "node": "Leer Cola CSV desde GitHub",
+            "node": "Elegir Proxima Keyword y Armar Prompt",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Leer Cola CSV desde GitHub": {
+    "Elegir Proxima Keyword y Armar Prompt": {
       "main": [
         [
           {
-            "node": "Seleccionar Próxima Keyword No Fabricada",
+            "node": "Generar Codigo con Gemini 4",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Seleccionar Próxima Keyword No Fabricada": {
+    "Validar Contrato Zod y Anti-Overflow": {
       "main": [
         [
           {
-            "node": "¿Hay Herramientas Pendientes?",
+            "node": "Obtener Ultimo Commit y Tree de Main",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "¿Hay Herramientas Pendientes?": {
+    "Obtener Ultimo Commit y Tree de Main": {
       "main": [
         [
           {
-            "node": "Gemini 4 Carbon — Interactions API v1",
+            "node": "Crear Git Tree con Config y Componente",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Gemini 4 Carbon — Interactions API v1": {
+    "Crear Git Tree con Config y Componente": {
       "main": [
         [
           {
-            "node": "Extraer y Validar Código Generado",
+            "node": "Crear Commit Atomico de Herramienta",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Extraer y Validar Código Generado": {
+    "Crear Commit Atomico de Herramienta": {
       "main": [
         [
           {
-            "node": "Git 1 — Obtener Último Commit y Tree de Main",
+            "node": "Actualizar Rama Main y Disparar Deploy",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Git 1 — Obtener Último Commit y Tree de Main": {
+    "Ejecutar Fabricacion Manual": {
       "main": [
         [
           {
-            "node": "Git 2 — Crear Tree con Ambos Archivos",
+            "node": "Definir Parametros del Repositorio",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Git 2 — Crear Tree con Ambos Archivos": {
+    "Generar Codigo con Gemini 4": {
       "main": [
         [
           {
-            "node": "Git 3 — Crear Commit Atómico",
+            "node": "Validar Contrato Zod y Anti-Overflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respaldo Gemini 3.5 Flash-Lite",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Git 3 — Crear Commit Atómico": {
+    "Respaldo Gemini 3.5 Flash-Lite": {
       "main": [
         [
           {
-            "node": "Git 4 — Publicar en Main (Dispara Auto-Deploy)",
+            "node": "Validar Contrato Zod y Anti-Overflow",
             "type": "main",
             "index": 0
           }
@@ -430,6 +576,36 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
-  }
+    "timezone": "America/Argentina/Buenos_Aires",
+    "executionOrder": "v1",
+    "executionTimeout": 300,
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "tags": [
+    {
+      "updatedAt": "2026-12-11T14:31:49.972Z",
+      "createdAt": "2026-12-11T14:31:49.972Z",
+      "id": "X7Bmqbzx3ACYMDrA",
+      "name": "pymekit"
+    },
+    {
+      "updatedAt": "2026-12-11T14:31:49.975Z",
+      "createdAt": "2026-12-11T14:31:49.975Z",
+      "id": "ie7HhFluCKLvicwe",
+      "name": "seo"
+    },
+    {
+      "updatedAt": "2026-12-11T14:31:49.977Z",
+      "createdAt": "2026-12-11T14:31:49.977Z",
+      "id": "Yn9jMMVkoCii2QPI",
+      "name": "factory"
+    }
+  ],
+  "id": "i1w3i1PyPr5yR0q7"
 }
