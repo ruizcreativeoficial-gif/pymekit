@@ -1,0 +1,144 @@
+---
+import { toolConfig } from "./config";
+---
+
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <!-- Controles Izquierda -->
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <label for="cliente" class="pk-label">Nombre del Cliente</label>
+      <input type="text" id="cliente" value="Carlos Mendoza" class="pk-input" placeholder="Ej. Juan Perez">
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="monto" class="pk-label">Monto a Pagar</label>
+        <input type="text" id="monto" value="150.00" class="pk-input font-mono tabular-nums" placeholder="0.00">
+        <span class="pk-hint">Incluye divisa o simbolo</span>
+      </div>
+      <div>
+        <label for="moneda" class="pk-label">Moneda / Divisa</label>
+        <input type="text" id="moneda" value="USD" class="pk-input font-mono" placeholder="Ej. USD, EUR, MXN">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="factura" class="pk-label">Numero de Factura / Ref</label>
+        <input type="text" id="factura" value="FAC-2026-089" class="pk-input font-mono" placeholder="Ej. F-001">
+      </div>
+      <div>
+        <label for="vencimiento" class="pk-label">Fecha de Vencimiento</label>
+        <input type="text" id="vencimiento" value="10/12/2026" class="pk-input font-mono" placeholder="DD/MM/AAAA">
+      </div>
+    </div>
+
+    <div>
+      <label for="tono" class="pk-label">Tono del Mensaje</label>
+      <select id="tono" class="pk-input">
+        <option value="cordial">Cordial y Preventivo (Antes o al dia)</option>
+        <option value="directo" selected>Directo y Profesional (1-7 dias vencido)</option>
+        <option value="urgente">Urgente y Firme (+7 dias vencido)</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="datosPago" class="pk-label">Datos Bancarios o Link de Pago</label>
+      <textarea id="datosPago" rows="2" class="pk-input font-mono text-xs" placeholder="Ej. Banco XYZ Cuenta 1234... Transferencia o Bizum">Cuenta Bancaria: 123-456-789 (Banco Nacional)</textarea>
+    </div>
+  </div>
+
+  <!-- Resultados Derecha -->
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4 min-w-0">
+      <div>
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Mensaje Generado para WhatsApp</span>
+        <output id="mensajeOutput" class="mt-1 block font-mono text-sm sm:text-base font-normal text-ink whitespace-pre-wrap pk-safe-token p-3 bg-surface rounded-xl border border-line"></output>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3 min-w-0">
+          <dt class="text-muted truncate pr-2">Caracteres</dt>
+          <dd id="statChars" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0</dd>
+        </div>
+        <div class="flex items-center justify-between p-3 min-w-0">
+          <dt class="text-muted truncate pr-2">Nivel de Urgencia</dt>
+          <dd id="statTono" class="font-mono font-medium text-ink tabular-nums pk-safe-token">Directo</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="space-y-3">
+      <button type="button" id="btnCopiar" class="pk-btn-primary w-full text-sm">
+        Copiar Mensaje para WhatsApp
+      </button>
+      <p class="text-center text-xs text-muted">Pegalo directamente en tu chat de WhatsApp Web o Movil.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const clienteInput = document.getElementById('cliente');
+  const montoInput = document.getElementById('monto');
+  const monedaInput = document.getElementById('moneda');
+  const facturaInput = document.getElementById('factura');
+  const vencimientoInput = document.getElementById('vencimiento');
+  const tonoSelect = document.getElementById('tono');
+  const datosPagoInput = document.getElementById('datosPago');
+  
+  const mensajeOutput = document.getElementById('mensajeOutput');
+  const statChars = document.getElementById('statChars');
+  const statTono = document.getElementById('statTono');
+  const btnCopiar = document.getElementById('btnCopiar');
+
+  function generarMensaje() {
+    const cliente = clienteInput.value.trim() || 'Estimado cliente';
+    const monto = montoInput.value.trim() || '0.00';
+    const moneda = monedaInput.value.trim() || 'USD';
+    const factura = facturaInput.value.trim() || 'S/N';
+    const vencimiento = vencimientoInput.value.trim() || 'hoy';
+    const tono = tonoSelect.value;
+    const datosPago = datosPagoInput.value.trim() || 'Por definir';
+
+    let texto = '';
+
+    if (tono === 'cordial') {
+      texto = 'Hola ' + cliente + ', esperamos que te encuentres muy bien. Te escribimos desde PymeKit para recordarte cordialmente que la factura ' + factura + ' por un monto de ' + monto + ' ' + moneda + ' vence el proximo ' + vencimiento + '. Adjuntamos nuestros datos para tu comodidad: ' + datosPago + '. ¡Gracias por tu puntualidad!';
+    } else if (tono === 'directo') {
+      texto = 'Hola ' + cliente + ', te saludamos de PymeKit. Queremos recordarte que tienes pendiente el pago de la factura ' + factura + ' por ' + monto + ' ' + moneda + ', con fecha de vencimiento ' + vencimiento + '. Por favor, realiza tu transferencia a: ' + datosPago + ' y dejanos tu comprobante por aqui. ¡Muchas gracias!';
+    } else {
+      texto = 'Hola ' + cliente + ', notamos que la factura ' + factura + ' por un monto de ' + monto + ' ' + moneda + ' vencio el pasado ' + vencimiento + ' y sigue pendiente. Te pedimos regularizar este pago a la brevedad posible en: ' + datosPago + ' y enviarnos el comprobante. Quedamos atentos a tu respuesta.';
+    }
+
+    mensajeOutput.textContent = texto;
+    statChars.textContent = texto.length.toString();
+    statTono.textContent = tono.charAt(0).toUpperCase() + tono.slice(1);
+
+    mensajeOutput.classList.remove('pk-pulse-once');
+    void mensajeOutput.offsetWidth;
+    mensajeOutput.classList.add('pk-pulse-once');
+  }
+
+  const inputs = [clienteInput, montoInput, monedaInput, facturaInput, vencimientoInput, tonoSelect, datosPagoInput];
+  inputs.forEach(function(input) {
+    if(input) {
+      input.addEventListener('input', generarMensaje);
+      input.addEventListener('change', generarMensaje);
+    }
+  });
+
+  if (btnCopiar) {
+    btnCopiar.addEventListener('click', function() {
+      const textoACopiar = mensajeOutput.textContent || '';
+      navigator.clipboard.writeText(textoACopiar).then(function() {
+        const originalText = btnCopiar.textContent;
+        btnCopiar.textContent = '¡Copiado al portapapeles!';
+        setTimeout(function() {
+          btnCopiar.textContent = originalText;
+        }, 2000);
+      });
+    });
+  }
+
+  generarMensaje();
+</script>
