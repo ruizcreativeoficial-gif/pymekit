@@ -89,8 +89,7 @@ function renderOverview(data) {
 
   document.getElementById('kpi-visits-30d').textContent = intFmt.format(data.traffic.visits30d);
   document.getElementById('kpi-visits-today').textContent = intFmt.format(data.traffic.visitsToday);
-  document.getElementById('kpi-visits-source').textContent =
-    data.traffic.source === 'umami_api' ? 'Umami hoy:' : 'Visitas hoy:';
+  document.getElementById('kpi-visits-source').textContent = 'Visitas hoy:';
 
   document.getElementById('kpi-rev-month').textContent = usdFmt.format(data.revenue.monthRevenueUsd);
   document.getElementById('kpi-rev-mrr').textContent = `${usdFmt.format(data.revenue.recurringMrrUsd)}/mes`;
@@ -114,8 +113,13 @@ function renderOverview(data) {
   if (trafficBadge) {
     trafficBadge.textContent =
       data.traffic.source === 'umami_api'
-        ? 'Conectado en vivo a Umami Analytics API'
+        ? 'Conectado a Umami (datos reales del sitio)'
         : 'Modo bitácora directa (conecta UMAMI_API_URL en VPS para lectura automática)';
+  }
+
+  const manualTraffic = document.getElementById('manual-traffic-section');
+  if (manualTraffic) {
+    manualTraffic.hidden = data.traffic.source === 'umami_api';
   }
 
   // Desglose de Ingresos por las 4 vías

@@ -19,6 +19,7 @@ const LOCAL_DIST_MANIFEST = path.resolve(__dirname, '../dist/api/tools-manifest.
 const UMAMI_API_URL = (process.env.UMAMI_API_URL || '').replace(/\/+$/, '');
 const UMAMI_API_TOKEN = (process.env.UMAMI_API_TOKEN || '').trim();
 const UMAMI_WEBSITE_ID = (process.env.UMAMI_WEBSITE_ID || '').trim();
+const UMAMI_TIMEZONE = (process.env.UMAMI_TIMEZONE || 'America/Argentina/Buenos_Aires').trim();
 
 const DATA_DIR = path.join(__dirname, 'data');
 const STORE_PATH = path.join(DATA_DIR, 'store.json');
@@ -185,8 +186,9 @@ async function fetchUmamiStats() {
   }
   try {
     const endAt = Date.now();
-    const startAt30d = endAt - 30 * 24 * 60 * 60 * 1000;
-    const startAtToday = new Date().setHours(0, 0, 0, 0);
+    const startAt14d = endAt - 14 * 24 * 60 * 60 * 1000;
+    const tz = encodeURIComponent(UMAMI_TIMEZONE);
+    const base = `${UMAMI_API_URL}/api/websites/${UMAMI_WEBSITE_ID}`;
 
     const headers = {
       Accept: 'application/json',
@@ -194,16 +196,18 @@ async function fetchUmamiStats() {
       'x-umami-api-key': UMAMI_API_TOKEN,
     };
 
-    const [res30, resToday, resPages] = await Promise.all([
-      fetch(`${UMAMI_API_URL}/api/websites/${UMAMI_WEBSITE_ID}/stats?startAt=${startAt30d}&endAt=${endAt}`, { headers }),
-      fetch(`${UMAMI_API_URL}/api/websites/${UMAMI_WEBSITE_ID}/stats?startAt=${startAtToday}&endAt=${endAt}`, { headers }),
-      fetch(`${UMAMI_API_URL}/api/websites/${UMAMI_WEBSITE_ID}/metrics?startAt=${startAt30d}&endAt=${endAt}&type=url&limit=8`, { headers }),
+    const [res30, resToday, resPages, resSeries] = await Promise.all([
+      fetch(`${base}/stats?period=30d&timezone=${tz}`, { headers }),
+      fetch(`${base}/stats?period=today&timezone=${tz}`, { headers }),
+      fetch(`${base}/metrics?type=path&period=30d&timezone=${tz}&limit=8`, { headers }),
+      fetch(`${base}/pageviews?startAt=${startAt14d}&endAt=${endAt}&unit=day&timezone=${tz}`, { headers }),
     ]);
 
     if (!res30.ok) return null;
     const stats30 = await res30.json();
     const statsToday = resToday.ok ? await resToday.json() : {};
     const topPages = resPages.ok ? await resPages.json() : [];
+    const series = resSeries.ok ? await resSeries.json() : null;
 
     const unwrap = (val) => (typeof val === 'object' && val !== null ? Number(val.value || 0) : Number(val || 0));
 
@@ -215,6 +219,9 @@ async function fetchUmamiStats() {
       visitors30d: unwrap(stats30.visitors),
       topPages: Array.isArray(topPages)
         ? topPages.map((p) => ({ path: p.x, views: Number(p.y || 0) }))
+        : [],
+      dailySeries: Array.isArray(series?.pageviews)
+        ? series.pageviews.map((p) => ({ date: String(p.x).slice(0, 10), visits: Number(p.y || 0) }))
         : [],
     };
   } catch {
@@ -262,7 +269,17 @@ async function buildOverviewPayload() {
     fetchUmamiStats(),
   ]);
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  let todayIso;
+  try {
+    todayIso = new Intl.DateTimeFormat('en-CA', {
+      timeZone: UMAMI_TIMEZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  } catch {
+    todayIso = new Date().toISOString().slice(0, 10);
+  }
   const currentMonth = todayIso.slice(0, 7);
 
   // Determinar fecha ancla para series diarias (usa hoy o la fecha más reciente del manifiesto si fuera futura)
@@ -309,9 +326,11 @@ async function buildOverviewPayload() {
     if (last30DaysSet.has(d)) manualVisits30d += v;
   }
 
+  const umamiSeriesByDate = new Map((umami?.dailySeries || []).map((d) => [d.date, d.visits]));
+
   const dailyTrafficSeries = last14Days.map((d) => ({
     date: d,
-    visits: Number(trafficByDate[d] || 0),
+    visits: umami ? Number(umamiSeriesByDate.get(d) || 0) : Number(trafficByDate[d] || 0),
   }));
 
   const visits30d = umami ? umami.visits30d : manualVisits30d;

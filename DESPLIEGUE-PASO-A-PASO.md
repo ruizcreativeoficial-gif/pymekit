@@ -16,6 +16,7 @@
 | Web | nginx 1.28.3, sitio estático en `/var/www/pymekit` |
 | SSL | Let's Encrypt vía certbot 4.0 (`certbot.timer` activo) |
 | Runtime del panel | Node.js 22 + systemd (`pymekit-dashboard.service`) |
+| Analítica | Umami 3.5 en Docker (`pymekit_umami`) + base `umami` en Postgres |
 | CI/CD | GitHub Actions (`.github/workflows/deploy.yml`) + usuario SSH `deploy` |
 | Docker | n8n (`clinica_n8n`, workflow activo), Postgres (`clinica_postgres`), Redis (`clinica_redis`) |
 | Otros sitios que **no se deben tocar** | `clinica.2-25-225-127.sslip.io`, `jason.ruizcreative.com.ar`, `geysselberg.com` |
@@ -141,6 +142,10 @@ DASHBOARD_PASSWORD=...                  # obligatoria
 PYMEKIT_MANIFEST_URL=https://pymekit.tech/api/tools-manifest.json
 PORT=3050
 NODE_ENV=production
+UMAMI_API_URL=https://stats.2-25-225-127.sslip.io
+UMAMI_WEBSITE_ID=812b413e-5850-4b1c-abe5-fab419ffe7bf
+UMAMI_API_TOKEN=umami_...
+UMAMI_TIMEZONE=America/Argentina/Buenos_Aires
 ```
 
 - Si `DASHBOARD_PASSWORD` queda vacía, el panel se abre sin login.
@@ -162,6 +167,70 @@ Cambiar la contraseña:
 nano /etc/pymekit-dashboard.env
 systemctl restart pymekit-dashboard
 ```
+
+---
+
+## 5.1 Analítica de visitas (Umami)
+
+Las visitas del panel salen de **Umami 3.5 autoalojado**, no de una bitácora manual.
+
+```
+pymekit.tech (script.js) → stats.… → contenedor pymekit_umami → Postgres (base umami)
+                                              ↑ API
+                                   panel.pymekit.tech
+```
+
+| Elemento | Valor |
+|---|---|
+| URL actual | `https://stats.2-25-225-127.sslip.io` |
+| URL prevista | `https://stats.pymekit.tech` (falta el registro DNS) |
+| Contenedor | `pymekit_umami` (127.0.0.1:3001 → 3000) |
+| Base de datos | `umami` dentro de `clinica_postgres` |
+| Config | `/etc/pymekit-umami.env` y `/etc/pymekit-umami-panel.env` (600) |
+| nginx | `/etc/nginx/sites-available/pymekit-stats.conf` |
+| Admin de Umami | usuario `admin`, contraseña en `/root/.pymekit-umami-admin` |
+
+Variables del sitio (GitHub → Variables):
+
+```env
+PUBLIC_UMAMI_SCRIPT_URL=https://stats.2-25-225-127.sslip.io/script.js
+PUBLIC_UMAMI_WEBSITE_ID=812b413e-5850-4b1c-abe5-fab419ffe7bf
+```
+
+### Verificar
+
+```powershell
+$(curl.exe -s -o NUL -w '%{http_code}' https://stats.2-25-225-127.sslip.io/api/heartbeat)  # 200
+(Invoke-WebRequest https://pymekit.tech/).Content -match 'data-website-id'
+```
+
+El panel debe responder `umamiConnected: true` y mostrar visitas de hoy con el huso
+`America/Argentina/Buenos_Aires` (medianoche argentina, no UTC).
+
+### Actualizar Umami
+
+```bash
+docker pull ghcr.io/umami-software/umami:postgresql-latest
+docker rm -f pymekit_umami
+docker run -d --name pymekit_umami --restart unless-stopped \
+  --network infra_default --env-file /etc/pymekit-umami.env \
+  -p 127.0.0.1:3001:3000 ghcr.io/umami-software/umami:postgresql-latest
+```
+
+### Respaldo
+
+```bash
+docker exec clinica_postgres pg_dump -U clinica_admin -Fc umami > /root/umami-$(date +%F).dump
+```
+
+### Migrar a `stats.pymekit.tech`
+
+1. En Hostinger: `A stats` → `2.25.225.127`.
+2. Reemplazar `server_name` en el bloque de nginx y emitir el certificado:
+   `certbot certonly --webroot -w /var/www/letsencrypt -d stats.pymekit.tech`.
+3. Actualizar `UMAMI_API_URL` en `/etc/pymekit-dashboard.env` y
+   `PUBLIC_UMAMI_SCRIPT_URL` en GitHub; redeployar.
+4. La base de datos y el `data-website-id` no cambian: el histórico se conserva.
 
 ---
 
@@ -258,7 +327,8 @@ docker exec clinica_postgres psql -U clinica_admin -d n8n_db -t -A \
 ## 9. Pendientes
 
 - [ ] Cambiar la contraseña inicial del panel (`/etc/pymekit-dashboard.env`).
-- [ ] Cargar `PUBLIC_ADSENSE_CLIENT` como **Variable** de GitHub cuando la cuenta esté aprobada.
+- [ ] Agregar el registro DNS `stats` para pasar Umami a `stats.pymekit.tech`.
+- [ ] Programar un respaldo periódico de la base `umami`.
 - [ ] Sumar herramientas antes de pedir AdSense.
 - [ ] Revisar la primera ejecución programada de la fábrica (09:00 ART) y que el deploy
       automático cierre el circuito.
