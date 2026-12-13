@@ -54,13 +54,18 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H 2.25.225.127 >> ~/.ssh/known_hosts
+          for i in 1 2 3; do
+            ssh-keyscan -T 10 -H 2.25.225.127 >> ~/.ssh/known_hosts && break
+            echo "keyscan falló (intento $i), reintentando…"
+            sleep 5
+          done
+          grep -q "2.25.225.127" ~/.ssh/known_hosts
 
       - name: Subir artefacto
-        run: scp -i ~/.ssh/id_ed25519 /tmp/pymekit-deploy.tar.gz deploy@2.25.225.127:/tmp/pymekit-deploy.tar.gz
+        run: scp -o ConnectTimeout=20 -o BatchMode=yes -i ~/.ssh/id_ed25519 /tmp/pymekit-deploy.tar.gz deploy@2.25.225.127:/tmp/pymekit-deploy.tar.gz
 
       - name: Publicar en el VPS
-        run: ssh -i ~/.ssh/id_ed25519 deploy@2.25.225.127 "sudo /usr/local/bin/pymekit-deploy"
+        run: ssh -o ConnectTimeout=20 -o BatchMode=yes -i ~/.ssh/id_ed25519 deploy@2.25.225.127 "sudo /usr/local/bin/pymekit-deploy"
 
       - name: Verificar sitio
         run: curl -fsS --retry 5 --retry-delay 3 https://pymekit.tech/healthz
