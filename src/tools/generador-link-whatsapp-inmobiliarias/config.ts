@@ -51,8 +51,8 @@ export const toolConfig: ToolConfigInput = {
   ],
   cta: {
     preset: "jason",
-    title: "¿Quieres responder y calificar leads inmobiliarios 24/7 por WhatsApp?",
-    description: "Conecta tu número con JASON para automatizar la respuesta inicial, filtrar presupuesto, zona y agendar visitas en tu calendario sin perder ni un prospecto.",
-    buttonText: "Automatizar con JASON"
+    title: "Cobrar alquileres, expensas y cuotas sin perseguir a cada inquilino",
+    description: "Si administras alquileres o vendes en cuotas, JASON envía por WhatsApp los recordatorios de vencimiento, responde las dudas de pago y registra quién pagó y quién debe, sin que tengas que escribir cliente por cliente.",
+    buttonText: "Ver cómo cobra JASON"
   }
 };

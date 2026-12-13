@@ -108,6 +108,27 @@ export interface RegisteredTool extends ToolConfig {
   resolvedCta: CtaConfig & { trackedUrl: string; sourcePreset: CtaPresetSlug };
 }
 
+/**
+ * JASON es un agente de IA de cobranzas: recordatorios de vencimiento, cuotas y mora.
+ * La fábrica n8n no debe presentarlo como bot de atención al cliente, de leads ni de
+ * agenda de citas, porque rompe la promesa del producto y confunde al visitante.
+ */
+const JASON_COLLECTION_TOPIC = /cobr|pago|cuota|vencimiento|mora|deuda/i;
+const JASON_FORBIDDEN_TOPIC =
+  /atenci[oó]n al cliente|calificar|leads?\b|prospectos?|agendar|agenda de (?:citas|visitas)|reservas? de (?:citas|turnos|visitas)/i;
+
+function assertJasonCta(configPath: string, cta: RegisteredTool['resolvedCta']) {
+  if (cta.sourcePreset !== 'jason') return;
+  const copy = `${cta.title} ${cta.description}`;
+  if (JASON_FORBIDDEN_TOPIC.test(copy) || !JASON_COLLECTION_TOPIC.test(copy)) {
+    throw new Error(
+      `[PymeKit Factory] El CTA con preset "jason" en ${configPath} no describe a JASON como agente de cobranzas.\n` +
+        '  JASON envía recordatorios de vencimiento y gestiona cobros por WhatsApp; no es un bot de atención al cliente, de leads ni de agenda de citas.\n' +
+        `  Texto actual: "${copy.trim()}"`
+    );
+  }
+}
+
 function buildTrackedUrl(baseUrl: string, category: CategorySlug, slug: string, preset: CtaPresetSlug): string {
   try {
     const parsed = new URL(baseUrl);
@@ -201,10 +222,12 @@ function loadAllTools(): RegisteredTool[] {
     }
 
     seenSlugs.add(config.slug);
+    const resolvedCta = resolveToolCta(config);
+    assertJasonCta(configPath, resolvedCta);
     registered.push({
       ...config,
       Component: compMod.default,
-      resolvedCta: resolveToolCta(config),
+      resolvedCta,
     });
   }
 

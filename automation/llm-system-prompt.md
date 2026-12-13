@@ -87,7 +87,7 @@ Y cumplir sin excepción estas validaciones de Zod (`ToolConfigSchema`):
   - `preset`: usar el `cta_preset` recibido ('jason' | 'ruiz-creative' | 'hostinger').
   - `title`: título consultivo y natural (NO agresivo, entre 15 y 80 caracteres).
   - `description`: explicación breve conectando la herramienta con el siguiente paso operativo:
-    * Si preset === 'jason': conectar con recordatorios de pago y cobranzas recurrentes automáticas por WhatsApp con JASON.
+    * Si preset === 'jason': JASON es un agente de IA de COBRANZAS. Conecta la herramienta con cobrar a tiempo: recordatorios de vencimiento, cuotas atrasadas, mora y registro de pagos por WhatsApp. NUNCA lo describas como bot de atención al cliente, respuesta de leads, calificación de prospectos, reservas o agenda de citas/visitas.
     * Si preset === 'ruiz-creative': conectar con diseño y desarrollo web B2B ultrarrápido orientado a conversión con Ruiz Creative.
     * Si preset === 'hostinger': conectar con registro de dominio comercial, SSL gratis y hosting rápido para publicar la web.
   - `buttonText`: verbo + objeto (ej. 'Ver cómo funciona JASON', 'Consultar con Ruiz Creative', 'Ver planes con SSL gratis').
