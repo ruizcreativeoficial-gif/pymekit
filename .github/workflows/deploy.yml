@@ -1,0 +1,66 @@
+name: Deploy PymeKit
+
+# Compila en un runner aislado (el código generado por IA nunca se ejecuta en el VPS)
+# y publica el artefacto con una clave SSH limitada a `sudo /usr/local/bin/pymekit-deploy`.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dependencias
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          # Configurar en Settings → Variables (no son secretos: terminan en el HTML).
+          PUBLIC_ADSENSE_CLIENT: ${{ vars.PUBLIC_ADSENSE_CLIENT }}
+          PUBLIC_ADSENSE_SLOT_TOOL_TOP: ${{ vars.PUBLIC_ADSENSE_SLOT_TOOL_TOP }}
+          PUBLIC_ADSENSE_SLOT_TOOL_BOTTOM: ${{ vars.PUBLIC_ADSENSE_SLOT_TOOL_BOTTOM }}
+          PUBLIC_ADSENSE_SLOT_HOME_BOTTOM: ${{ vars.PUBLIC_ADSENSE_SLOT_HOME_BOTTOM }}
+          PUBLIC_ADSENSE_SLOT_CATEGORY: ${{ vars.PUBLIC_ADSENSE_SLOT_CATEGORY }}
+          PUBLIC_UMAMI_SCRIPT_URL: ${{ vars.PUBLIC_UMAMI_SCRIPT_URL }}
+          PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
+
+      - name: Empaquetar dist
+        run: tar -czf /tmp/pymekit-deploy.tar.gz -C dist .
+
+      - name: Configurar SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H 2.25.225.127 >> ~/.ssh/known_hosts
+
+      - name: Subir artefacto
+        run: scp -i ~/.ssh/id_ed25519 /tmp/pymekit-deploy.tar.gz deploy@2.25.225.127:/tmp/pymekit-deploy.tar.gz
+
+      - name: Publicar en el VPS
+        run: ssh -i ~/.ssh/id_ed25519 deploy@2.25.225.127 "sudo /usr/local/bin/pymekit-deploy"
+
+      - name: Verificar sitio
+        run: curl -fsS --retry 5 --retry-delay 3 https://pymekit.tech/healthz
