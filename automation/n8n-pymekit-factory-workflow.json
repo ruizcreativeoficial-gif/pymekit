@@ -1,7 +1,7 @@
 {
   "name": "Fabricar y publicar micro-herramientas B2B en PymeKit",
   "description": "Fabrica 2 micro-herramientas B2B al dia desde seed-keywords-b2b.csv con Gemini 4 (gemini-4-hydrogen Free Tier, Interactions v1) y sube config.ts + Tool.astro en un commit atomico a GitHub para auto-deploy en VPS sin requerir Google Sheets.",
-  "active": false,
+  "active": true,
   "nodes": [
     {
       "parameters": {

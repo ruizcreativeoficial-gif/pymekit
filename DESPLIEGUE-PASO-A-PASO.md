@@ -16,7 +16,8 @@
 | Web | nginx 1.28.3, sitio estático en `/var/www/pymekit` |
 | SSL | Let's Encrypt vía certbot 4.0 (`certbot.timer` activo) |
 | Runtime del panel | Node.js 22 + systemd (`pymekit-dashboard.service`) |
-| Docker | n8n (`clinica_n8n`), Postgres (`clinica_postgres`), Redis (`clinica_redis`) |
+| CI/CD | GitHub Actions (`.github/workflows/deploy.yml`) + usuario SSH `deploy` |
+| Docker | n8n (`clinica_n8n`, workflow activo), Postgres (`clinica_postgres`), Redis (`clinica_redis`) |
 | Otros sitios que **no se deben tocar** | `clinica.2-25-225-127.sslip.io`, `jason.ruizcreative.com.ar`, `geysselberg.com` |
 
 ### Por qué no Coolify
@@ -63,29 +64,52 @@ certbot renew             # real
 | `/opt/pymekit-dashboard` | `server.mjs` + `public/` |
 | `/etc/pymekit-dashboard.env` | variables del panel (modo 600) |
 | `/var/lib/pymekit-dashboard` | datos persistentes (enlazado como `/opt/pymekit-dashboard/data`) |
+| `/usr/local/bin/pymekit-deploy` | script de publicación (único comando con sudo para `deploy`) |
+| `deploy@2.25.225.127` | usuario SSH restringido usado por GitHub Actions |
 
 ---
 
-## 4. Volver a desplegar la web
+## 4. Despliegue automático (GitHub Actions)
 
-Desde la raíz del repo (Windows con `npm`, `tar`, `scp` y `ssh`):
+Pipeline completo:
+
+```
+n8n (09:00 / 17:00)  →  commit a main  →  GitHub Actions  →  dist/  →  deploy@VPS  →  nginx
+```
+
+- Workflow: `.github/workflows/deploy.yml` (job **Deploy PymeKit**).
+- Se dispara con cualquier push a `main` y también a mano (*Actions → Deploy PymeKit → Run workflow*).
+- Compila en un runner de GitHub: el código generado por IA **nunca se ejecuta en el VPS**.
+- Sube el artefacto y ejecuta `sudo /usr/local/bin/pymekit-deploy`, que valida que existan
+  `index.html` y `ads.txt`, sincroniza con `rsync --delete` y recarga nginx.
+- Si el build falla, el sitio en vivo queda intacto.
+
+### Configuración ya aplicada
+
+| Elemento | Dónde |
+|---|---|
+| Secreto `VPS_SSH_KEY` | GitHub → Settings → Secrets and variables → Actions |
+| Variables `PUBLIC_ADSENSE_*` / `PUBLIC_UMAMI_*` | GitHub → Settings → **Variables** → Actions |
+
+Cambiar AdSense no requiere tocar código: edita la variable y relanza el workflow.
+
+### Despliegue manual (respaldo)
 
 ```powershell
 pwsh -File deploy/vps/deploy.ps1
 ```
 
-El script compila, empaqueta `dist/`, lo sube, **aplica `chmod -R a+rX`** y recarga nginx.
+Compila, empaqueta `dist/`, lo sube y **aplica `chmod -R a+rX`** antes de recargar nginx.
 
 > El `chmod` no es opcional: `scp` crea las carpetas con permisos `700` y nginx
 > (`www-data`) devuelve 404 en todo lo que esté dentro de ellas.
 
-Despliegue manual equivalente:
+Si alguna vez hay que recrear el usuario de deploy en un VPS nuevo:
 
-```powershell
-npm run build
-tar -czf "$env:TEMP\pymekit.tar.gz" -C dist .
-scp "$env:TEMP\pymekit.tar.gz" root@2.25.225.127:/tmp/
-ssh root@2.25.225.127 "rm -rf /var/www/pymekit/* && tar -xzf /tmp/pymekit.tar.gz -C /var/www/pymekit && chmod -R a+rX /var/www/pymekit && nginx -t && systemctl reload nginx"
+```bash
+scp deploy/vps/pymekit-deploy.sh deploy/vps/setup-deploy-user.sh root@IP:/tmp/
+ssh root@IP "sed -i 's/\r$//' /tmp/*.sh && bash /tmp/setup-deploy-user.sh"
+# luego pegar la clave pública de GitHub Actions en /home/deploy/.ssh/authorized_keys
 ```
 
 ### Verificación posterior
@@ -154,14 +178,14 @@ systemctl restart pymekit-dashboard
 
 1. En <https://adsense.google.com> añade el sitio `pymekit.tech`.
 2. Copia el ID `ca-pub-...`.
-3. Edita `.env` local o las variables del build y **recompila** (Astro incrusta las
-   `PUBLIC_*` en el HTML):
+3. En GitHub → *Settings → Secrets and variables → Actions → Variables*, crea:
 
 ```env
 PUBLIC_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
 ```
 
-4. `pwsh -File deploy/vps/deploy.ps1`
+4. Relanza el workflow (*Actions → Deploy PymeKit → Run workflow*). Astro incrusta las
+   `PUBLIC_*` en el HTML, así que un simple reinicio no basta: hace falta rebuild.
 
 Eso inserta el script en el `<head>` de todas las páginas y publica
 `https://pymekit.tech/ads.txt` con `google.com, pub-..., DIRECT, f08c47fec0942fa0`.
@@ -202,25 +226,39 @@ de Google. No requiere código en el sitio.
 
 ---
 
-## 8. n8n: versionar el workflow real
+## 8. n8n: workflow real y activación
 
-El archivo `automation/n8n-pymekit-factory-workflow.json` del repo todavía apunta al
-endpoint antiguo (`/v1/interactions`, `gemini-4-carbon`), pero la instancia ya publicó
-`generador-link-whatsapp-inmobiliarias`.
+`automation/n8n-pymekit-factory-workflow.json` es el export real de la instancia
+(`i1w3i1PyPr5yR0q7`): 13 nodos, `gemini-4-hydrogen` con respaldo `gemini-3.5-flash-lite`,
+validación Zod y commit atómico a `main`. Se re-exportó el 2026-12-13 y **el workflow
+quedó activo** con schedule `0 9,17 * * *` (zona `America/Argentina/Buenos_Aires`).
 
-Para no perder la configuración si se cae el contenedor:
+Para respaldarlo de nuevo tras editarlo en la UI:
 
-1. n8n → *Workflow* → `⋯` → *Download*.
-2. Reemplaza el JSON del repo por ese archivo.
-3. Commit y push.
+```bash
+docker exec clinica_n8n n8n export:workflow --id=i1w3i1PyPr5yR0q7 --output=/tmp/wf.json
+docker cp clinica_n8n:/tmp/wf.json /root/wf.json
+```
+
+Y reemplaza el JSON del repo (la exportación envuelve el workflow en un array: guarda
+el primer elemento).
+
+Verificar estado:
+
+```bash
+docker exec clinica_postgres psql -U clinica_admin -d n8n_db -t -A \
+  -c "select id, active, name from workflow_entity"
+```
+
+> El workflow sólo crea el commit. La publicación en el sitio la hace GitHub Actions
+> (ver §4); no hace falta ningún nodo extra en n8n.
 
 ---
 
 ## 9. Pendientes
 
 - [ ] Cambiar la contraseña inicial del panel (`/etc/pymekit-dashboard.env`).
-- [ ] Exportar y commitear el workflow real de n8n.
-- [ ] Decidir auto-deploy: hoy publicar requiere ejecutar `deploy.ps1`. Alternativas:
-      un GitHub Action que haga build y suba por SSH, o un `git pull` + build con
-      systemd timer en el VPS.
+- [ ] Cargar `PUBLIC_ADSENSE_CLIENT` como **Variable** de GitHub cuando la cuenta esté aprobada.
 - [ ] Sumar herramientas antes de pedir AdSense.
+- [ ] Revisar la primera ejecución programada de la fábrica (09:00 ART) y que el deploy
+      automático cierre el circuito.
