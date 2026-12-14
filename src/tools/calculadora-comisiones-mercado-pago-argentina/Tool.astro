@@ -1,0 +1,135 @@
+---
+import ToolLayout from "@/layouts/ToolLayout.astro";
+import { toolConfig } from "./config";
+---
+<ToolLayout config={toolConfig}>
+  <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+    <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+      <div>
+        <label for="monto" class="pk-label">Monto de la venta ($ ARS)</label>
+        <input type="number" id="monto" value="50000" min="1" step="100" class="pk-input font-mono tabular-nums" />
+        <p class="pk-hint">Ingresa el precio total del producto o servicio.</p>
+      </div>
+      <div>
+        <label for="medio" class="pk-label">Medio de cobro</label>
+        <select id="medio" class="pk-input">
+          <option value="qr">Codigo QR (Local)</option>
+          <option value="point">Point (Lectora fisica)</option>
+          <option value="link">Link de pago / Web</option>
+        </select>
+        <p class="pk-hint">Selecciona como realizas la transaccion.</p>
+      </div>
+      <div>
+        <label for="plazo" class="pk-label">Plazo de acreditacion</label>
+        <select id="plazo" class="pk-input">
+          <option value="0">En el acto (Dinero disponible ahora)</option>
+          <option value="14">14 dias</option>
+          <option value="30">30 dias</option>
+        </select>
+        <p class="pk-hint">Plazo en el que deseas disponer del dinero.</p>
+      </div>
+      <div>
+        <label for="condicion" class="pk-label">Condicion impositiva</label>
+        <select id="condicion" class="pk-input">
+          <option value="monotributo">Monotributo / Responsable Inscripto</option>
+          <option value="exento">Exento / Consumidor Final</option>
+        </select>
+        <p class="pk-hint">Afecta estimaciones de retenciones impositivas.</p>
+      </div>
+    </div>
+    <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+      <div class="space-y-4 min-w-0">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-accent/10 text-accent pk-safe-token">
+          Resultado estimado
+        </span>
+        <div>
+          <span class="text-xs text-muted block">Dinero neto a recibir</span>
+          <output id="resNeto" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">$ 0</output>
+        </div>
+        <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+          <div class="flex justify-between p-3.5 min-w-0">
+            <dt class="text-muted">Comision plataforma (+IVA)</dt>
+            <dd id="resComision" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$ 0</dd>
+          </div>
+          <div class="flex justify-between p-3.5 min-w-0">
+            <dt class="text-muted">Retenciones estimadas (IVA/IIBB)</dt>
+            <dd id="resImpuestos" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$ 0</dd>
+          </div>
+          <div class="flex justify-between p-3.5 min-w-0">
+            <dt class="text-muted">Porcentaje total descontado</dt>
+            <dd id="resPorcentaje" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0%</dd>
+          </div>
+        </dl>
+      </div>
+      <button id="btnCopy" type="button" class="pk-btn-primary w-full text-sm">Copiar resultado</button>
+    </div>
+  </div>
+  <script>
+    function calcular() {
+      const montoInput = document.getElementById('monto');
+      const medioSelect = document.getElementById('medio');
+      const plazoSelect = document.getElementById('plazo');
+      const condicionSelect = document.getElementById('condicion');
+      const resNeto = document.getElementById('resNeto');
+      const resComision = document.getElementById('resComision');
+      const resImpuestos = document.getElementById('resImpuestos');
+      const resPorcentaje = document.getElementById('resPorcentaje');
+
+      const monto = parseFloat(montoInput.value) || 0;
+      const medio = medioSelect.value;
+      const plazo = parseInt(plazoSelect.value) || 0;
+      const condicion = condicionSelect.value;
+
+      let tasaComision = 0.0329;
+      if (medio === 'qr') {
+        if (plazo === 0) tasaComision = 0.0599;
+        else if (plazo === 14) tasaComision = 0.0399;
+        else tasaComision = 0.0299;
+      } else if (medio === 'point') {
+        if (plazo === 0) tasaComision = 0.0499;
+        else if (plazo === 14) tasaComision = 0.0359;
+        else tasaComision = 0.0259;
+      } else {
+        if (plazo === 0) tasaComision = 0.0699;
+        else if (plazo === 14) tasaComision = 0.0449;
+        else tasaComision = 0.0349;
+      }
+
+      const comisionConIva = monto * tasaComision * 1.21;
+      let tasaImpuestos = condicion === 'monotributo' ? 0.025 : 0.005;
+      const impuestos = monto * tasaImpuestos;
+
+      const totalDescuentos = comisionConIva + impuestos;
+      const neto = Math.max(0, monto - totalDescuentos);
+      const porcentajeTotal = monto > 0 ? (totalDescuentos / monto) * 100 : 0;
+
+      resNeto.textContent = '$ ' + neto.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      resComision.textContent = '$ ' + comisionConIva.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      resImpuestos.textContent = '$ ' + impuestos.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      resPorcentaje.textContent = porcentajeTotal.toFixed(2) + '%';
+
+      resNeto.classList.add('pk-pulse-once');
+      setTimeout(() => resNeto.classList.remove('pk-pulse-once'), 400);
+    }
+
+    ['monto', 'medio', 'plazo', 'condicion'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', calcular);
+    });
+
+    const btnCopy = document.getElementById('btnCopy');
+    if (btnCopy) {
+      btnCopy.addEventListener('click', () => {
+        const netoText = document.getElementById('resNeto').textContent;
+        const comisionText = document.getElementById('resComision').textContent;
+        const textToCopy = 'Monto neto a recibir en Mercado Pago: ' + netoText + ' (Comision e impuestos: ' + comisionText + ')';
+        navigator.clipboard.writeText(textToCopy);
+        const originalText = btnCopy.textContent;
+        btnCopy.textContent = '¡Copiado!';
+        setTimeout(() => { btnCopy.textContent = originalText; }, 2000);
+      });
+    }
+
+    calcular();
+  </script>
+</ToolLayout>
