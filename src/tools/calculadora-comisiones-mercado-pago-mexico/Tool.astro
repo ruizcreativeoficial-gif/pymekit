@@ -1,0 +1,170 @@
+---
+import ToolLayout from "@/layouts/ToolLayout.astro";
+import { toolConfig } from "./config";
+---
+
+<ToolLayout config={toolConfig}>
+  <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+    
+    <!-- Left Column: Inputs -->
+    <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+      <div class="space-y-1.5">
+        <label for="monto-venta" class="pk-label">Monto de la venta (MXN)</label>
+        <input 
+          type="number" 
+          id="monto-venta" 
+          value="1500" 
+          min="1" 
+          step="0.01"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Ingresa el precio total del producto o servicio a cobrar.</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="tipo-cobro" class="pk-label">Medio y forma de cobro</label>
+        <select id="tipo-cobro" class="pk-input">
+          <option value="point_ahora">Point / Link / QR - Dinero al instante (3.49% + IVA)</option>
+          <option value="point_14d">Point / Link / QR - Dinero en 14 días (3.19% + IVA)</option>
+          <option value="point_legacy">Point / Link / QR - Dinero en 2 días (3.29% + IVA)</option>
+          <option value="qr_local">QR desde App Mercado Pago (Cobro presencial) (0.00%)</option>
+        </select>
+        <p class="pk-hint">Selecciona cómo procesarás el pago y cuándo deseas recibir los fondos.</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="msi-plazo" class="pk-label">Meses Sin Intereses (MSI)</label>
+        <select id="msi-plazo" class="pk-input">
+          <option value="0">Pago en una sola exhibición (Sin MSI)</option>
+          <option value="3">3 Meses Sin Intereses</option>
+          <option value="6">6 Meses Sin Intereses</option>
+          <option value="9">9 Meses Sin Intereses</option>
+          <option value="12">12 Meses Sin Intereses</option>
+        </select>
+        <p class="pk-hint">Aplica un costo financiero adicional absorbido por el comercio.</p>
+      </div>
+    </div>
+
+    <!-- Right Column: Outputs & Summary -->
+    <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+      <div class="space-y-5">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Dinero Neto a Recibir</span>
+          <output id="out-neto" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">
+            $0.00 MXN
+          </output>
+          <p class="text-xs text-muted mt-1">Monto final depositado en tu cuenta tras comisiones e IVA.</p>
+        </div>
+
+        <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+          <div class="flex items-center justify-between p-3.5">
+            <dt class="text-muted">Monto de venta</dt>
+            <dd id="out-bruto" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$0.00</dd>
+          </div>
+          <div class="flex items-center justify-between p-3.5">
+            <dt class="text-muted">Comisión s/ IVA</dt>
+            <dd id="out-comision" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$0.00</dd>
+          </div>
+          <div class="flex items-center justify-between p-3.5">
+            <dt class="text-muted">IVA de la comisión (16%)</dt>
+            <dd id="out-iva" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$0.00</dd>
+          </div>
+          <div class="flex items-center justify-between p-3.5 bg-surface">
+            <dt class="font-semibold text-ink">Descuento Total</dt>
+            <dd id="out-total-desc" class="font-mono font-bold text-ink tabular-nums pk-safe-token">$0.00</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="space-y-3">
+        <button 
+          type="button" 
+          id="btn-copy" 
+          class="pk-btn-primary w-full text-sm"
+        >
+          Copiar desglose de cálculo
+        </button>
+        <p class="text-center text-xs text-muted">Cálculo informativo sujeto a los términos vigentes de Mercado Pago México.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const inputMonto = document.getElementById('monto-venta') as HTMLInputElement;
+    const selectTipo = document.getElementById('tipo-cobro') as HTMLSelectElement;
+    const selectMsi = document.getElementById('msi-plazo') as HTMLSelectElement;
+
+    const outNeto = document.getElementById('out-neto');
+    const outBruto = document.getElementById('out-bruto');
+    const outComision = document.getElementById('out-comision');
+    const outIva = document.getElementById('out-iva');
+    const outTotalDesc = document.getElementById('out-total-desc');
+    const btnCopy = document.getElementById('btn-copy');
+
+    function formatCurrency(val: number): string {
+      return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(val);
+    }
+
+    function calcular() {
+      const bruto = Math.max(0, parseFloat(inputMonto.value) || 0);
+      const tipo = selectTipo.value;
+      const msi = parseInt(selectMsi.value) || 0;
+
+      let tasaBase = 0.0349; // default 3.49% (ahora)
+      if (tipo === 'point_14d') tasaBase = 0.0319;
+      if (tipo === 'point_legacy') tasaBase = 0.0329;
+      if (tipo === 'qr_local') tasaBase = 0.0;
+
+      let tasaMsi = 0;
+      if (msi === 3) tasaMsi = 0.0579;
+      else if (msi === 6) tasaMsi = 0.0989;
+      else if (msi === 9) tasaMsi = 0.1389;
+      else if (msi === 12) tasaMsi = 0.1749;
+
+      const tasaTotal = tasaBase + tasaMsi;
+      const comisionSinIva = bruto * tasaTotal;
+      const ivaComision = comisionSinIva * 0.16;
+      const descuentoTotal = comisionSinIva + ivaComision;
+      const neto = Math.max(0, bruto - descuentoTotal);
+
+      if (outNeto) outNeto.textContent = formatCurrency(neto) + ' MXN';
+      if (outBruto) outBruto.textContent = formatCurrency(bruto);
+      if (outComision) outComision.textContent = formatCurrency(comisionSinIva);
+      if (outIva) outIva.textContent = formatCurrency(ivaComision);
+      if (outTotalDesc) outTotalDesc.textContent = formatCurrency(descuentoTotal);
+
+      if (outNeto) {
+        outNeto.classList.remove('pk-pulse-once');
+        void outNeto.offsetWidth;
+        outNeto.classList.add('pk-pulse-once');
+      }
+    }
+
+    [inputMonto, selectTipo, selectMsi].forEach(el => {
+      if (el) {
+        el.addEventListener('input', calcular);
+        el.addEventListener('change', calcular);
+      }
+    });
+
+    if (btnCopy) {
+      btnCopy.addEventListener('click', () => {
+        const bruto = inputMonto ? inputMonto.value : '0';
+        const neto = outNeto ? outNeto.textContent : '0';
+        const desc = outTotalDesc ? outTotalDesc.textContent : '0';
+        const texto = `Cálculo Mercado Pago México:\nVenta: $${bruto} MXN\nDescuento total: ${desc}\nNeto a recibir: ${neto}`;
+        
+        navigator.clipboard.writeText(texto).then(() => {
+          const originalText = btnCopy.textContent;
+          btnCopy.textContent = '¡Copiado!';
+          setTimeout(() => {
+            btnCopy.textContent = originalText;
+          }, 2000);
+        });
+      });
+    }
+
+    calcular();
+  </script>
+</ToolLayout>
