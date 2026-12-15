@@ -6,7 +6,7 @@ name: Vigilar deploy
 
 on:
   schedule:
-    - cron: '*/20 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -56,7 +56,7 @@ jobs:
           if [ "$CREATED" != "none" ]; then
             AGE=$(( $(date -u +%s) - $(date -d "$CREATED" +%s) ))
             echo "edad del intento: ${AGE}s"
-            if [ "$AGE" -lt 600 ]; then
+            if [ "$AGE" -lt 300 ]; then
               echo "el intento es reciente: se espera al próximo control."
               exit 0
             fi

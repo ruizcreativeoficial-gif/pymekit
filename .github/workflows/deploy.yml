@@ -77,26 +77,25 @@ jobs:
             echo "keyscan sin respuesta: se fija la clave del host al conectar (accept-new)."
             echo "SSH_OPTS=-o StrictHostKeyChecking=accept-new" >> "$GITHUB_ENV"
           fi
-
       - name: Subir artefacto
         run: |
-          for i in 1 2 3; do
-            if scp $SSH_OPTS -o ConnectTimeout=20 -o BatchMode=yes -i ~/.ssh/id_ed25519 /tmp/pymekit-deploy.tar.gz deploy@2.25.225.127:/tmp/pymekit-deploy.tar.gz; then
+          for i in 1 2 3 4 5 6 7 8; do
+            if scp $SSH_OPTS -o ConnectTimeout=10 -o BatchMode=yes -i ~/.ssh/id_ed25519 /tmp/pymekit-deploy.tar.gz deploy@2.25.225.127:/tmp/pymekit-deploy.tar.gz; then
               exit 0
             fi
             echo "scp falló (intento $i), reintentando…"
-            sleep 10
+            sleep 15
           done
           exit 1
 
       - name: Publicar en el VPS
         run: |
-          for i in 1 2 3; do
-            if ssh $SSH_OPTS -o ConnectTimeout=20 -o BatchMode=yes -i ~/.ssh/id_ed25519 deploy@2.25.225.127 "sudo /usr/local/bin/pymekit-deploy"; then
+          for i in 1 2 3 4 5 6 7 8; do
+            if ssh $SSH_OPTS -o ConnectTimeout=10 -o BatchMode=yes -i ~/.ssh/id_ed25519 deploy@2.25.225.127 "sudo /usr/local/bin/pymekit-deploy"; then
               exit 0
             fi
             echo "ssh falló (intento $i), reintentando…"
-            sleep 10
+            sleep 15
           done
           exit 1
 
