@@ -1,0 +1,252 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="gp-emisor" class="pk-label">Tu empresa o nombre</label>
+        <input id="gp-emisor" type="text" class="pk-input" value="Estudio Norte S.L." />
+      </div>
+      <div>
+        <label for="gp-cliente" class="pk-label">Cliente o empresa</label>
+        <input id="gp-cliente" type="text" class="pk-input" value="Comercial Andina S.A." />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label for="gp-moneda" class="pk-label">Moneda</label>
+        <select id="gp-moneda" class="pk-input">
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (EUR)</option>
+          <option value="MXN">MXN ($)</option>
+          <option value="ARS">ARS ($)</option>
+          <option value="COP">COP ($)</option>
+          <option value="CLP">CLP ($)</option>
+          <option value="PEN">PEN (S/)</option>
+        </select>
+      </div>
+      <div>
+        <label for="gp-validez" class="pk-label">Validez (dias)</label>
+        <input id="gp-validez" type="number" min="1" max="365" class="pk-input font-mono tabular-nums" value="15" />
+      </div>
+      <div>
+        <label for="gp-impuesto" class="pk-label">Impuesto (%)</label>
+        <input id="gp-impuesto" type="number" min="0" max="50" step="0.5" class="pk-input font-mono tabular-nums" value="21" />
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="pk-label mb-0">Conceptos del presupuesto</span>
+        <button id="gp-add" type="button" class="text-xs font-medium text-accent hover:underline">+ Agregar linea</button>
+      </div>
+      <div id="gp-items" class="space-y-2.5"></div>
+      <p class="pk-hint">Ingresa descripcion, cantidad y precio unitario sin impuestos.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="gp-descuento" class="pk-label">Descuento global (%)</label>
+        <input id="gp-descuento" type="number" min="0" max="100" step="0.5" class="pk-input font-mono tabular-nums" value="5" />
+      </div>
+      <div>
+        <label for="gp-pago" class="pk-label">Condicion de pago</label>
+        <input id="gp-pago" type="text" class="pk-input" value="50% al aprobar, 50% a la entrega" />
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5 min-w-0">
+      <div class="rounded-xl border border-line bg-surface p-4 sm:p-5 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium uppercase tracking-wider text-muted">Total presupuesto</span>
+          <span id="gp-badge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-panel border border-line text-ink">Valido 15 dias</span>
+        </div>
+        <output id="gp-total" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">USD 0.00</output>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <dt class="text-muted">Subtotal bruto</dt>
+          <dd id="gp-subtotal" class="font-mono font-medium text-ink tabular-nums pk-safe-token">USD 0.00</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <dt class="text-muted">Descuento</dt>
+          <dd id="gp-desc-monto" class="font-mono font-medium text-ink tabular-nums pk-safe-token">- USD 0.00</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <dt class="text-muted">Base imponible</dt>
+          <dd id="gp-base" class="font-mono font-medium text-ink tabular-nums pk-safe-token">USD 0.00</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <dt class="text-muted">Impuestos</dt>
+          <dd id="gp-imp-monto" class="font-mono font-medium text-ink tabular-nums pk-safe-token">USD 0.00</dd>
+        </div>
+      </dl>
+
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs text-muted">
+          <span>Base neta vs. Impuestos</span>
+          <span id="gp-ratio" class="font-mono tabular-nums">83% / 17%</span>
+        </div>
+        <div class="h-2 w-full rounded-full bg-line overflow-hidden flex">
+          <div id="gp-bar-base" class="h-full bg-ink transition-all duration-300" style="width: 83%"></div>
+          <div id="gp-bar-tax" class="h-full bg-accent transition-all duration-300" style="width: 17%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-2.5">
+      <button id="gp-copy" type="button" class="pk-btn-primary w-full text-sm">Copiar presupuesto listo para enviar</button>
+      <p class="text-xs text-muted text-center">Incluye emisor, cliente, partidas, desglose y condiciones.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var itemsContainer = document.getElementById('gp-items');
+    var addBtn = document.getElementById('gp-add');
+    var copyBtn = document.getElementById('gp-copy');
+    var totalEl = document.getElementById('gp-total');
+    var badgeEl = document.getElementById('gp-badge');
+    var subtotalEl = document.getElementById('gp-subtotal');
+    var descEl = document.getElementById('gp-desc-monto');
+    var baseEl = document.getElementById('gp-base');
+    var impEl = document.getElementById('gp-imp-monto');
+    var ratioEl = document.getElementById('gp-ratio');
+    var barBase = document.getElementById('gp-bar-base');
+    var barTax = document.getElementById('gp-bar-tax');
+
+    var defaultItems = [
+      { desc: 'Diseno y desarrollo web corporativo', qty: 1, price: 950 },
+      { desc: 'Configuracion SEO tecnica inicial', qty: 1, price: 250 }
+    ];
+
+    function fmt(val, cur) {
+      return cur + ' ' + val.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function createRow(item) {
+      var row = document.createElement('div');
+      row.className = 'grid grid-cols-12 gap-2 items-center';
+      row.innerHTML =
+        '<input type="text" class="pk-input col-span-6 text-sm gp-desc" placeholder="Concepto" value="' + (item.desc || '').replace(/"/g, '&quot;') + '" />' +
+        '<input type="number" min="1" step="1" class="pk-input col-span-2 text-sm font-mono tabular-nums gp-qty" value="' + (item.qty || 1) + '" />' +
+        '<input type="number" min="0" step="0.01" class="pk-input col-span-3 text-sm font-mono tabular-nums gp-price" value="' + (item.price || 0) + '" />' +
+        '<button type="button" class="col-span-1 text-xs text-muted hover:text-ink text-center gp-del" aria-label="Eliminar">X</button>';
+
+      row.querySelectorAll('input').forEach(function (inp) {
+        inp.addEventListener('input', calculate);
+      });
+      row.querySelector('.gp-del').addEventListener('click', function () {
+        if (itemsContainer.children.length > 1) {
+          row.remove();
+          calculate();
+        }
+      });
+      itemsContainer.appendChild(row);
+    }
+
+    function getSummaryData() {
+      var cur = document.getElementById('gp-moneda').value;
+      var validez = Math.max(1, parseInt(document.getElementById('gp-validez').value, 10) || 15);
+      var impPct = Math.max(0, parseFloat(document.getElementById('gp-impuesto').value) || 0);
+      var descPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('gp-descuento').value) || 0));
+
+      var subtotal = 0;
+      var lines = [];
+      itemsContainer.querySelectorAll('.grid').forEach(function (row) {
+        var d = row.querySelector('.gp-desc').value.trim() || 'Servicio';
+        var q = Math.max(0, parseFloat(row.querySelector('.gp-qty').value) || 0);
+        var p = Math.max(0, parseFloat(row.querySelector('.gp-price').value) || 0);
+        var lineTotal = q * p;
+        subtotal += lineTotal;
+        lines.push({ desc: d, qty: q, price: p, total: lineTotal });
+      });
+
+      var descMonto = subtotal * (descPct / 100);
+      var base = Math.max(0, subtotal - descMonto);
+      var impMonto = base * (impPct / 100);
+      var total = base + impMonto;
+
+      return {
+        cur: cur,
+        validez: validez,
+        impPct: impPct,
+        descPct: descPct,
+        subtotal: subtotal,
+        descMonto: descMonto,
+        base: base,
+        impMonto: impMonto,
+        total: total,
+        lines: lines
+      };
+    }
+
+    function calculate() {
+      var d = getSummaryData();
+      totalEl.textContent = fmt(d.total, d.cur);
+      badgeEl.textContent = 'Valido ' + d.validez + ' dias';
+      subtotalEl.textContent = fmt(d.subtotal, d.cur);
+      descEl.textContent = '- ' + fmt(d.descMonto, d.cur);
+      baseEl.textContent = fmt(d.base, d.cur);
+      impEl.textContent = fmt(d.impMonto, d.cur);
+
+      var basePct = d.total > 0 ? Math.round((d.base / d.total) * 100) : 100;
+      var taxPct = 100 - basePct;
+      ratioEl.textContent = basePct + '% / ' + taxPct + '%';
+      barBase.style.width = basePct + '%';
+      barTax.style.width = taxPct + '%';
+
+      totalEl.classList.remove('pk-pulse-once');
+      void totalEl.offsetWidth;
+      totalEl.classList.add('pk-pulse-once');
+    }
+
+    addBtn.addEventListener('click', function () {
+      createRow({ desc: 'Nuevo concepto', qty: 1, price: 100 });
+      calculate();
+    });
+
+    ['gp-emisor', 'gp-cliente', 'gp-moneda', 'gp-validez', 'gp-impuesto', 'gp-descuento', 'gp-pago'].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.addEventListener('input', calculate);
+      el.addEventListener('change', calculate);
+    });
+
+    copyBtn.addEventListener('click', function () {
+      var d = getSummaryData();
+      var emisor = document.getElementById('gp-emisor').value.trim() || 'Empresa';
+      var cliente = document.getElementById('gp-cliente').value.trim() || 'Cliente';
+      var pago = document.getElementById('gp-pago').value.trim() || 'A convenir';
+
+      var text = 'PRESUPUESTO COMERCIAL\n' +
+        'De: ' + emisor + '\n' +
+        'Para: ' + cliente + '\n' +
+        'Validez: ' + d.validez + ' dias\n\n' +
+        'CONCEPTOS:\n' +
+        d.lines.map(function (l) {
+          return '- ' + l.desc + ' (x' + l.qty + '): ' + fmt(l.total, d.cur);
+        }).join('\n') +
+        '\n\nRESUMEN:\n' +
+        'Subtotal: ' + fmt(d.subtotal, d.cur) + '\n' +
+        'Descuento (' + d.descPct + '%): -' + fmt(d.descMonto, d.cur) + '\n' +
+        'Base imponible: ' + fmt(d.base, d.cur) + '\n' +
+        'Impuestos (' + d.impPct + '%): ' + fmt(d.impMonto, d.cur) + '\n' +
+        'TOTAL: ' + fmt(d.total, d.cur) + '\n\n' +
+        'Condicion de pago: ' + pago;
+
+      navigator.clipboard.writeText(text).then(function () {
+        var orig = copyBtn.textContent;
+        copyBtn.textContent = '¡Copiado!';
+        setTimeout(function () {
+          copyBtn.textContent = orig;
+        }, 1800);
+      });
+    });
+
+    defaultItems.forEach(createRow);
+    calculate();
+  })();
+</script>
