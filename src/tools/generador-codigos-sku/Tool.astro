@@ -1,0 +1,186 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="sku-cat" class="pk-label">Categoría</label>
+        <input id="sku-cat" type="text" value="CAM" maxlength="10" class="pk-input uppercase" placeholder="Ej: CAM, ZAP, ELE" />
+        <p class="pk-hint">Abreviatura de 2 a 4 letras</p>
+      </div>
+      <div>
+        <label for="sku-brand" class="pk-label">Marca o línea</label>
+        <input id="sku-brand" type="text" value="URB" maxlength="10" class="pk-input uppercase" placeholder="Ej: URB, PRO, BAS" />
+        <p class="pk-hint">Opcional, identifica colección</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="sku-attr1" class="pk-label">Atributo 1 (Color / Material)</label>
+        <input id="sku-attr1" type="text" value="NEG" maxlength="10" class="pk-input uppercase" placeholder="Ej: NEG, BLA, AZU" />
+      </div>
+      <div>
+        <label for="sku-attr2" class="pk-label">Atributo 2 (Talla / Medida)</label>
+        <input id="sku-attr2" type="text" value="M" maxlength="10" class="pk-input uppercase" placeholder="Ej: S, M, L, 42, 20W" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label for="sku-seq" class="pk-label">Número inicial</label>
+        <input id="sku-seq" type="number" value="1" min="1" max="99999" class="pk-input font-mono tabular-nums" />
+      </div>
+      <div>
+        <label for="sku-digits" class="pk-label">Dígitos secuencia</label>
+        <select id="sku-digits" class="pk-input">
+          <option value="2">2 dígitos (01)</option>
+          <option value="3" selected>3 dígitos (001)</option>
+          <option value="4">4 dígitos (0001)</option>
+        </select>
+      </div>
+      <div>
+        <label for="sku-sep" class="pk-label">Separador</label>
+        <select id="sku-sep" class="pk-input">
+          <option value="-" selected>Guion (-)</option>
+          <option value="_">Guion bajo (_)</option>
+          <option value="">Sin separador</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label for="sku-batch" class="pk-label">Cantidad a generar en lote</label>
+      <input id="sku-batch" type="number" value="1" min="1" max="15" class="pk-input font-mono tabular-nums" />
+      <p class="pk-hint">Genera hasta 15 códigos consecutivos listos para copiar a Excel o tu tienda.</p>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4 min-w-0">
+      <div class="rounded-xl border border-line bg-surface p-4 min-w-0">
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Código SKU generado</span>
+        <output id="sku-output" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">CAM-URB-NEG-M-001</output>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3">
+          <dt class="text-muted">Longitud</dt>
+          <dd id="sku-length" class="font-mono font-semibold text-ink tabular-nums">17 caracteres</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3">
+          <dt class="text-muted">Legibilidad</dt>
+          <dd id="sku-status" class="font-medium text-ink">Óptimo</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3">
+          <dt class="text-muted">Siguiente en serie</dt>
+          <dd id="sku-next" class="font-mono text-ink tabular-nums pk-safe-token">CAM-URB-NEG-M-002</dd>
+        </div>
+      </dl>
+
+      <div id="sku-batch-box" class="hidden rounded-xl border border-line bg-surface p-4 space-y-2 min-w-0">
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Lote generado</span>
+        <pre id="sku-batch-list" class="font-mono text-xs text-ink whitespace-pre-wrap break-all max-h-40 overflow-y-auto pk-safe-token"></pre>
+      </div>
+    </div>
+
+    <button id="sku-copy" type="button" class="pk-btn-primary w-full text-sm">
+      Copiar SKU al portapapeles
+    </button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const catEl = document.getElementById("sku-cat");
+    const brandEl = document.getElementById("sku-brand");
+    const attr1El = document.getElementById("sku-attr1");
+    const attr2El = document.getElementById("sku-attr2");
+    const seqEl = document.getElementById("sku-seq");
+    const digitsEl = document.getElementById("sku-digits");
+    const sepEl = document.getElementById("sku-sep");
+    const batchEl = document.getElementById("sku-batch");
+
+    const outputEl = document.getElementById("sku-output");
+    const lengthEl = document.getElementById("sku-length");
+    const statusEl = document.getElementById("sku-status");
+    const nextEl = document.getElementById("sku-next");
+    const batchBoxEl = document.getElementById("sku-batch-box");
+    const batchListEl = document.getElementById("sku-batch-list");
+    const copyBtn = document.getElementById("sku-copy");
+
+    function cleanToken(val) {
+      return String(val || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "");
+    }
+
+    function buildSku(seqNum) {
+      const parts = [
+        cleanToken(catEl.value),
+        cleanToken(brandEl.value),
+        cleanToken(attr1El.value),
+        cleanToken(attr2El.value)
+      ].filter(Boolean);
+
+      const digits = parseInt(digitsEl.value, 10) || 3;
+      const seqStr = String(Math.max(1, seqNum)).padStart(digits, "0");
+      parts.push(seqStr);
+
+      return parts.join(sepEl.value);
+    }
+
+    function update() {
+      const startSeq = Math.max(1, parseInt(seqEl.value, 10) || 1);
+      const batchCount = Math.min(15, Math.max(1, parseInt(batchEl.value, 10) || 1));
+
+      const primarySku = buildSku(startSeq);
+      const nextSku = buildSku(startSeq + 1);
+
+      outputEl.textContent = primarySku;
+      outputEl.classList.remove("pk-pulse-once");
+      void outputEl.offsetWidth;
+      outputEl.classList.add("pk-pulse-once");
+
+      const len = primarySku.length;
+      lengthEl.textContent = len + " caracteres";
+      statusEl.textContent = len <= 16 ? "Óptimo" : len <= 22 ? "Aceptable" : "Extenso";
+      nextEl.textContent = nextSku;
+
+      if (batchCount > 1) {
+        const list = [];
+        for (let i = 0; i < batchCount; i++) {
+          list.push(buildSku(startSeq + i));
+        }
+        batchListEl.textContent = list.join("\n");
+        batchBoxEl.classList.remove("hidden");
+        copyBtn.textContent = "Copiar lote (" + batchCount + " SKUs)";
+      } else {
+        batchBoxEl.classList.add("hidden");
+        batchListEl.textContent = "";
+        copyBtn.textContent = "Copiar SKU al portapapeles";
+      }
+    }
+
+    [catEl, brandEl, attr1El, attr2El, seqEl, digitsEl, sepEl, batchEl].forEach(function (el) {
+      el.addEventListener("input", update);
+      el.addEventListener("change", update);
+    });
+
+    copyBtn.addEventListener("click", function () {
+      const batchCount = Math.min(15, Math.max(1, parseInt(batchEl.value, 10) || 1));
+      const textToCopy = batchCount > 1 ? batchListEl.textContent : outputEl.textContent;
+      if (!textToCopy) return;
+
+      navigator.clipboard.writeText(textToCopy).then(function () {
+        const originalText = copyBtn.textContent;
+        copyBtn.textContent = "¡Copiado!";
+        setTimeout(function () {
+          copyBtn.textContent = originalText;
+        }, 1600);
+      });
+    });
+
+    update();
+  })();
+</script>
