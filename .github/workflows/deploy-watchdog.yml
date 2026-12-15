@@ -1,0 +1,67 @@
+name: Vigilar deploy
+
+# Red de seguridad: si un deploy falla por un corte de red del runner, el sitio queda con
+# el contenido viejo hasta el próximo push. Este job compara el SHA publicado
+# (/version.json) con el de main y relanza el deploy cuando quedaron desfasados.
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: deploy-watchdog
+  cancel-in-progress: false
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comparar producción con main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          HEAD_SHA=$(git ls-remote "https://github.com/$GH_REPO.git" refs/heads/main | cut -f1)
+          DEPLOYED=$(curl -fsS --retry 3 --retry-delay 5 https://pymekit.tech/version.json \
+            | jq -r '.sha // "none"' || echo none)
+          echo "main=$HEAD_SHA"
+          echo "produccion=$DEPLOYED"
+
+          if [ "$HEAD_SHA" = "$DEPLOYED" ]; then
+            echo "producción está al día."
+            exit 0
+          fi
+
+          LAST=$(gh run list --workflow deploy.yml --commit "$HEAD_SHA" --limit 1 \
+            --json status,conclusion,createdAt || echo '[]')
+          STATUS=$(echo "$LAST" | jq -r '.[0].status // "none"')
+          CONCLUSION=$(echo "$LAST" | jq -r '.[0].conclusion // "none"')
+          CREATED=$(echo "$LAST" | jq -r '.[0].createdAt // "none"')
+          echo "último deploy de ese commit: status=$STATUS conclusion=$CONCLUSION creado=$CREATED"
+
+          case "$STATUS" in
+            in_progress|queued|waiting|pending|requested)
+              echo "hay un deploy en curso: se espera."
+              exit 0
+              ;;
+          esac
+
+          if [ "$CREATED" != "none" ]; then
+            AGE=$(( $(date -u +%s) - $(date -d "$CREATED" +%s) ))
+            echo "edad del intento: ${AGE}s"
+            if [ "$AGE" -lt 600 ]; then
+              echo "el intento es reciente: se espera al próximo control."
+              exit 0
+            fi
+          fi
+
+          echo "producción quedó atrás: se relanza el deploy."
+          gh workflow run deploy.yml --ref main
+          echo "::notice::deploy relanzado para $HEAD_SHA"

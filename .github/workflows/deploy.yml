@@ -46,6 +46,9 @@ jobs:
           PUBLIC_UMAMI_SCRIPT_URL: ${{ vars.PUBLIC_UMAMI_SCRIPT_URL }}
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
 
+      - name: Versión publicada
+        run: printf '{"sha":"%s","builtAt":"%s"}\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > dist/version.json
+
       - name: Empaquetar dist
         run: tar -czf /tmp/pymekit-deploy.tar.gz -C dist .
 
@@ -87,7 +90,15 @@ jobs:
           exit 1
 
       - name: Publicar en el VPS
-        run: ssh $SSH_OPTS -o ConnectTimeout=20 -o BatchMode=yes -i ~/.ssh/id_ed25519 deploy@2.25.225.127 "sudo /usr/local/bin/pymekit-deploy"
+        run: |
+          for i in 1 2 3; do
+            if ssh $SSH_OPTS -o ConnectTimeout=20 -o BatchMode=yes -i ~/.ssh/id_ed25519 deploy@2.25.225.127 "sudo /usr/local/bin/pymekit-deploy"; then
+              exit 0
+            fi
+            echo "ssh falló (intento $i), reintentando…"
+            sleep 10
+          done
+          exit 1
 
       - name: Verificar sitio
         run: curl -fsS --retry 5 --retry-delay 3 https://pymekit.tech/healthz

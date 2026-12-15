@@ -85,6 +85,22 @@ n8n (5 corridas: 09, 11, 13, 15 y 17 h)  →  commit a main  →  GitHub Actions
   `index.html` y `ads.txt`, sincroniza con `rsync --delete` y recarga nginx.
 - Si el build falla, el sitio en vivo queda intacto.
 
+### Si el runner no llega al VPS
+
+El puerto 22 del VPS no tiene bloqueos (ufw deja pasar OpenSSH y no hay fail2ban), pero
+de vez en cuando el runner de GitHub **no logra conectarse** y las conexiones ni siquiera
+aparecen en `journalctl -u ssh`: el paquete se pierde antes de llegar. Por eso:
+
+- `Configurar SSH` reintenta el `ssh-keyscan` 6 veces y, si igual falla, usa
+  `StrictHostKeyChecking=accept-new` (fija la clave del host al conectar).
+- `Subir artefacto` y `Publicar en el VPS` reintentan 3 veces con espera.
+- El build escribe `dist/version.json` con el SHA del commit, así se sabe qué versión está
+  en producción: `curl -s https://pymekit.tech/version.json`.
+- `.github/workflows/deploy-watchdog.yml` corre **cada 20 minutos**, compara el SHA de
+  `/version.json` con el de `main` y, si quedaron desfasados y el último deploy de ese
+  commit ya falló o no existe, relanza `deploy.yml` (no toca nada si hay uno en curso ni
+  si el intento tiene menos de 10 minutos).
+
 ### Configuración ya aplicada
 
 | Elemento | Dónde |
