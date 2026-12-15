@@ -293,14 +293,41 @@ de Google. No requiere código en el sitio.
 2. Verifica con el registro `TXT` que indique Google (Hostinger → DNS).
 3. *Sitemaps* → envía `https://pymekit.tech/sitemap-index.xml`.
 
+### 7.1 Aviso a IndexNow (Bing y Yandex)
+
+Google no tiene API pública de indexación, pero IndexNow sí y Bing la comparte con Yandex.
+El deploy avisa solo de las herramientas nuevas o modificadas: el step **Avisar a IndexNow**
+compara el commit con su padre (`git diff HEAD^ HEAD -- src/tools`), arma la lista de URLs y
+hace un `POST` a `https://api.indexnow.org/indexnow`.
+
+Para que el buscador acepte el aviso, la clave está publicada en
+`public/a44746c9466b8e095af962b9d71a898d.txt` (se sirve como
+`https://pymekit.tech/a44746c9466b8e095af962b9d71a898d.txt`). Si hay que rotarla:
+
+1. `node -e "console.log(require('crypto').randomBytes(16).toString('hex'))"`.
+2. Borra el `.txt` anterior de `public/`, crea el nuevo con la clave adentro (una sola línea).
+3. Actualiza `KEY=` en el step del workflow y pushea.
+
+Un ping caído no rompe el deploy: sólo deja un `::warning::` y el sitemap sigue siendo el
+camino de descubrimiento. Para probarlo a mano:
+
+```bash
+curl -sS -o /dev/null -w "%{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+  -H 'Content-Type: application/json; charset=utf-8' \
+  -d '{"host":"pymekit.tech","key":"a44746c9466b8e095af962b9d71a898d","keyLocation":"https://pymekit.tech/a44746c9466b8e095af962b9d71a898d.txt","urlList":["https://pymekit.tech/generador-hashtags/"]}'
+```
+
+Respuesta esperada: `200` (o `202`, que significa "aceptado, se procesa después").
+
 ---
 
 ## 8. n8n: workflow real y activación
 
 `automation/n8n-pymekit-factory-workflow.json` es el export real de la instancia
 (`i1w3i1PyPr5yR0q7`): 13 nodos, `gemini-4-hydrogen` con respaldo `gemini-3.5-flash-lite`,
-validación Zod y commit atómico a `main`. Se re-exportó el 2026-12-13 y **el workflow
-quedó activo** con schedule `0 9,17 * * *` (zona `America/Argentina/Buenos_Aires`).
+validación Zod y commit atómico a `main`. Se re-exportó el 2026-12-15 y **el workflow
+quedó activo** con schedule `0 9,11,13,15,17 * * *` (zona `America/Argentina/Buenos_Aires`),
+o sea cinco corridas por día.
 
 Para respaldarlo de nuevo tras editarlo en la UI:
 
