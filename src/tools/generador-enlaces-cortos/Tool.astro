@@ -1,0 +1,127 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="space-y-1.5">
+      <label for="url-destino" class="pk-label">URL de Destino Original</label>
+      <input type="url" id="url-destino" class="pk-input font-mono tabular-nums" value="https://misitio.com/promocion-especial" placeholder="https://tudominio.com/pagina">
+      <p class="pk-hint">Ingresa la URL completa a donde deseas dirigir a tus usuarios.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="space-y-1.5">
+        <label for="utm-source" class="pk-label">Fuente (utm_source)</label>
+        <input type="text" id="utm-source" class="pk-input font-mono" value="instagram" placeholder="ej. facebook, newsletter">
+        <p class="pk-hint">Plataforma o canal de origen.</p>
+      </div>
+      <div class="space-y-1.5">
+        <label for="utm-medium" class="pk-label">Medio (utm_medium)</label>
+        <input type="text" id="utm-medium" class="pk-input font-mono" value="cpc" placeholder="ej. cpc, banner, email">
+        <p class="pk-hint">Formato o tipo de tráfico.</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="space-y-1.5">
+        <label for="utm-campaign" class="pk-label">Campaña (utm_campaign)</label>
+        <input type="text" id="utm-campaign" class="pk-input font-mono" value="verano2026" placeholder="ej. lanzamiento_julio">
+        <p class="pk-hint">Nombre identificador de la campaña.</p>
+      </div>
+      <div class="space-y-1.5">
+        <label for="utm-term" class="pk-label">Término / Palabra Clave</label>
+        <input type="text" id="utm-term" class="pk-input font-mono" placeholder="ej. zapatos_cuero">
+        <p class="pk-hint">Opcional para anuncios de pago.</p>
+      </div>
+    </div>
+  </div>
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Enlace Final Generado</span>
+        <output id="resultado-enlace" class="mt-1 block font-mono text-sm sm:text-base font-bold text-ink break-all tabular-nums pk-safe-token p-3 bg-surface rounded-xl border border-line"></output>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between px-4 py-3">
+          <dt class="text-muted">Dominio Base</dt>
+          <dd id="res-base" class="font-mono font-medium text-ink pk-safe-token truncate max-w-[180px]">-</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3">
+          <dt class="text-muted">Parámetros UTM</dt>
+          <dd id="res-params-count" class="font-mono font-semibold text-accent tabular-nums">0</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3">
+          <dt class="text-muted">Estado</dt>
+          <dd class="font-semibold text-emerald-600">Optimizado</dd>
+        </div>
+      </dl>
+    </div>
+    <div>
+      <button type="button" id="btn-copiar" class="pk-btn-primary w-full text-sm font-medium justify-center">
+        Copiar Enlace al Portapapeles
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+  (function() {
+    const inputUrl = document.getElementById('url-destino');
+    const inputSource = document.getElementById('utm-source');
+    const inputMedium = document.getElementById('utm-medium');
+    const inputCampaign = document.getElementById('utm-campaign');
+    const inputTerm = document.getElementById('utm-term');
+    const outLink = document.getElementById('resultado-enlace');
+    const outBase = document.getElementById('res-base');
+    const outCount = document.getElementById('res-params-count');
+    const btnCopiar = document.getElementById('btn-copiar');
+
+    function generarEnlace() {
+      let baseUrl = inputUrl.value.trim() || 'https://misitio.com';
+      let source = inputSource.value.trim();
+      let medium = inputMedium.value.trim();
+      let campaign = inputCampaign.value.trim();
+      let term = inputTerm.value.trim();
+
+      let params = [];
+      if (source) params.push('utm_source=' + encodeURIComponent(source));
+      if (medium) params.push('utm_medium=' + encodeURIComponent(medium));
+      if (campaign) params.push('utm_campaign=' + encodeURIComponent(campaign));
+      if (term) params.push('utm_term=' + encodeURIComponent(term));
+
+      let finalUrl = baseUrl;
+      if (params.length > 0) {
+        const separator = baseUrl.includes('?') ? '&' : '?';
+        finalUrl = baseUrl + separator + params.join('&');
+      }
+
+      outLink.textContent = finalUrl;
+      try {
+        const parsed = new URL(baseUrl);
+        outBase.textContent = parsed.hostname;
+      } catch (e) {
+        outBase.textContent = 'URL personalizada';
+      }
+      outCount.textContent = params.length;
+
+      outLink.classList.remove('pk-pulse-once');
+      void outLink.offsetWidth;
+      outLink.classList.add('pk-pulse-once');
+    }
+
+    [inputUrl, inputSource, inputMedium, inputCampaign, inputTerm].forEach(function(el) {
+      if (el) {
+        el.addEventListener('input', generarEnlace);
+      }
+    });
+
+    if (btnCopiar) {
+      btnCopiar.addEventListener('click', function() {
+        const textToCopy = outLink.textContent;
+        navigator.clipboard.writeText(textToCopy).then(function() {
+          const originalText = btnCopiar.textContent;
+          btnCopiar.textContent = '¡Copiado!';
+          setTimeout(function() {
+            btnCopiar.textContent = originalText;
+          }, 2000);
+        });
+      });
+    }
+
+    generarEnlace();
+  })();
+</script>
