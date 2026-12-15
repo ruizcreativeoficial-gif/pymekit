@@ -70,33 +70,54 @@ certbot renew             # real
 
 ---
 
-## 4. Despliegue automático (GitHub Actions)
+## 4. Despliegue automático (GitHub Actions + pull del VPS)
 
 Pipeline completo:
 
 ```
-n8n (5 corridas: 09, 11, 13, 15 y 17 h)  →  commit a main  →  GitHub Actions  →  dist/  →  deploy@VPS  →  nginx
+n8n (5 corridas: 09, 11, 13, 15 y 17 h) → commit a main → GitHub Actions → rama deploy-dist
+        → pymekit-pull.timer (cada minuto, por HTTPS) → /var/www/pymekit → nginx
 ```
 
 - Workflow: `.github/workflows/deploy.yml` (job **Deploy PymeKit**).
 - Se dispara con cualquier push a `main` y también a mano (*Actions → Deploy PymeKit → Run workflow*).
 - Compila en un runner de GitHub: el código generado por IA **nunca se ejecuta en el VPS**.
-- Sube el artefacto y ejecuta `sudo /usr/local/bin/pymekit-deploy`, que valida que existan
-  `index.html` y `ads.txt`, sincroniza con `rsync --delete` y recarga nginx.
+- Publica `dist/` como un commit forzado en la rama **`deploy-dist`** (sólo artefactos
+  compilados, sin historial). Esa rama es el canal de entrega.
+- **El VPS no recibe conexiones**: `pymekit-pull.timer` consulta cada minuto
+  `deploy-dist/version.json` y, si el SHA cambió, baja el tarball por HTTPS, valida que
+  existan `index.html` y `ads.txt`, hace `rsync --delete` y recarga nginx.
+- El workflow espera hasta 10 minutos a ver su propio SHA en
+  `https://pymekit.tech/version.json`; si no aparece, falla (y el vigilante lo reintenta).
 - Si el build falla, el sitio en vivo queda intacto.
 
-### Si el runner no llega al VPS
+### Por qué pull y no push
 
-El puerto 22 del VPS no tiene bloqueos (ufw deja pasar OpenSSH y no hay fail2ban), pero
-de vez en cuando el runner de GitHub **no logra conectarse** y las conexiones ni siquiera
-aparecen en `journalctl -u ssh`: el paquete se pierde antes de llegar. Por eso:
+Los deploys por SSH fallaban de forma intermitente: el runner de GitHub no lograba abrir el
+puerto 22 del VPS y las conexiones **ni siquiera aparecían** en `journalctl -u ssh` (el
+paquete se perdía antes de llegar). Con el VPS trayendo el build, un corte de conexiones
+entrantes ya no puede frenar una publicación: alcanza con que el servidor pueda salir a
+GitHub por HTTPS.
 
-- `Configurar SSH` reintenta el `ssh-keyscan` 6 veces y, si igual falla, usa
-  `StrictHostKeyChecking=accept-new` (fija la clave del host al conectar).
-- `Subir artefacto` y `Publicar en el VPS` reintentan hasta 8 veces con `ConnectTimeout=10`
-  y 15 s de espera: cubren unos 3 minutos de corte sin fallar el job.
-- El build escribe `dist/version.json` con el SHA del commit, así se sabe qué versión está
-  en producción: `curl -s https://pymekit.tech/version.json`.
+### Verificar que la fábrica está viva
+
+```bash
+# 1. ¿Producción sirve el último commit de main?
+curl -s https://pymekit.tech/version.json
+git ls-remote https://github.com/ruizcreativeoficial-gif/pymekit.git refs/heads/main
+
+# 2. ¿El pull corrió y qué aplicó?
+ssh root@2.25.225.127 "journalctl -u pymekit-pull --no-pager -n 20; cat /var/lib/pymekit/deployed.sha"
+
+# 3. ¿El timer está activo y sobrevive reinicios?
+ssh root@2.25.225.127 "systemctl is-enabled pymekit-pull.timer; systemctl list-timers pymekit-pull.timer"
+
+# 4. ¿El workflow de n8n sigue activo?
+ssh root@2.25.225.127 "docker exec clinica_postgres psql -U clinica_admin -d n8n_db -tAc \
+  \"select active from workflow_entity where id='i1w3i1PyPr5yR0q7'\""
+```
+
+- `dist/version.json` lleva el SHA del commit, así se sabe qué versión está en producción.
 - `.github/workflows/deploy-watchdog.yml` corre **cada 5 minutos**, compara el SHA de
   `/version.json` con el de `main` y, si quedaron desfasados y el último deploy de ese
   commit ya falló o no existe, relanza `deploy.yml` (no toca nada si hay uno en curso ni
@@ -106,12 +127,27 @@ aparecen en `journalctl -u ssh`: el paquete se pierde antes de llegar. Por eso:
 
 | Elemento | Dónde |
 |---|---|
-| Secreto `VPS_SSH_KEY` | GitHub → Settings → Secrets and variables → Actions |
+| Rama `deploy-dist` | se reescribe en cada deploy (no editar a mano) |
+| `pymekit-pull.timer` | `/etc/systemd/system/`, instalado con `deploy/vps/setup-pull-deploy.sh` |
+| Secreto `VPS_SSH_KEY` | ya no lo usa el CI; queda para el deploy manual de emergencia |
 | Variables `PUBLIC_ADSENSE_*` / `PUBLIC_UMAMI_*` | GitHub → Settings → **Variables** → Actions |
 
 Cambiar AdSense no requiere tocar código: edita la variable y relanza el workflow.
 
+### Reinstalar el pull en un VPS nuevo
+
+```bash
+scp deploy/vps/pymekit-pull.sh deploy/vps/pymekit-pull.service \
+    deploy/vps/pymekit-pull.timer deploy/vps/setup-pull-deploy.sh root@IP:/tmp/pymekit-pull/
+ssh root@IP "cd /tmp/pymekit-pull && sed -i 's/\r$//' * && bash setup-pull-deploy.sh"
+```
+
+El repositorio es público, así que el pull no necesita tokens ni credenciales.
+
 ### Despliegue manual (respaldo)
+
+Sólo para emergencias (por ejemplo, si GitHub Actions no compila). Usa el camino SSH
+antiguo; el usuario `deploy` y `/usr/local/bin/pymekit-deploy` siguen instalados en el VPS.
 
 ```powershell
 pwsh -File deploy/vps/deploy.ps1
