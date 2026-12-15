@@ -435,17 +435,6 @@
     }
   ],
   "connections": {
-    "Programar Fabricacion 09h y 17h": {
-      "main": [
-        [
-          {
-            "node": "Definir Parametros del Repositorio",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Definir Parametros del Repositorio": {
       "main": [
         [
@@ -568,6 +557,17 @@
         [
           {
             "node": "Validar Contrato Zod y Anti-Overflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Programar Fabricacion 5 veces al dia": {
+      "main": [
+        [
+          {
+            "node": "Definir Parametros del Repositorio",
             "type": "main",
             "index": 0
           }
