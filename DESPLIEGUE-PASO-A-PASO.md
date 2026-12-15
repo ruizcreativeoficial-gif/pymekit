@@ -429,3 +429,5 @@ medio alcanza.
       automático cierre el circuito.
 - [ ] Revisar el ritmo de 5 corridas diarias (09, 11, 13, 15 y 17 h ART) y ajustarlo si
       Gemini empieza a devolver errores de cuota.
+- [ ] Ver en Bing Webmaster Tools (alta gratis, usa la misma clave de IndexNow) si las
+      URLs nuevas se indexan más rápido que por sitemap.
