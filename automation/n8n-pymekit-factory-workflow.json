@@ -578,7 +578,7 @@
   "settings": {
     "timezone": "America/Argentina/Buenos_Aires",
     "executionOrder": "v1",
-    "executionTimeout": 300,
+    "executionTimeout": 900,
     "availableInMCP": true,
     "binaryMode": "separate"
   },

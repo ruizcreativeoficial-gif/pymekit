@@ -46,6 +46,10 @@ jobs:
           CREATED=$(echo "$LAST" | jq -r '.[0].createdAt // "none"')
           echo "último deploy de ese commit: status=$STATUS conclusion=$CONCLUSION creado=$CREATED"
 
+          COMMIT_DATE=$(gh api "repos/$GH_REPO/commits/$HEAD_SHA" --jq '.commit.committer.date')
+          BEHIND=$(( $(date -u +%s) - $(date -d "$COMMIT_DATE" +%s) ))
+          echo "main lleva ${BEHIND}s sin publicarse"
+
           case "$STATUS" in
             in_progress|queued|waiting|pending|requested)
               echo "hay un deploy en curso: se espera."
@@ -64,4 +68,9 @@ jobs:
 
           echo "producción quedó atrás: se relanza el deploy."
           gh workflow run deploy.yml --ref main
+
+          if [ "$BEHIND" -gt 3600 ]; then
+            echo "::error::main lleva más de una hora sin publicarse: revisar pymekit-pull.timer en el VPS"
+            exit 1
+          fi
           echo "::notice::deploy relanzado para $HEAD_SHA"

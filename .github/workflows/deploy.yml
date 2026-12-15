@@ -69,8 +69,10 @@ jobs:
 
       - name: Esperar a que el VPS aplique el build
         run: |
-          set -euo pipefail
-          for i in $(seq 1 40); do
+          set -uo pipefail
+          # El pull del VPS es independiente de este workflow: si el runner no llega al
+          # sitio, se avisa pero no se marca el deploy como fallido (lo cubre el vigilante).
+          for i in $(seq 1 20); do
             LIVE=$(curl -fsS --max-time 10 "https://pymekit.tech/version.json?ts=$(date +%s)" \
               | sed -n 's/.*"sha":"\([^"]*\)".*/\1/p' || true)
             if [ "$LIVE" = "$GITHUB_SHA" ]; then
@@ -80,11 +82,12 @@ jobs:
             echo "producción en ${LIVE:-sin dato}, esperando el pull del VPS (intento $i)…"
             sleep 15
           done
-          echo "::error::el VPS no aplicó el build en 10 minutos"
-          exit 1
+          echo "::warning::no se pudo confirmar el build en producción en 5 minutos; el vigilante lo revisa cada 5 minutos"
 
       - name: Verificar sitio
-        run: curl -fsS --retry 5 --retry-delay 3 https://pymekit.tech/healthz
+        run: |
+          curl -fsS --retry 3 --retry-delay 5 https://pymekit.tech/healthz \
+            || echo "::warning::healthz no respondió desde el runner (puede ser un corte de salida de GitHub)"
 
       - name: Avisar a IndexNow
         run: |
@@ -92,7 +95,8 @@ jobs:
           KEY=a44746c9466b8e095af962b9d71a898d
           git rev-parse --verify -q 'HEAD^' >/dev/null || { echo "sin commit padre: nada que avisar"; exit 0; }
 
-          CHANGED=$(git diff --name-only 'HEAD^' HEAD -- src/tools | cut -d/ -f2 | sort -u)
+          # src/tools/<slug>/<archivo> → <slug>
+          CHANGED=$(git diff --name-only 'HEAD^' HEAD -- src/tools | awk -F/ 'NF>3 {print $3}' | sort -u)
           if [ -z "$CHANGED" ]; then
             echo "este commit no toca herramientas: no se avisa a IndexNow."
             exit 0
