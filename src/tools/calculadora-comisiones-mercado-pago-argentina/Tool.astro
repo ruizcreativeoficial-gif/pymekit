@@ -1,9 +1,4 @@
----
-import ToolLayout from "@/layouts/ToolLayout.astro";
-import { toolConfig } from "./config";
----
-<ToolLayout config={toolConfig}>
-  <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
     <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
       <div>
         <label for="monto" class="pk-label">Monto de la venta ($ ARS)</label>
@@ -132,4 +127,3 @@ import { toolConfig } from "./config";
 
     calcular();
   </script>
-</ToolLayout>

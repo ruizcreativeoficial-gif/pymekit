@@ -103,4 +103,5 @@ REGLAS ESTRICTAS PARA "toolAstro"
    - Columna derecha (`lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0`): tarjeta principal de resultado en vivo (`<output class="... font-mono tabular-nums pk-safe-token">`), desglose en `<dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">`, un indicador visual limpio (barra proporcional o badge de estado) y botón `.pk-btn-primary w-full text-sm` para copiar el resultado al portapapeles con confirmación ("¡Copiado!") y animación `.pk-pulse-once` al recalcular.
 3. No uses emojis como íconos; si usas íconos emplea `<svg>` limpios con `stroke-width="2"`.
 4. La herramienta DEBE mostrar un cálculo/resultado inicial válido apenas carga la página ejecutando la función principal al final del `<script>` con valores iniciales realistas.
+5. `Tool.astro` contiene **solo el markup de la grilla**. No importes ni renderices `ToolLayout` y no agregues frontmatter con imports: `src/pages/[slug].astro` ya envuelve el componente.
 ```

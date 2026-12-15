@@ -174,6 +174,12 @@ const componentModules = import.meta.glob<{ default: AstroComponentFactory }>(
   { eager: true }
 );
 
+const rawComponentModules = import.meta.glob<string>('../tools/*/Tool.astro', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
 function loadAllTools(): RegisteredTool[] {
   const registered: RegisteredTool[] = [];
   const seenSlugs = new Set<string>();
@@ -218,6 +224,14 @@ function loadAllTools(): RegisteredTool[] {
     if (!compMod?.default) {
       throw new Error(
         `[PymeKit Factory] Falta el componente ${componentPath} para la herramienta "${config.slug}".`
+      );
+    }
+
+    const rawComponent = rawComponentModules[componentPath];
+    if (typeof rawComponent === 'string' && /ToolLayout/.test(rawComponent)) {
+      throw new Error(
+        `[PymeKit Factory] ${componentPath} no debe importar ni renderizar ToolLayout: la página ` +
+          '[slug].astro ya envuelve la herramienta. Dejá sólo el contenido interno (la grilla).'
       );
     }
 
