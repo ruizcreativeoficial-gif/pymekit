@@ -93,13 +93,14 @@ aparecen en `journalctl -u ssh`: el paquete se pierde antes de llegar. Por eso:
 
 - `Configurar SSH` reintenta el `ssh-keyscan` 6 veces y, si igual falla, usa
   `StrictHostKeyChecking=accept-new` (fija la clave del host al conectar).
-- `Subir artefacto` y `Publicar en el VPS` reintentan 3 veces con espera.
+- `Subir artefacto` y `Publicar en el VPS` reintentan hasta 8 veces con `ConnectTimeout=10`
+  y 15 s de espera: cubren unos 3 minutos de corte sin fallar el job.
 - El build escribe `dist/version.json` con el SHA del commit, así se sabe qué versión está
   en producción: `curl -s https://pymekit.tech/version.json`.
-- `.github/workflows/deploy-watchdog.yml` corre **cada 20 minutos**, compara el SHA de
+- `.github/workflows/deploy-watchdog.yml` corre **cada 5 minutos**, compara el SHA de
   `/version.json` con el de `main` y, si quedaron desfasados y el último deploy de ese
   commit ya falló o no existe, relanza `deploy.yml` (no toca nada si hay uno en curso ni
-  si el intento tiene menos de 10 minutos).
+  si el intento tiene menos de 5 minutos).
 
 ### Configuración ya aplicada
 
