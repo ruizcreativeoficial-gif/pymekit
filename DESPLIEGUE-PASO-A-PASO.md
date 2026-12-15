@@ -362,6 +362,34 @@ docker exec clinica_postgres psql -U clinica_admin -d n8n_db -t -A \
   -c "select id, active, nodes::text like '%rotationCategory%' from workflow_entity where id='i1w3i1PyPr5yR0q7'"
 ```
 
+### 8.3 Forzar corridas manuales (sin tocar la UI)
+
+`docker exec clinica_n8n n8n execute` **no sirve**: choca con el task broker del proceso que
+ya está corriendo (`port 5679 is already in use`). Hay que lanzar un contenedor aparte, con
+la misma imagen, el mismo volumen de datos y las variables del contenedor real:
+
+```bash
+IMG=$(docker inspect clinica_n8n --format '{{.Image}}')
+docker inspect clinica_n8n --format '{{json .Config.Env}}' \
+  | tr ',' '\n' | sed 's/^\[//; s/\]$//; s/^"//; s/"$//' \
+  | grep -v -E '^(PATH|SHELL|NODE_VERSION|NPM_CONFIG_UPDATE_NOTIFIER|HOSTNAME)=' \
+  > /root/n8n-exec.env
+chmod 600 /root/n8n-exec.env
+```
+
+Y para cada corrida:
+
+```bash
+docker run --rm --network infra_default --env-file /root/n8n-exec.env \
+  -v infra_n8n_data:/home/node/.n8n "$IMG" execute --id=i1w3i1PyPr5yR0q7
+```
+
+Correr siempre **en serie**: cada corrida lee el estado de `main` y crea su propio commit,
+así que dos en paralelo chocan. Un `for i in 1 2 3 4 5; do ...; done` con `sleep 3` entre
+medio alcanza.
+
+> El archivo `/root/n8n-exec.env` tiene credenciales: no se versiona.
+
 ---
 
 ## 9. Pendientes
