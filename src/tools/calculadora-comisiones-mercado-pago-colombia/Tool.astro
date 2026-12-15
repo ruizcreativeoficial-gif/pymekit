@@ -1,0 +1,139 @@
+---
+import { toolConfig } from "./config";
+---
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="space-y-1">
+      <h2 class="text-lg font-semibold text-ink">Parámetros de la Transacción</h2>
+      <p class="text-xs text-muted">Ingresa el valor a cobrar y selecciona las condiciones de tu cuenta en Colombia.</p>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label for="mp-amount" class="pk-label">Monto de la Venta (COP)</label>
+        <input type="number" id="mp-amount" class="pk-input font-mono tabular-nums" value="250000" min="1000" step="1000" />
+        <span class="pk-hint">Valor total que pagará el cliente final.</span>
+      </div>
+      <div>
+        <label for="mp-plazo" class="pk-label">Disponibilidad del Dinero</label>
+        <select id="mp-plazo" class="pk-input">
+          <option value="0.0349">Inmediata (3.49% + $900 COP aprox)</option>
+          <option value="0.0299">A 14 días (2.99% + $900 COP aprox)</option>
+          <option value="0.0249">A 30 días (2.49% + $900 COP aprox)</option>
+        </select>
+        <span class="pk-hint">Tasa estimada estándar para procesamiento online en Colombia.</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="mp-rete-fuente" class="pk-label">ReteFuente (%)</label>
+          <input type="number" id="mp-rete-fuente" class="pk-input font-mono tabular-nums" value="1.5" step="0.1" min="0" max="5" />
+          <span class="pk-hint">Tasa aplicable según tu régimen.</span>
+        </div>
+        <div>
+          <label for="mp-rete-ica" class="pk-label">ReteICA (por mil)</label>
+          <input type="number" id="mp-rete-ica" class="pk-input font-mono tabular-nums" value="4.14" step="0.01" min="0" max="20" />
+          <span class="pk-hint">Impuesto de industria y comercio.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Ingreso Neto Estimado</span>
+        <span id="mp-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Rentable</span>
+      </div>
+      <div>
+        <output id="mp-neto" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">$0 COP</output>
+        <p class="text-xs text-muted mt-1">Dinero neto transferible a tu cuenta bancaria.</p>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between px-4 py-3">
+          <dt class="text-muted">Comisión Pasarela</dt>
+          <dd id="mp-comision-val" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$0 COP</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3">
+          <dt class="text-muted">IVA sobre Comisión (19%)</dt>
+          <dd id="mp-iva-val" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$0 COP</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3">
+          <dt class="text-muted">Retenciones (Fuente + ICA)</dt>
+          <dd id="mp-retenciones-val" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$0 COP</dd>
+        </div>
+      </dl>
+    </div>
+    <div>
+      <button type="button" id="mp-copy-btn" class="pk-btn-primary w-full text-sm">Copiar Desglose</button>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const amountInput = document.getElementById("mp-amount");
+    const plazoSelect = document.getElementById("mp-plazo");
+    const reteFuenteInput = document.getElementById("mp-rete-fuente");
+    const reteIcaInput = document.getElementById("mp-rete-ica");
+    
+    const netoOutput = document.getElementById("mp-neto");
+    const comisionVal = document.getElementById("mp-comision-val");
+    const ivaVal = document.getElementById("mp-iva-val");
+    const retencionesVal = document.getElementById("mp-retenciones-val");
+    const badge = document.getElementById("mp-badge");
+    const copyBtn = document.getElementById("mp-copy-btn");
+    
+    function formatCOP(val) {
+      return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(val);
+    }
+    
+    function calculate() {
+      const amount = parseFloat(amountInput.value) || 0;
+      const tasa = parseFloat(plazoSelect.value) || 0.0349;
+      const tarifaFija = 900;
+      const reteFuentePct = (parseFloat(reteFuenteInput.value) || 0) / 100;
+      const reteIcaMil = (parseFloat(reteIcaInput.value) || 0) / 1000;
+      
+      const comisionBase = (amount * tasa) + tarifaFija;
+      const ivaComision = comisionBase * 0.19;
+      const reteFuente = amount * reteFuentePct;
+      const reteIca = amount * reteIcaMil;
+      const totalRetenciones = reteFuente + reteIca;
+      
+      const totalDeducciones = comisionBase + ivaComision + totalRetenciones;
+      const neto = amount - totalDeducciones;
+      
+      netoOutput.textContent = formatCOP(neto);
+      comisionVal.textContent = formatCOP(comisionBase);
+      ivaVal.textContent = formatCOP(ivaComision);
+      retencionesVal.textContent = formatCOP(totalRetenciones);
+      
+      if (neto < 0) {
+        badge.textContent = "Déficit";
+        badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800";
+      } else {
+        badge.textContent = "Rentable";
+        badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800";
+      }
+      
+      netoOutput.classList.add("pk-pulse-once");
+      setTimeout(() => {
+        netoOutput.classList.remove("pk-pulse-once");
+      }, 400);
+    }
+    
+    [amountInput, plazoSelect, reteFuenteInput, reteIcaInput].forEach(el => {
+      el.addEventListener("input", calculate);
+      el.addEventListener("change", calculate);
+    });
+    
+    copyBtn.addEventListener("click", () => {
+      const text = `Venta: ${amountInput.value} COP | Neto: ${netoOutput.textContent} | Comisión: ${comisionVal.textContent}`;
+      navigator.clipboard.writeText(text);
+      const originalText = copyBtn.textContent;
+      copyBtn.textContent = "¡Copiado!";
+      setTimeout(() => {
+        copyBtn.textContent = originalText;
+      }, 2000);
+    });
+    
+    calculate();
+  });
+</script>
