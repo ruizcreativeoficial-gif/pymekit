@@ -1,0 +1,270 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="rec-folio" class="pk-label">Número de recibo / Folio</label>
+        <input id="rec-folio" type="text" value="REC-2026-001" class="pk-input font-mono tabular-nums" />
+      </div>
+      <div>
+        <label for="rec-fecha" class="pk-label">Fecha de emisión</label>
+        <input id="rec-fecha" type="date" class="pk-input font-mono tabular-nums" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="rec-emisor" class="pk-label">Recibido por (Emisor)</label>
+        <input id="rec-emisor" type="text" value="Estudio Digital Andino S.A.S." class="pk-input" placeholder="Tu nombre o empresa" />
+      </div>
+      <div>
+        <label for="rec-emisor-id" class="pk-label">ID Fiscal Emisor (RUT/RFC/NIF)</label>
+        <input id="rec-emisor-id" type="text" value="901.456.789-2" class="pk-input font-mono tabular-nums" placeholder="Opcional" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="rec-pagador" class="pk-label">Recibido de (Cliente / Pagador)</label>
+        <input id="rec-pagador" type="text" value="Comercializadora del Sur Ltda." class="pk-input" placeholder="Nombre del cliente" />
+      </div>
+      <div>
+        <label for="rec-metodo" class="pk-label">Método de pago</label>
+        <select id="rec-metodo" class="pk-input">
+          <option value="Transferencia bancaria">Transferencia bancaria</option>
+          <option value="Efectivo">Efectivo</option>
+          <option value="Tarjeta de crédito / débito">Tarjeta de crédito / débito</option>
+          <option value="Cheque">Cheque</option>
+          <option value="Billetera digital / Bizum / Yape">Billetera digital / Bizum / Yape</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label for="rec-concepto" class="pk-label">Concepto del pago</label>
+      <input id="rec-concepto" type="text" value="Anticipo 50% por desarrollo de sitio web corporativo" class="pk-input" placeholder="Ej. Pago de mensualidad, abono a factura..." />
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label for="rec-moneda" class="pk-label">Moneda</label>
+        <select id="rec-moneda" class="pk-input font-mono">
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="MXN">MXN ($)</option>
+          <option value="COP">COP ($)</option>
+          <option value="ARS">ARS ($)</option>
+          <option value="CLP">CLP ($)</option>
+          <option value="PEN">PEN (S/)</option>
+        </select>
+      </div>
+      <div>
+        <label for="rec-subtotal" class="pk-label">Subtotal</label>
+        <input id="rec-subtotal" type="number" min="0" step="0.01" value="1000" class="pk-input font-mono tabular-nums" />
+      </div>
+      <div>
+        <label for="rec-impuesto" class="pk-label">Impuesto (%)</label>
+        <input id="rec-impuesto" type="number" min="0" max="100" step="0.1" value="19" class="pk-input font-mono tabular-nums" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="rec-estado" class="pk-label">Estado de la operación</label>
+        <select id="rec-estado" class="pk-input">
+          <option value="Pago total">Pago total</option>
+          <option value="Abono parcial">Abono parcial</option>
+        </select>
+      </div>
+      <div>
+        <label for="rec-saldo" class="pk-label">Saldo pendiente (si aplica)</label>
+        <input id="rec-saldo" type="number" min="0" step="0.01" value="0" class="pk-input font-mono tabular-nums" />
+        <p class="pk-hint">Déjalo en 0 si el pago liquida la deuda.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5 min-w-0">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Total recibido</span>
+        <span id="rec-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+          Pago total
+        </span>
+      </div>
+
+      <div id="rec-card-total" class="rounded-xl border border-line bg-surface p-4 min-w-0">
+        <output id="rec-total-out" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">
+          $1,190.00 USD
+        </output>
+        <p id="rec-meta-out" class="mt-1 text-xs text-muted pk-safe-token">
+          Folio REC-2026-001 · Transferencia bancaria
+        </p>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+          <dt class="text-muted">Emisor</dt>
+          <dd id="out-emisor" class="font-medium text-ink text-right pk-safe-token">-</dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+          <dt class="text-muted">Pagador</dt>
+          <dd id="out-pagador" class="font-medium text-ink text-right pk-safe-token">-</dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+          <dt class="text-muted">Subtotal</dt>
+          <dd id="out-subtotal" class="font-mono tabular-nums text-ink">-</dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+          <dt class="text-muted">Impuestos</dt>
+          <dd id="out-impuesto" class="font-mono tabular-nums text-ink">-</dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+          <dt class="text-muted">Saldo pendiente</dt>
+          <dd id="out-saldo" class="font-mono tabular-nums text-ink">-</dd>
+        </div>
+      </dl>
+
+      <div class="rounded-xl border border-line bg-surface p-3.5 min-w-0">
+        <p class="text-xs font-medium text-muted mb-1.5">Vista previa de texto</p>
+        <pre id="rec-preview" class="text-xs font-mono text-ink whitespace-pre-wrap break-words pk-safe-token leading-relaxed"></pre>
+      </div>
+    </div>
+
+    <button id="rec-copy-btn" type="button" class="pk-btn-primary w-full text-sm">
+      Copiar recibo de pago
+    </button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const elFolio = document.getElementById('rec-folio');
+    const elFecha = document.getElementById('rec-fecha');
+    const elEmisor = document.getElementById('rec-emisor');
+    const elEmisorId = document.getElementById('rec-emisor-id');
+    const elPagador = document.getElementById('rec-pagador');
+    const elMetodo = document.getElementById('rec-metodo');
+    const elConcepto = document.getElementById('rec-concepto');
+    const elMoneda = document.getElementById('rec-moneda');
+    const elSubtotal = document.getElementById('rec-subtotal');
+    const elImpuesto = document.getElementById('rec-impuesto');
+    const elEstado = document.getElementById('rec-estado');
+    const elSaldo = document.getElementById('rec-saldo');
+
+    const outTotal = document.getElementById('rec-total-out');
+    const outMeta = document.getElementById('rec-meta-out');
+    const outBadge = document.getElementById('rec-badge');
+    const outEmisor = document.getElementById('out-emisor');
+    const outPagador = document.getElementById('out-pagador');
+    const outSubtotal = document.getElementById('out-subtotal');
+    const outImpuesto = document.getElementById('out-impuesto');
+    const outSaldo = document.getElementById('out-saldo');
+    const outPreview = document.getElementById('rec-preview');
+    const cardTotal = document.getElementById('rec-card-total');
+    const copyBtn = document.getElementById('rec-copy-btn');
+
+    if (elFecha && !elFecha.value) {
+      elFecha.value = new Date().toISOString().split('T')[0];
+    }
+
+    function formatMoney(amount, currency) {
+      const num = Number.isFinite(amount) ? amount : 0;
+      return new Intl.NumberFormat('es-ES', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(num) + ' ' + currency;
+    }
+
+    function triggerPulse() {
+      if (!cardTotal) return;
+      cardTotal.classList.remove('pk-pulse-once');
+      void cardTotal.offsetWidth;
+      cardTotal.classList.add('pk-pulse-once');
+    }
+
+    function updateReceipt() {
+      const folio = (elFolio.value || 'SIN-FOLIO').trim();
+      const fecha = elFecha.value || new Date().toISOString().split('T')[0];
+      const emisor = (elEmisor.value || 'Emisor').trim();
+      const emisorId = (elEmisorId.value || '').trim();
+      const pagador = (elPagador.value || 'Cliente').trim();
+      const metodo = elMetodo.value;
+      const concepto = (elConcepto.value || 'Pago de servicios').trim();
+      const moneda = elMoneda.value;
+      const subtotal = Math.max(0, parseFloat(elSubtotal.value) || 0);
+      const taxRate = Math.max(0, parseFloat(elImpuesto.value) || 0);
+      const estado = elEstado.value;
+      const saldo = Math.max(0, parseFloat(elSaldo.value) || 0);
+
+      const taxAmount = subtotal * (taxRate / 100);
+      const total = subtotal + taxAmount;
+
+      outTotal.textContent = formatMoney(total, moneda);
+      outMeta.textContent = 'Folio ' + folio + ' · ' + metodo;
+      outEmisor.textContent = emisorId ? emisor + ' (' + emisorId + ')' : emisor;
+      outPagador.textContent = pagador;
+      outSubtotal.textContent = formatMoney(subtotal, moneda);
+      outImpuesto.textContent = formatMoney(taxAmount, moneda) + ' (' + taxRate + '%)';
+      outSaldo.textContent = formatMoney(saldo, moneda);
+
+      if (estado === 'Abono parcial') {
+        outBadge.textContent = 'Abono parcial';
+        outBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20';
+      } else {
+        outBadge.textContent = 'Pago total';
+        outBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20';
+      }
+
+      const lines = [
+        'RECIBO DE PAGO #' + folio,
+        'Fecha: ' + fecha,
+        '----------------------------------------',
+        'Recibido de: ' + pagador,
+        'A favor de: ' + emisor + (emisorId ? ' (ID: ' + emisorId + ')' : ''),
+        'Concepto: ' + concepto,
+        'Método de pago: ' + metodo,
+        'Estado: ' + estado,
+        '----------------------------------------',
+        'Subtotal: ' + formatMoney(subtotal, moneda),
+        'Impuestos (' + taxRate + '%): ' + formatMoney(taxAmount, moneda),
+        'TOTAL RECIBIDO: ' + formatMoney(total, moneda)
+      ];
+
+      if (saldo > 0) {
+        lines.push('Saldo pendiente: ' + formatMoney(saldo, moneda));
+      }
+
+      outPreview.textContent = lines.join('\n');
+      triggerPulse();
+    }
+
+    const inputs = [
+      elFolio, elFecha, elEmisor, elEmisorId, elPagador,
+      elMetodo, elConcepto, elMoneda, elSubtotal, elImpuesto,
+      elEstado, elSaldo
+    ];
+
+    inputs.forEach(function (el) {
+      if (el) {
+        el.addEventListener('input', updateReceipt);
+        el.addEventListener('change', updateReceipt);
+      }
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        const text = outPreview.textContent || '';
+        if (!text) return;
+        navigator.clipboard.writeText(text).then(function () {
+          const original = copyBtn.textContent;
+          copyBtn.textContent = '¡Copiado!';
+          setTimeout(function () {
+            copyBtn.textContent = original;
+          }, 1800);
+        });
+      });
+    }
+
+    updateReceipt();
+  })();
+</script>
