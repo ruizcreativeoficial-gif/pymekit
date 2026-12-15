@@ -1,7 +1,8 @@
 name: Deploy PymeKit
 
-# Compila en un runner aislado (el código generado por IA nunca se ejecuta en el VPS)
-# y publica el artefacto con una clave SSH limitada a `sudo /usr/local/bin/pymekit-deploy`.
+# Compila en un runner aislado (el código generado por IA nunca se ejecuta en el VPS) y
+# publica el resultado en la rama `deploy-dist`. El VPS lo trae solo por HTTPS con
+# pymekit-pull.timer: GitHub nunca abre una conexión entrante al servidor.
 
 on:
   push:
@@ -9,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: deploy-production
@@ -49,54 +50,37 @@ jobs:
       - name: Versión publicada
         run: printf '{"sha":"%s","builtAt":"%s"}\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > dist/version.json
 
-      - name: Empaquetar dist
-        run: tar -czf /tmp/pymekit-deploy.tar.gz -C dist .
-
-      - name: Configurar SSH
+      - name: Publicar artefacto en deploy-dist
         env:
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir -p ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          echo "SSH_OPTS=" >> "$GITHUB_ENV"
-          for i in 1 2 3 4 5 6; do
-            if ssh-keyscan -T 15 -H 2.25.225.127 > ~/.ssh/known_hosts.tmp 2>/dev/null \
-              && grep -q "2.25.225.127" ~/.ssh/known_hosts.tmp; then
-              cat ~/.ssh/known_hosts.tmp >> ~/.ssh/known_hosts
-              rm -f ~/.ssh/known_hosts.tmp
-              break
-            fi
-            rm -f ~/.ssh/known_hosts.tmp
-            echo "keyscan falló (intento $i), reintentando…"
-            sleep 10
-          done
-          if ! grep -q "2.25.225.127" ~/.ssh/known_hosts; then
-            # La fábrica publica 5 veces al día: un keyscan caído no debe frenar el deploy.
-            echo "keyscan sin respuesta: se fija la clave del host al conectar (accept-new)."
-            echo "SSH_OPTS=-o StrictHostKeyChecking=accept-new" >> "$GITHUB_ENV"
-          fi
-      - name: Subir artefacto
-        run: |
-          for i in 1 2 3 4 5 6 7 8; do
-            if scp $SSH_OPTS -o ConnectTimeout=10 -o BatchMode=yes -i ~/.ssh/id_ed25519 /tmp/pymekit-deploy.tar.gz deploy@2.25.225.127:/tmp/pymekit-deploy.tar.gz; then
-              exit 0
-            fi
-            echo "scp falló (intento $i), reintentando…"
-            sleep 15
-          done
-          exit 1
+          WORK=$(mktemp -d)
+          cp -a dist/. "$WORK/"
+          cd "$WORK"
+          git init -q .
+          git config user.name "PymeKit Deploy"
+          git config user.email "deploy@pymekit.tech"
+          git add -A
+          git commit -q -m "deploy ${GITHUB_SHA}"
+          GIT_TERMINAL_PROMPT=0 git push -q -f \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:deploy-dist
+          echo "rama deploy-dist actualizada con ${GITHUB_SHA}"
 
-      - name: Publicar en el VPS
+      - name: Esperar a que el VPS aplique el build
         run: |
-          for i in 1 2 3 4 5 6 7 8; do
-            if ssh $SSH_OPTS -o ConnectTimeout=10 -o BatchMode=yes -i ~/.ssh/id_ed25519 deploy@2.25.225.127 "sudo /usr/local/bin/pymekit-deploy"; then
+          set -euo pipefail
+          for i in $(seq 1 40); do
+            LIVE=$(curl -fsS --max-time 10 "https://pymekit.tech/version.json?ts=$(date +%s)" \
+              | sed -n 's/.*"sha":"\([^"]*\)".*/\1/p' || true)
+            if [ "$LIVE" = "$GITHUB_SHA" ]; then
+              echo "producción ya sirve $GITHUB_SHA (intento $i)"
               exit 0
             fi
-            echo "ssh falló (intento $i), reintentando…"
+            echo "producción en ${LIVE:-sin dato}, esperando el pull del VPS (intento $i)…"
             sleep 15
           done
+          echo "::error::el VPS no aplicó el build en 10 minutos"
           exit 1
 
       - name: Verificar sitio

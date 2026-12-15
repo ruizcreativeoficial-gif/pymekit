@@ -1,0 +1,9 @@
+[Unit]
+Description=PymeKit: traer y aplicar el último build publicado
+Documentation=https://github.com/ruizcreativeoficial-gif/pymekit
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/pymekit-pull
