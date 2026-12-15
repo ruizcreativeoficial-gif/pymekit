@@ -1,0 +1,200 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <label for="gdp-nombre" class="pk-label">Nombre del producto</label>
+      <input
+        id="gdp-nombre"
+        type="text"
+        class="pk-input"
+        value="Mochila Antirrobo Impermeable UrbanPro"
+        placeholder="Ej. Auriculares Inalambricos Pro"
+      />
+      <p class="pk-hint">Incluye la palabra clave principal con la que te buscan tus clientes.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="gdp-categoria" class="pk-label">Categoria o publico objetivo</label>
+        <input
+          id="gdp-categoria"
+          type="text"
+          class="pk-input"
+          value="viajeros y profesionales"
+          placeholder="Ej. corredores, oficinas, hogar"
+        />
+      </div>
+      <div>
+        <label for="gdp-tono" class="pk-label">Tono de comunicacion</label>
+        <select id="gdp-tono" class="pk-input">
+          <option value="persuasivo" selected>Persuasivo (Orientado a beneficios)</option>
+          <option value="tecnico">Tecnico (Precision y datos)</option>
+          <option value="cercano">Cercano (Amigable y directo)</option>
+          <option value="premium">Premium (Exclusividad y diseno)</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label for="gdp-beneficios" class="pk-label">Beneficios o caracteristicas clave (separados por coma)</label>
+      <textarea
+        id="gdp-beneficios"
+        rows="3"
+        class="pk-input"
+        placeholder="Ej. Puerto USB integrado, tela resistente al agua, compartimento laptop 15.6 pulgadas"
+      >Cierre oculto antirrobo, tela impermeable de alta densidad, puerto de carga USB externo, compartimento acolchado para laptop de 15.6 pulgadas</textarea>
+      <p class="pk-hint">Se transformaran automaticamente en vinetas escaneables.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="gdp-garantia" class="pk-label">Garantia o respaldo</label>
+        <input
+          id="gdp-garantia"
+          type="text"
+          class="pk-input"
+          value="Garantia de 12 meses y envio rapido"
+          placeholder="Ej. 30 dias de devolucion sin costo"
+        />
+      </div>
+      <div>
+        <label for="gdp-cta" class="pk-label">Llamada a la accion (CTA)</label>
+        <input
+          id="gdp-cta"
+          type="text"
+          class="pk-input"
+          value="Compra hoy y lleva tu rutina al siguiente nivel."
+          placeholder="Ej. Anadelo al carrito ahora"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4 min-w-0">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Vista previa de ficha</span>
+        <span id="gdp-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+          Optimo para SEO
+        </span>
+      </div>
+
+      <div class="rounded-xl border border-line bg-surface p-4 space-y-3 min-w-0">
+        <output id="gdp-output" class="mt-1 block font-mono text-xs sm:text-sm text-ink whitespace-pre-wrap leading-relaxed pk-safe-token"></output>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between px-4 py-2.5">
+          <dt class="text-muted">Total de palabras</dt>
+          <dd id="gdp-palabras" class="font-mono font-semibold text-ink tabular-nums">0</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5">
+          <dt class="text-muted">Caracteres</dt>
+          <dd id="gdp-caracteres" class="font-mono font-semibold text-ink tabular-nums">0</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5">
+          <dt class="text-muted">Vinetas generadas</dt>
+          <dd id="gdp-vinetas" class="font-mono font-semibold text-ink tabular-nums">0</dd>
+        </div>
+      </dl>
+    </div>
+
+    <button id="gdp-copy" type="button" class="pk-btn-primary w-full text-sm">
+      Copiar descripcion completa
+    </button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const elNombre = document.getElementById("gdp-nombre");
+    const elCategoria = document.getElementById("gdp-categoria");
+    const elTono = document.getElementById("gdp-tono");
+    const elBeneficios = document.getElementById("gdp-beneficios");
+    const elGarantia = document.getElementById("gdp-garantia");
+    const elCta = document.getElementById("gdp-cta");
+
+    const elOutput = document.getElementById("gdp-output");
+    const elPalabras = document.getElementById("gdp-palabras");
+    const elCaracteres = document.getElementById("gdp-caracteres");
+    const elVinetas = document.getElementById("gdp-vinetas");
+    const elBadge = document.getElementById("gdp-badge");
+    const btnCopy = document.getElementById("gdp-copy");
+
+    const intros = {
+      persuasivo: (n, c) => `Descubre ${n}, la solucion disenada especialmente para ${c} que buscan combinar rendimiento, comodidad y durabilidad en cada uso.`,
+      tecnico: (n, c) => `${n} ofrece especificaciones de alto estandar pensadas para ${c} que exigen precision, materiales resistentes y desempeno constante.`,
+      cercano: (n, c) => `Si formas parte de quienes valoran lo practico, ${n} es para ti. Ideal para ${c} que quieren simplificar su dia a dia sin complicaciones.`,
+      premium: (n, c) => `Eleva tu estandar con ${n}. Una pieza concebida para ${c} que aprecian el diseno cuidado, la exclusividad y los detalles superiores.`
+    };
+
+    function generar() {
+      const nombre = (elNombre.value || "Producto Destacado").trim();
+      const categoria = (elCategoria.value || "clientes exigentes").trim();
+      const tono = elTono.value || "persuasivo";
+      const rawBeneficios = (elBeneficios.value || "").split(",").map((b) => b.trim()).filter(Boolean);
+      const garantia = (elGarantia.value || "").trim();
+      const cta = (elCta.value || "").trim();
+
+      const introFn = intros[tono] || intros.persuasivo;
+      const intro = introFn(nombre, categoria);
+
+      const vinetas = rawBeneficios.length > 0
+        ? rawBeneficios.map((b) => `- ${b.charAt(0).toUpperCase() + b.slice(1)}`).join("\n")
+        : "- Calidad garantizada en cada detalle";
+
+      const bloques = [nombre.toUpperCase(), "", intro, "", "Lo que hace unico a este producto:", vinetas];
+
+      if (garantia) {
+        bloques.push("", `Respaldo: ${garantia}`);
+      }
+      if (cta) {
+        bloques.push("", cta);
+      }
+
+      const textoFinal = bloques.join("\n");
+      elOutput.textContent = textoFinal;
+
+      elOutput.classList.remove("pk-pulse-once");
+      void elOutput.offsetWidth;
+      elOutput.classList.add("pk-pulse-once");
+
+      const palabras = textoFinal.trim().split(/\s+/).filter(Boolean).length;
+      elPalabras.textContent = String(palabras);
+      elCaracteres.textContent = String(textoFinal.length);
+      elVinetas.textContent = String(rawBeneficios.length || 1);
+
+      if (palabras >= 50 && palabras <= 220) {
+        elBadge.textContent = "Optimo para SEO";
+        elBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800";
+      } else if (palabras < 50) {
+        elBadge.textContent = "Texto breve";
+        elBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800";
+      } else {
+        elBadge.textContent = "Descripcion extensa";
+        elBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800";
+      }
+    }
+
+    [elNombre, elCategoria, elTono, elBeneficios, elGarantia, elCta].forEach((el) => {
+      el.addEventListener("input", generar);
+      el.addEventListener("change", generar);
+    });
+
+    btnCopy.addEventListener("click", async () => {
+      const texto = elOutput.textContent || "";
+      if (!texto) return;
+      try {
+        await navigator.clipboard.writeText(texto);
+        const original = btnCopy.textContent;
+        btnCopy.textContent = "¡Copiado!";
+        setTimeout(() => {
+          btnCopy.textContent = original;
+        }, 1800);
+      } catch {
+        // Fallback silencioso
+      }
+    });
+
+    generar();
+  })();
+</script>
