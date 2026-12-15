@@ -1,0 +1,315 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <label for="gh-keyword" class="pk-label">Tema o palabra clave principal</label>
+      <input id="gh-keyword" type="text" class="pk-input" value="marketing digital" placeholder="Ej. cafeteria de especialidad, fitness, inmobiliaria" />
+      <p class="pk-hint">Escribe el tema central de tu publicacion (1 a 3 palabras).</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div>
+        <label for="gh-platform" class="pk-label">Plataforma</label>
+        <select id="gh-platform" class="pk-input">
+          <option value="instagram" selected>Instagram (recomendado: 8-12)</option>
+          <option value="tiktok">TikTok (recomendado: 4-6)</option>
+          <option value="linkedin">LinkedIn (recomendado: 3-5)</option>
+          <option value="youtube">YouTube Shorts (recomendado: 5-8)</option>
+        </select>
+      </div>
+      <div>
+        <label for="gh-niche" class="pk-label">Rubro o enfoque</label>
+        <select id="gh-niche" class="pk-input">
+          <option value="negocios" selected>Negocios y B2B</option>
+          <option value="ecommerce">Tienda online / Ecommerce</option>
+          <option value="fitness">Fitness y bienestar</option>
+          <option value="inmobiliaria">Inmobiliaria</option>
+          <option value="gastronomia">Gastronomia y locales</option>
+          <option value="educacion">Educacion y cursos</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div>
+        <label for="gh-location" class="pk-label">Ubicacion o mercado (opcional)</label>
+        <input id="gh-location" type="text" class="pk-input" value="LATAM" placeholder="Ej. Madrid, CDMX, Bogota, Chile" />
+        <p class="pk-hint">Genera etiquetas locales para atraer clientes cercanos.</p>
+      </div>
+      <div>
+        <label for="gh-count" class="pk-label">Cantidad de hashtags</label>
+        <input id="gh-count" type="number" min="3" max="20" step="1" class="pk-input font-mono tabular-nums" value="10" />
+        <p class="pk-hint">Entre 3 y 20 etiquetas por bloque.</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 pt-1">
+      <label class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
+        <input id="gh-camel" type="checkbox" class="rounded border-line text-accent focus:ring-accent" checked />
+        <span>Usar formato CamelCase (#MarketingDigital)</span>
+      </label>
+      <button id="gh-shuffle" type="button" class="text-xs font-medium text-accent hover:underline">Rotar combinacion</button>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4 min-w-0">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Bloque generado</span>
+        <span id="gh-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-accent/10 text-accent">Equilibrio optimo</span>
+      </div>
+
+      <div id="gh-card" class="rounded-xl border border-line bg-surface p-4 min-w-0">
+        <output id="gh-output" class="mt-1 block font-mono text-sm sm:text-base font-semibold text-ink tabular-nums pk-safe-token leading-relaxed break-words"></output>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs text-muted">
+          <span>Densidad recomendada</span>
+          <span id="gh-density-label" class="font-mono tabular-nums">10 / 12 max</span>
+        </div>
+        <div class="h-2 w-full rounded-full bg-line overflow-hidden">
+          <div id="gh-bar" class="h-full bg-accent transition-all duration-300" style="width: 75%"></div>
+        </div>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3">
+          <dt class="text-muted">Alcance amplio</dt>
+          <dd id="gh-broad-count" class="font-mono font-semibold text-ink tabular-nums">2</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3">
+          <dt class="text-muted">Nicho medio</dt>
+          <dd id="gh-mid-count" class="font-mono font-semibold text-ink tabular-nums">5</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3">
+          <dt class="text-muted">Cola larga y local</dt>
+          <dd id="gh-long-count" class="font-mono font-semibold text-ink tabular-nums">3</dd>
+        </div>
+      </dl>
+    </div>
+
+    <button id="gh-copy" type="button" class="pk-btn-primary w-full text-sm">Copiar hashtags</button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const keywordEl = document.getElementById('gh-keyword');
+    const platformEl = document.getElementById('gh-platform');
+    const nicheEl = document.getElementById('gh-niche');
+    const locationEl = document.getElementById('gh-location');
+    const countEl = document.getElementById('gh-count');
+    const camelEl = document.getElementById('gh-camel');
+    const shuffleEl = document.getElementById('gh-shuffle');
+
+    const outputEl = document.getElementById('gh-output');
+    const cardEl = document.getElementById('gh-card');
+    const badgeEl = document.getElementById('gh-badge');
+    const densityLabelEl = document.getElementById('gh-density-label');
+    const barEl = document.getElementById('gh-bar');
+    const broadCountEl = document.getElementById('gh-broad-count');
+    const midCountEl = document.getElementById('gh-mid-count');
+    const longCountEl = document.getElementById('gh-long-count');
+    const copyBtn = document.getElementById('gh-copy');
+
+    const nicheBanks = {
+      negocios: {
+        broad: ['Emprendimiento', 'Negocios', 'Pymes', 'Empresa', 'ExitoProfesional'],
+        mid: ['EstrategiaDigital', 'CrecimientoB2B', 'GestionEmpresarial', 'Productividad', 'Innovacion', 'VentasB2B', 'Liderazgo'],
+        long: ['ConsejosParaPymes', 'EmprendedoresLatinos', 'NegociosRentables', 'MarketingParaPymes', 'TransformacionDigital']
+      },
+      ecommerce: {
+        broad: ['TiendaOnline', 'Ecommerce', 'ComprasOnline', 'Ofertas', 'ModaYEstilo'],
+        mid: ['EnviosATodoElPais', 'CatalogoNuevo', 'CompraSegura', 'ProductosUnicos', 'Tendencias2026', 'EmprendimientoLocal'],
+        long: ['TiendaOnlineConfiable', 'NovedadesDeTemporada', 'CompraDesdeCasa', 'ApoyaLoLocal', 'ClientesFelices']
+      },
+      fitness: {
+        broad: ['Fitness', 'Salud', 'Bienestar', 'Entrenamiento', 'VidaSana'],
+        mid: ['RutinaDiaria', 'EntrenaEnCasa', 'HabitosSaludables', 'NutricionDeportiva', 'FuerzaYResistencia', 'CoachFitness'],
+        long: ['TransformacionFisica', 'EntrenamientoFuncional', 'SaludYBienestar', 'RetoFitness', 'DisciplinaDiaria']
+      },
+      inmobiliaria: {
+        broad: ['Inmobiliaria', 'BienesRaices', 'Propiedades', 'Hogar', 'Inversion'],
+        mid: ['CasasEnVenta', 'Departamentos', 'InversionInmobiliaria', 'AsesorInmobiliario', 'ArquitecturaModerna', 'TuNuevoHogar'],
+        long: ['OportunidadInmobiliaria', 'CompraTuCasa', 'MercadoInmobiliario', 'ViviendaPropia', 'ProyectosResidenciales']
+      },
+      gastronomia: {
+        broad: ['Gastronomia', 'Comida', 'Foodie', 'Restaurante', 'Sabor'],
+        mid: ['CocinaCasera', 'MenuDelDia', 'IngredientesFrescos', 'ExperienciaGastronomica', 'ChefLocal', 'CafeDeEspecialidad'],
+        long: ['AmantesDelBuenComer', 'CocinaConPasion', 'RecomendadoDelDia', 'PlatosUnicos', 'SaboresAutenticos']
+      },
+      educacion: {
+        broad: ['Educacion', 'Aprendizaje', 'CursosOnline', 'Formacion', 'Estudio'],
+        mid: ['Capacitacion', 'AprendeEnLinea', 'DesarrolloProfesional', 'ClasesEnVivo', 'Mentoria', 'HabilidadesDigitales'],
+        long: ['EducacionContinua', 'AprendeDesdeCero', 'ComunidadDeAprendizaje', 'RecursosEducativos', 'ImpulsaTuCarrera']
+      }
+    };
+
+    const platformLimits = {
+      instagram: { ideal: 10, max: 15 },
+      tiktok: { ideal: 5, max: 8 },
+      linkedin: { ideal: 4, max: 6 },
+      youtube: { ideal: 6, max: 10 }
+    };
+
+    let seedOffset = 0;
+
+    function cleanText(str) {
+      return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9\s]/g, ' ')
+        .trim();
+    }
+
+    function formatTag(raw, useCamel) {
+      const cleaned = cleanText(raw);
+      if (!cleaned) return '';
+      const words = cleaned.split(/\s+/).filter(Boolean);
+      if (!words.length) return '';
+      if (useCamel) {
+        return '#' + words.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+      }
+      return '#' + words.join('').toLowerCase();
+    }
+
+    function rotateArray(arr, offset) {
+      if (!arr.length) return [];
+      const shift = offset % arr.length;
+      return arr.slice(shift).concat(arr.slice(0, shift));
+    }
+
+    function generate() {
+      const keyword = keywordEl.value.trim() || 'negocios';
+      const platform = platformEl.value;
+      const niche = nicheEl.value;
+      const location = locationEl.value.trim();
+      const useCamel = camelEl.checked;
+
+      let total = parseInt(countEl.value, 10);
+      if (isNaN(total) || total < 3) total = 3;
+      if (total > 20) total = 20;
+
+      const bank = nicheBanks[niche] || nicheBanks.negocios;
+      const broadTarget = Math.max(1, Math.round(total * 0.2));
+      const longTarget = Math.max(1, Math.round(total * 0.3));
+      const midTarget = Math.max(1, total - broadTarget - longTarget);
+
+      const baseTag = formatTag(keyword, useCamel);
+      const locTag = location ? formatTag(location, useCamel) : '';
+      const comboTag = location ? formatTag(keyword + ' ' + location, useCamel) : '';
+
+      const broadPool = rotateArray(bank.broad, seedOffset).map(t => formatTag(t, useCamel));
+      const midPool = rotateArray(bank.mid, seedOffset).map(t => formatTag(t, useCamel));
+      const longPool = rotateArray(bank.long, seedOffset).map(t => formatTag(t, useCamel));
+
+      const resultSet = new Set();
+      let bCount = 0;
+      let mCount = 0;
+      let lCount = 0;
+
+      if (baseTag) {
+        resultSet.add(baseTag);
+        mCount++;
+      }
+      if (comboTag && resultSet.size < total) {
+        resultSet.add(comboTag);
+        lCount++;
+      }
+      if (locTag && resultSet.size < total) {
+        resultSet.add(locTag);
+        lCount++;
+      }
+
+      for (const tag of broadPool) {
+        if (bCount >= broadTarget || resultSet.size >= total) break;
+        if (!resultSet.has(tag)) {
+          resultSet.add(tag);
+          bCount++;
+        }
+      }
+
+      for (const tag of midPool) {
+        if (mCount >= midTarget || resultSet.size >= total) break;
+        if (!resultSet.has(tag)) {
+          resultSet.add(tag);
+          mCount++;
+        }
+      }
+
+      for (const tag of longPool) {
+        if (lCount >= longTarget || resultSet.size >= total) break;
+        if (!resultSet.has(tag)) {
+          resultSet.add(tag);
+          lCount++;
+        }
+      }
+
+      const fallbackPool = [...midPool, ...longPool, ...broadPool];
+      for (const tag of fallbackPool) {
+        if (resultSet.size >= total) break;
+        if (!resultSet.has(tag)) {
+          resultSet.add(tag);
+          mCount++;
+        }
+      }
+
+      const finalTags = Array.from(resultSet).slice(0, total);
+      outputEl.textContent = finalTags.join(' ');
+
+      broadCountEl.textContent = String(bCount);
+      midCountEl.textContent = String(mCount);
+      longCountEl.textContent = String(lCount);
+
+      const limits = platformLimits[platform] || platformLimits.instagram;
+      const pct = Math.min(100, Math.round((finalTags.length / limits.max) * 100));
+      barEl.style.width = pct + '%';
+      densityLabelEl.textContent = finalTags.length + ' / ' + limits.max + ' max';
+
+      if (finalTags.length <= limits.ideal + 2 && finalTags.length >= Math.max(3, limits.ideal - 3)) {
+        badgeEl.textContent = 'Equilibrio optimo';
+      } else if (finalTags.length > limits.max) {
+        badgeEl.textContent = 'Exceso para ' + platform;
+      } else {
+        badgeEl.textContent = 'Bloque compacto';
+      }
+
+      cardEl.classList.remove('pk-pulse-once');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('pk-pulse-once');
+    }
+
+    platformEl.addEventListener('change', () => {
+      const limits = platformLimits[platformEl.value];
+      if (limits) countEl.value = String(limits.ideal);
+      generate();
+    });
+
+    [keywordEl, nicheEl, locationEl, countEl, camelEl].forEach(el => {
+      el.addEventListener('input', generate);
+      el.addEventListener('change', generate);
+    });
+
+    shuffleEl.addEventListener('click', () => {
+      seedOffset += 1;
+      generate();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const text = outputEl.textContent || '';
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const original = copyBtn.textContent;
+        copyBtn.textContent = '¡Copiado!';
+        setTimeout(() => {
+          copyBtn.textContent = original;
+        }, 1800);
+      } catch (e) {
+        copyBtn.textContent = 'Selecciona y copia';
+      }
+    });
+
+    generate();
+  })();
+</script>
