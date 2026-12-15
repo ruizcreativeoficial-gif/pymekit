@@ -1,0 +1,147 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <h3 class="text-base font-semibold text-ink">Datos de la Factura</h3>
+      <p class="text-xs text-muted mt-0.5">Introduce los detalles comerciales y fiscales para calcular los totales.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="pk-label" for="fac-num">Numero de Factura</label>
+        <input type="text" id="fac-num" class="pk-input font-mono tabular-nums" value="FAC-2026-001" />
+        <span class="pk-hint">Correlativo unico</span>
+      </div>
+      <div>
+        <label class="pk-label" for="fac-date">Fecha de Emision</label>
+        <input type="date" id="fac-date" class="pk-input font-mono tabular-nums" />
+        <span class="pk-hint">Fecha actual por defecto</span>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="pk-label" for="fac-client">Nombre del Cliente</label>
+        <input type="text" id="fac-client" class="pk-input" value="Empresa Cliente S.A." />
+        <span class="pk-hint">Razon social o nombre</span>
+      </div>
+      <div>
+        <label class="pk-label" for="fac-taxid">NIF / RUC / RUT Cliente</label>
+        <input type="text" id="fac-taxid" class="pk-input font-mono" value="B12345678" />
+        <span class="pk-hint">Identificacion fiscal</span>
+      </div>
+    </div>
+    <hr class="border-line" />
+    <div class="space-y-3">
+      <h4 class="text-sm font-semibold text-ink">Concepto e Importe</h4>
+      <div>
+        <label class="pk-label" for="fac-desc">Descripcion del Servicio / Producto</label>
+        <input type="text" id="fac-desc" class="pk-input" value="Consultoria estrategica y desarrollo de software" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="pk-label" for="fac-amount">Subtotal</label>
+          <input type="number" id="fac-amount" class="pk-input font-mono tabular-nums" value="1200" min="0" step="0.01" />
+        </div>
+        <div>
+          <label class="pk-label" for="fac-taxrate">IVA / Impuesto (%)</label>
+          <input type="number" id="fac-taxrate" class="pk-input font-mono tabular-nums" value="21" min="0" max="100" step="0.5" />
+        </div>
+        <div>
+          <label class="pk-label" for="fac-irpf">Retencion IRPF (%)</label>
+          <input type="number" id="fac-irpf" class="pk-input font-mono tabular-nums" value="15" min="0" max="100" step="0.5" />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-6">
+      <div>
+        <span class="text-xs font-semibold tracking-wider uppercase text-muted">Total a Pagar</span>
+        <output id="out-total" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">0.00</output>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-muted">Subtotal neto</dt>
+          <dd id="out-subtotal" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0.00</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-muted">Impuestos / IVA</dt>
+          <dd id="out-tax" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0.00</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-muted">Retencion IRPF</dt>
+          <dd id="out-irpf" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0.00</dd>
+        </div>
+      </dl>
+      <div class="rounded-xl border border-line bg-surface p-4 space-y-2">
+        <span class="text-xs font-semibold text-muted uppercase tracking-wider block">Resumen del Comprobante</span>
+        <p class="text-xs text-ink pk-safe-token" id="out-summary-text">Factura para Empresa Cliente S.A. por concepto de Consultoria estrategica y desarrollo de software.</p>
+      </div>
+    </div>
+    <div>
+      <button type="button" id="btn-copy" class="pk-btn-primary w-full text-sm">Copiar Resumen de Factura</button>
+      <p class="text-[11px] text-center text-muted mt-2">Calculo automatico instantaneo sin salir de tu navegador.</p>
+    </div>
+  </div>
+</div>
+<script>
+  (function() {
+    const dateInput = document.getElementById('fac-date');
+    if (dateInput && !dateInput.value) {
+      const today = new Date().toISOString().split('T')[0];
+      dateInput.value = today;
+    }
+    const numEl = document.getElementById('fac-num');
+    const clientEl = document.getElementById('fac-client');
+    const descEl = document.getElementById('fac-desc');
+    const amountEl = document.getElementById('fac-amount');
+    const taxRateEl = document.getElementById('fac-taxrate');
+    const irpfRateEl = document.getElementById('fac-irpf');
+    const outTotal = document.getElementById('out-total');
+    const outSubtotal = document.getElementById('out-subtotal');
+    const outTax = document.getElementById('out-tax');
+    const outIrpf = document.getElementById('out-irpf');
+    const outSummaryText = document.getElementById('out-summary-text');
+    const btnCopy = document.getElementById('btn-copy');
+    function formatNum(val) {
+      return Number(val).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function calculate() {
+      const amount = parseFloat(amountEl.value) || 0;
+      const taxRate = parseFloat(taxRateEl.value) || 0;
+      const irpfRate = parseFloat(irpfRateEl.value) || 0;
+      const taxAmount = amount * (taxRate / 100);
+      const irpfAmount = amount * (irpfRate / 100);
+      const total = amount + taxAmount - irpfAmount;
+      outSubtotal.textContent = formatNum(amount);
+      outTax.textContent = formatNum(taxAmount);
+      outIrpf.textContent = formatNum(irpfAmount);
+      outTotal.textContent = formatNum(total);
+      const clientName = clientEl.value.trim() || 'Cliente';
+      const descText = descEl.value.trim() || 'Servicios profesionales';
+      const numText = numEl.value.trim() || 'FAC-001';
+      outSummaryText.textContent = 'Factura ' + numText + ' para ' + clientName + ' por concepto de ' + descText + '.';
+      outTotal.classList.add('pk-pulse-once');
+      setTimeout(function() {
+        outTotal.classList.remove('pk-pulse-once');
+      }, 400);
+    }
+    const inputs = [numEl, clientEl, descEl, amountEl, taxRateEl, irpfRateEl, dateInput];
+    inputs.forEach(function(el) {
+      if (el) {
+        el.addEventListener('input', calculate);
+      }
+    });
+    if (btnCopy) {
+      btnCopy.addEventListener('click', function() {
+        const textToCopy = 'Factura: ' + numEl.value + '\nCliente: ' + clientEl.value + '\nConcepto: ' + descEl.value + '\nSubtotal: ' + outSubtotal.textContent + '\nImpuestos: ' + outTax.textContent + '\nRetencion: ' + outIrpf.textContent + '\nTotal: ' + outTotal.textContent;
+        navigator.clipboard.writeText(textToCopy).then(function() {
+          const originalText = btnCopy.textContent;
+          btnCopy.textContent = '¡Copiado!';
+          setTimeout(function() {
+            btnCopy.textContent = originalText;
+          }, 2000);
+        });
+      });
+    }
+    calculate();
+  })();
+</script>
