@@ -1,0 +1,162 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="space-y-1">
+      <h2 class="text-base font-semibold text-ink">Parámetros de la Transacción</h2>
+      <p class="text-xs text-muted">Ingresa los valores de venta, costos y comisiones de tu canal de comercio electrónico.</p>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label for="precioVenta" class="pk-label">Precio de Venta al Público</label>
+        <div class="relative mt-1">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-muted font-mono text-sm">$</span>
+          <input type="number" id="precioVenta" value="60" min="1" step="0.5" class="pk-input pl-7 font-mono tabular-nums" />
+        </div>
+        <p class="pk-hint">Monto total cobrado al cliente final.</p>
+      </div>
+
+      <div>
+        <label for="comisionPorc" class="pk-label">Comisión del Marketplace (%)</label>
+        <input type="number" id="comisionPorc" value="13" min="0" max="100" step="0.1" class="pk-input font-mono tabular-nums" />
+        <p class="pk-hint">Porcentaje retenido por la plataforma sobre el precio de venta.</p>
+      </div>
+
+      <div>
+        <label for="tarifaFija" class="pk-label">Tarifa Fija por Transacción</label>
+        <div class="relative mt-1">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-muted font-mono text-sm">$</span>
+          <input type="number" id="tarifaFija" value="0.80" min="0" step="0.1" class="pk-input pl-7 font-mono tabular-nums" />
+        </div>
+        <p class="pk-hint">Cargo fijo por cada venta concretada (si aplica).</p>
+      </div>
+
+      <div>
+        <label for="costoEnvio" class="pk-label">Costo Logístico / Envío</label>
+        <div class="relative mt-1">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-muted font-mono text-sm">$</span>
+          <input type="number" id="costoEnvio" value="4.50" min="0" step="0.5" class="pk-input pl-7 font-mono tabular-nums" />
+        </div>
+        <p class="pk-hint">Costo de despacho o fulfillment asumido por ti.</p>
+      </div>
+
+      <div>
+        <label for="costoProducto" class="pk-label">Costo de Adquisición o Producción</label>
+        <div class="relative mt-1">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-muted font-mono text-sm">$</span>
+          <input type="number" id="costoProducto" value="20" min="0" step="0.5" class="pk-input pl-7 font-mono tabular-nums" />
+        </div>
+        <p class="pk-hint">Lo que te cuesta adquirir o fabricar el producto.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-6">
+      <div class="rounded-xl border border-line bg-surface p-5 shadow-sm">
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Ganancia Neta Real</span>
+        <output id="outGananciaNeta" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">$0.00</output>
+        <div class="mt-2 flex items-center gap-2">
+          <span id="outMargenBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 pk-safe-token">Margen: 0%</span>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">Desglose Financiero</h3>
+        <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+          <div class="flex items-center justify-between p-3.5">
+            <dt class="text-muted">Comisión Plataforma</dt>
+            <dd id="outComisionTotal" class="font-mono font-medium text-ink pk-safe-token">$0.00</dd>
+          </div>
+          <div class="flex items-center justify-between p-3.5">
+            <dt class="text-muted">Costos Operativos</dt>
+            <dd id="outCostosOp" class="font-mono font-medium text-ink pk-safe-token">$0.00</dd>
+          </div>
+          <div class="flex items-center justify-between p-3.5">
+            <dt class="text-muted">Costo de Producto</dt>
+            <dd id="outCostoProd" class="font-mono font-medium text-ink pk-safe-token">$0.00</dd>
+          </div>
+          <div class="flex items-center justify-between p-3.5 bg-panel/50">
+            <dt class="font-medium text-ink">Total Deducciones</dt>
+            <dd id="outTotalDeducciones" class="font-mono font-bold text-ink pk-safe-token">$0.00</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div>
+      <button type="button" id="btnCopiar" class="pk-btn-primary w-full text-sm">
+        Copiar Resumen de Comisiones
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function calcularMarketplace() {
+    const precioVenta = parseFloat((document.getElementById('precioVenta') as HTMLInputElement)?.value) || 0;
+    const comisionPorc = parseFloat((document.getElementById('comisionPorc') as HTMLInputElement)?.value) || 0;
+    const tarifaFija = parseFloat((document.getElementById('tarifaFija') as HTMLInputElement)?.value) || 0;
+    const costoEnvio = parseFloat((document.getElementById('costoEnvio') as HTMLInputElement)?.value) || 0;
+    const costoProducto = parseFloat((document.getElementById('costoProducto') as HTMLInputElement)?.value) || 0;
+
+    const comisionPorcentualMonto = precioVenta * (comisionPorc / 100);
+    const comisionTotalPlataforma = comisionPorcentualMonto + tarifaFija;
+    const costosOperativos = comisionTotalPlataforma + costoEnvio;
+    const totalDeducciones = costosOperativos + costoProducto;
+    const gananciaNeta = precioVenta - totalDeducciones;
+    const margenNeto = precioVenta > 0 ? (gananciaNeta / precioVenta) * 100 : 0;
+
+    const outGananciaNeta = document.getElementById('outGananciaNeta');
+    const outComisionTotal = document.getElementById('outComisionTotal');
+    const outCostosOp = document.getElementById('outCostosOp');
+    const outCostoProd = document.getElementById('outCostoProd');
+    const outTotalDeducciones = document.getElementById('outTotalDeducciones');
+    const outMargenBadge = document.getElementById('outMargenBadge');
+
+    if (outGananciaNeta) outGananciaNeta.textContent = '$' + gananciaNeta.toFixed(2);
+    if (outComisionTotal) outComisionTotal.textContent = '$' + comisionTotalPlataforma.toFixed(2);
+    if (outCostosOp) outCostosOp.textContent = '$' + costosOperativos.toFixed(2);
+    if (outCostoProd) outCostoProd.textContent = '$' + costoProducto.toFixed(2);
+    if (outTotalDeducciones) outTotalDeducciones.textContent = '$' + totalDeducciones.toFixed(2);
+    if (outMargenBadge) {
+      outMargenBadge.textContent = 'Margen: ' + margenNeto.toFixed(1) + '%';
+      if (margenNeto < 10) {
+        outMargenBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 pk-safe-token';
+      } else if (margenNeto < 25) {
+        outMargenBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 pk-safe-token';
+      } else {
+        outMargenBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 pk-safe-token';
+      }
+    }
+
+    if (outGananciaNeta) {
+      outGananciaNeta.classList.remove('pk-pulse-once');
+      void outGananciaNeta.offsetWidth;
+      outGananciaNeta.classList.add('pk-pulse-once');
+    }
+  }
+
+  const inputs = document.querySelectorAll('#precioVenta, #comisionPorc, #tarifaFija, #costoEnvio, #costoProducto');
+  inputs.forEach(input => {
+    input.addEventListener('input', calcularMarketplace);
+  });
+
+  const btnCopiar = document.getElementById('btnCopiar');
+  if (btnCopiar) {
+    btnCopiar.addEventListener('click', () => {
+      const precio = (document.getElementById('precioVenta') as HTMLInputElement)?.value || '0';
+      const ganancia = document.getElementById('outGananciaNeta')?.textContent || '$0';
+      const comision = document.getElementById('outComisionTotal')?.textContent || '$0';
+      const texto = `Simulación Marketplace - Venta: $${precio} | Comisión: ${comision} | Ganancia Neta: ${ganancia} (Calculado en PymeKit)`;
+      navigator.clipboard.writeText(texto).then(() => {
+        const originalText = btnCopiar.textContent;
+        btnCopiar.textContent = '¡Copiado!';
+        setTimeout(() => {
+          btnCopiar.textContent = originalText;
+        }, 2000);
+      });
+    });
+  }
+
+  calcularMarketplace();
+</script>
