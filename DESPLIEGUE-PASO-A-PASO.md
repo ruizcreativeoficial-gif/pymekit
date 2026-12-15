@@ -402,6 +402,15 @@ docker exec clinica_postgres psql -U clinica_admin -d n8n_db -t -A \
 > El workflow sólo crea el commit. La publicación en el sitio la hace GitHub Actions
 > (ver §4); no hace falta ningún nodo extra en n8n.
 
+**Tiempos.** El workflow tiene `executionTimeout: 900` (15 min). Una corrida normal tarda
+entre 1 y 5 minutos, pero si Gemini se demora se cortaba a los 5 minutos con el commit ya
+creado y la ejecución marcada como `canceled`. Si una ejecución queda en `canceled` o
+`error`, revisá `main`: puede que la herramienta se haya publicado igual.
+
+**No pushear mientras corre la fábrica.** La fábrica lee el SHA de `main`, crea el commit
+por API y hace un `PATCH` del ref (sin `force`). Si entra otro push en el medio, ese
+`PATCH` falla y la corrida se pierde: es preferible esperar los 5 minutos que dura.
+
 ### 8.1 Cola de herramientas y rotación por categoría
 
 La cola vive en `automation/seed-keywords-b2b.csv` (columnas
