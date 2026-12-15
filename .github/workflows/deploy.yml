@@ -108,14 +108,19 @@ jobs:
           echo "herramientas nuevas o modificadas:"
           echo "$URLS"
 
-          PAYLOAD=$(printf '%s\n' "$URLS" | jq -R . | jq -s --arg key "$KEY" \
-            '{host: "pymekit.tech", key: $key, keyLocation: ("https://pymekit.tech/" + $key + ".txt"), urlList: .}')
+          LIST=""
+          for slug in $CHANGED; do
+            LIST="${LIST:+$LIST,}\"https://pymekit.tech/$slug/\""
+          done
+          printf '{"host":"pymekit.tech","key":"%s","keyLocation":"https://pymekit.tech/%s.txt","urlList":[%s]}\n' \
+            "$KEY" "$KEY" "$LIST" > /tmp/indexnow.json
+          echo "payload: $(cat /tmp/indexnow.json)"
 
           # Un ping fallido no debe tumbar un deploy que ya está publicado.
           CODE=$(curl -sS -o /tmp/indexnow.log -w '%{http_code}' --retry 3 --retry-delay 5 \
             -X POST https://api.indexnow.org/indexnow \
             -H 'Content-Type: application/json; charset=utf-8' \
-            --data "$PAYLOAD" || echo 000)
+            --data @/tmp/indexnow.json || echo 000)
           echo "IndexNow respondió $CODE"
           cat /tmp/indexnow.log || true
           if [ "$CODE" = "000" ]; then
