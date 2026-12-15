@@ -1,0 +1,158 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <h2 class="text-lg font-bold text-ink">Configura tu Biografía</h2>
+      <p class="text-sm text-muted mt-1">Personaliza los campos para generar una biografía atractiva para tu perfil.</p>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label for="nicho" class="pk-label">Nicho o sector de tu negocio</label>
+        <input type="text" id="nicho" value="Tienda de Ropa" class="pk-input" placeholder="Ej. Consultoría, Moda, Fitness, Gastronomía">
+        <p class="pk-hint">Indica a qué se dedica tu marca o empresa.</p>
+      </div>
+
+      <div>
+        <label for="propuesta" class="pk-label">Propuesta de valor o beneficio principal</label>
+        <input type="text" id="propuesta" value="Envíos gratis a todo el país + 20% OFF" class="pk-input" placeholder="Ej. Ayudamos a duplicar tus ventas">
+        <p class="pk-hint">El resultado clave que ofreces a tus clientes.</p>
+      </div>
+
+      <div>
+        <label for="autoridad" class="pk-label">Prueba social o autoridad (Opcional)</label>
+        <input type="text" id="autoridad" value="+500 clientes satisfechos ⭐️" class="pk-input" placeholder="Ej. +10 años de experiencia / +500 clientes">
+        <p class="pk-hint">Aporta confianza inmediata al visitante.</p>
+      </div>
+
+      <div>
+        <label for="cta-tipo" class="pk-label">Llamada a la acción (CTA)</label>
+        <select id="cta-tipo" class="pk-input">
+          <option value="👇 Compra tu favorita aquí:">Comprar en tienda online</option>
+          <option value="📩 Escríbenos al DM para asesoría:">Contactar por mensaje directo</option>
+          <option value="🚀 Descarga nuestra guía gratuita:">Descargar recurso gratuito</option>
+          <option value="📅 Agenda tu sesión estratégica:">Agendar una llamada o cita</option>
+        </select>
+        <p class="pk-hint">El siguiente paso que deseas que dé el usuario.</p>
+      </div>
+
+      <div>
+        <label for="estilo" class="pk-label">Estilo de emojis</label>
+        <select id="estilo" class="pk-input">
+          <option value="moderno">Moderno y dinámico (✨, 🚀, 🔥)</option>
+          <option value="minimalista">Minimalista y limpio (🔹, ▪️)</option>
+          <option value="corporativo">Corporativo y formal (💼, 📊)</option>
+        </select>
+        <p class="pk-hint">Define el tono visual de tu marca en Instagram.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-6 min-w-0">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Vista previa de tu Biografía</span>
+        <output id="bio-output" class="mt-2 p-4 rounded-xl bg-surface border border-line block font-mono text-sm sm:text-base text-ink whitespace-pre-line pk-safe-token transition-all duration-200"></output>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-muted">Caracteres usados</dt>
+          <dd id="char-count" class="font-mono font-medium text-ink tabular-nums">0 / 150</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-muted">Estado de longitud</dt>
+          <dd id="char-status" class="font-medium text-emerald-600">Óptimo</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div>
+      <button type="button" id="btn-copy" class="pk-btn-primary w-full text-sm justify-center">
+        Copiar Biografía
+      </button>
+      <p class="text-center text-xs text-muted mt-2">Pega el texto directamente en la configuración de tu perfil de Instagram.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const nichoInput = document.getElementById('nicho');
+    const propuestaInput = document.getElementById('propuesta');
+    const autoridadInput = document.getElementById('autoridad');
+    const ctaSelect = document.getElementById('cta-tipo');
+    const estiloSelect = document.getElementById('estilo');
+    const bioOutput = document.getElementById('bio-output');
+    const charCount = document.getElementById('char-count');
+    const charStatus = document.getElementById('char-status');
+    const btnCopy = document.getElementById('btn-copy');
+
+    function generarBio() {
+      const nicho = nichoInput.value.trim();
+      const propuesta = propuestaInput.value.trim();
+      const autoridad = autoridadInput.value.trim();
+      const cta = ctaSelect.value;
+      const estilo = estiloSelect.value;
+
+      let e1 = '✨';
+      let e2 = '🎯';
+      let e3 = '👇';
+
+      if (estilo === 'minimalista') {
+        e1 = '▪️';
+        e2 = '▫️';
+        e3 = '🔗';
+      } else if (estilo === 'corporativo') {
+        e1 = '💼';
+        e2 = '📈';
+        e3 = '👉';
+      }
+
+      let lineas = [];
+      if (nicho) lineas.push(`${e1} ${nicho}`);
+      if (propuesta) lineas.push(`${e2} ${propuesta}`);
+      if (autoridad) lineas.push(`⭐ ${autoridad}`);
+      if (cta) lineas.push(`${e3} ${cta}`);
+
+      const resultado = lineas.join('\n');
+      bioOutput.textContent = resultado;
+
+      const totalChars = resultado.length;
+      charCount.textContent = `${totalChars} / 150`;
+
+      if (totalChars > 150) {
+        charStatus.textContent = 'Excede el límite';
+        charStatus.className = 'font-medium text-rose-600';
+      } else if (totalChars < 50) {
+        charStatus.textContent = 'Muy corta';
+        charStatus.className = 'font-medium text-amber-600';
+      } else {
+        charStatus.textContent = 'Óptimo';
+        charStatus.className = 'font-medium text-emerald-600';
+      }
+
+      bioOutput.classList.add('pk-pulse-once');
+      setTimeout(() => {
+        bioOutput.classList.remove('pk-pulse-once');
+      }, 300);
+    }
+
+    [nichoInput, propuestaInput, autoridadInput, ctaSelect, estiloSelect].forEach(element => {
+      element.addEventListener('input', generarBio);
+      element.addEventListener('change', generarBio);
+    });
+
+    btnCopy.addEventListener('click', () => {
+      const textToCopy = bioOutput.textContent || '';
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        const originalText = btnCopy.textContent;
+        btnCopy.textContent = '¡Copiado!';
+        setTimeout(() => {
+          btnCopy.textContent = originalText;
+        }, 2000);
+      });
+    });
+
+    generarBio();
+  })();
+</script>
