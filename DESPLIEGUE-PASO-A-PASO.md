@@ -75,7 +75,7 @@ certbot renew             # real
 Pipeline completo:
 
 ```
-n8n (09:00 / 17:00)  →  commit a main  →  GitHub Actions  →  dist/  →  deploy@VPS  →  nginx
+n8n (5 corridas: 09, 11, 13, 15 y 17 h)  →  commit a main  →  GitHub Actions  →  dist/  →  deploy@VPS  →  nginx
 ```
 
 - Workflow: `.github/workflows/deploy.yml` (job **Deploy PymeKit**).
@@ -372,3 +372,5 @@ docker exec clinica_postgres psql -U clinica_admin -d n8n_db -t -A \
 - [ ] Sumar herramientas antes de pedir AdSense.
 - [ ] Revisar la primera ejecución programada de la fábrica (09:00 ART) y que el deploy
       automático cierre el circuito.
+- [ ] Revisar el ritmo de 5 corridas diarias (09, 11, 13, 15 y 17 h ART) y ajustarlo si
+      Gemini empieza a devolver errores de cuota.

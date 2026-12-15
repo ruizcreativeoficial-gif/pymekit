@@ -106,8 +106,8 @@ menor `priority`. Hoy WhatsApp tiene 5 publicadas, Finanzas 4 y el resto 1, así
 primeras tandas nivelan Marketing, E-commerce y Legal; cuando las cinco categorías quedan
 parejas, la fábrica entra en el ciclo WhatsApp → Finanzas → Marketing → E-commerce → Legal.
 
-A dos ejecuciones diarias (09:00 y 17:00 ART), las 44 herramientas pendientes se publican
-en aproximadamente 22 días.
+A cinco ejecuciones diarias (09, 11, 13, 15 y 17 h ART), las 44 herramientas pendientes
+se publican en aproximadamente 9 días.
 
 ## Notas de contenido
 
