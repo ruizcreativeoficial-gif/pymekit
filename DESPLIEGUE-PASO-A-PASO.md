@@ -322,6 +322,46 @@ docker exec clinica_postgres psql -U clinica_admin -d n8n_db -t -A \
 > El workflow sólo crea el commit. La publicación en el sitio la hace GitHub Actions
 > (ver §4); no hace falta ningún nodo extra en n8n.
 
+### 8.1 Cola de herramientas y rotación por categoría
+
+La cola vive en `automation/seed-keywords-b2b.csv` (columnas
+`slug,keyword,category,country_focus,cta_preset,priority,status`). El nodo
+**Elegir Proxima Keyword y Armar Prompt** la lee desde GitHub y descarta:
+
+- slugs que ya tienen carpeta en `src/tools/`;
+- filas con `status = skip`;
+- herramientas marcadas como `done` (sólo sirven para contar categorías).
+
+Además de `priority`, la selección es **por categoría**: elige la categoría con menos
+herramientas publicadas (WhatsApp, Finanzas, Marketing, E-commerce, Legal) y dentro de
+ella toma la de menor `priority`. Así la fábrica intercala rubros en lugar de publicar
+seis herramientas de WhatsApp seguidas.
+
+La cola actual sale del catálogo de 50 herramientas
+(`automation/catalogo-50-herramientas.md`), sin las seis que ya existían. Para agregar
+una herramienta nueva basta con sumar una fila `pending` con un slug en kebab-case y sin
+comas en `keyword`.
+
+### 8.2 Actualizar el workflow en el VPS
+
+```bash
+scp automation/n8n-pymekit-factory-workflow.json root@2.25.225.127:/tmp/pymekit-wf.json
+```
+
+```bash
+docker cp /tmp/pymekit-wf.json clinica_n8n:/tmp/pymekit-wf.json
+docker exec clinica_n8n n8n import:workflow --input=/tmp/pymekit-wf.json
+docker exec clinica_n8n n8n publish:workflow --id=i1w3i1PyPr5yR0q7
+docker restart clinica_n8n
+```
+
+Comprobar que quedó activo y con el código nuevo:
+
+```bash
+docker exec clinica_postgres psql -U clinica_admin -d n8n_db -t -A \
+  -c "select id, active, nodes::text like '%rotationCategory%' from workflow_entity where id='i1w3i1PyPr5yR0q7'"
+```
+
 ---
 
 ## 9. Pendientes
