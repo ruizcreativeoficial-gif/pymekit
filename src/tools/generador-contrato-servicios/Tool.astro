@@ -1,0 +1,130 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="space-y-4">
+      <div>
+        <label for="proveedor" class="pk-label">Nombre / Razón Social del Prestador</label>
+        <input type="text" id="proveedor" class="pk-input" value="Servicios Digitales PymeKit S.A." />
+        <p class="pk-hint">Tu empresa o nombre como profesional independiente.</p>
+      </div>
+      <div>
+        <label for="cliente" class="pk-label">Nombre / Razón Social del Cliente</label>
+        <input type="text" id="cliente" class="pk-input" value="Comercializadora Global S.L." />
+        <p class="pk-hint">A quien se le presta el servicio.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="servicio" class="pk-label">Tipo de Servicio</label>
+          <input type="text" id="servicio" class="pk-input" value="Desarrollo de Software y Consultoría" />
+        </div>
+        <div>
+          <label for="monto" class="pk-label">Monto Total (Moneda Local)</label>
+          <input type="text" id="monto" class="pk-input font-mono tabular-nums" value="3500" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="moneda" class="pk-label">Moneda</label>
+          <input type="text" id="moneda" class="pk-input" value="USD" />
+        </div>
+        <div>
+          <label for="plazo" class="pk-label">Plazo de Ejecución</label>
+          <input type="text" id="plazo" class="pk-input" value="45 días calendario" />
+        </div>
+      </div>
+      <div>
+        <label for="jurisdiccion" class="pk-label">Jurisdicción / Ciudad y País</label>
+        <input type="text" id="jurisdiccion" class="pk-input" value="Madrid, España" />
+        <p class="pk-hint">Lugar donde se suscribe el acuerdo legal.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5 min-w-0">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Borrador Generado</span>
+        <output id="outContrato" class="mt-2 block font-mono text-xs sm:text-sm text-ink pk-safe-token bg-surface p-4 rounded-xl border border-line max-h-72 overflow-y-auto whitespace-pre-wrap"></output>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3.5 min-w-0">
+          <dt class="text-muted">Estado legal</dt>
+          <dd class="font-medium text-ink pk-safe-token">Plantilla Personalizada</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5 min-w-0">
+          <dt class="text-muted">Cláusulas clave</dt>
+          <dd class="font-medium text-ink pk-safe-token">Pagos, Plazos y Propiedad</dd>
+        </div>
+      </dl>
+    </div>
+    <button id="btnCopiar" type="button" class="pk-btn-primary w-full text-sm">Copiar Contrato al Portapapeles</button>
+  </div>
+</div>
+
+<script>
+  const proveedorEl = document.getElementById('proveedor');
+  const clienteEl = document.getElementById('cliente');
+  const servicioEl = document.getElementById('servicio');
+  const montoEl = document.getElementById('monto');
+  const monedaEl = document.getElementById('moneda');
+  const plazoEl = document.getElementById('plazo');
+  const jurisdiccionEl = document.getElementById('jurisdiccion');
+  const outContrato = document.getElementById('outContrato');
+  const btnCopiar = document.getElementById('btnCopiar');
+
+  function generarContrato() {
+    const p = proveedorEl.value || 'El Prestador';
+    const c = clienteEl.value || 'El Cliente';
+    const s = servicioEl.value || 'Servicio Profesional';
+    const m = montoEl.value || '0';
+    const mon = monedaEl.value || 'USD';
+    const pl = plazoEl.value || '30 días';
+    const jur = jurisdiccionEl.value || 'Ciudad, País';
+
+    const texto = `CONTRATO DE PRESTACIÓN DE SERVICIOS PROFESIONALES
+
+En ${jur}, a la fecha de firma digital o física, comparecen de una parte:\n
+1. EL PRESTADOR: ${p}, en adelante "EL PRESTADOR".\n2. EL CLIENTE: ${c}, en adelante "EL CLIENTE".
+
+Ambas partes celebran el presente CONTRATO DE PRESTACIÓN DE SERVICIOS, sujeto a las siguientes:
+
+CLÁUSULAS:
+
+PRIMERA.- OBJETO DEL CONTRATO
+EL PRESTADOR se compromete a realizar para EL CLIENTE el servicio consistente en: ${s}, bajo los estándares profesionales acordados.
+
+SEGUNDA.- MONTO Y FORMA DE PAGO
+EL CLIENTE pagará a EL PRESTADOR la cantidad total de ${m} ${mon}, bajo los hitos o plazos estipulados de común acuerdo entre las partes. La falta de pago en la fecha establecida devengará intereses moratorios.
+
+TERCERA.- PLAZO DE EJECUCIÓN
+El servicio objeto de este contrato se ejecutará en un plazo máximo de ${pl}, contados a partir de la confirmación del anticipo o entrega formal de insumos iniciales.
+
+CUARTA.- CONFIDENCIALIDAD Y PROPIEDAD INTELECTUAL
+Ambas partes se comprometen a guardar absoluta confidencialidad sobre la información sensible compartida. Los derechos de propiedad intelectual sobre los entregables finales se transferirán al CLIENTE una vez cubierto el pago total acordado.
+
+QUINTA.- JURISDICCIÓN
+Para cualquier controversia derivada del presente contrato, las partes se someten expresamente a los tribunales y leyes de ${jur}.`;
+
+    outContrato.textContent = texto;
+    outContrato.classList.add('pk-pulse-once');
+    setTimeout(() => outContrato.classList.remove('pk-pulse-once'), 400);
+  }
+
+  [proveedorEl, clienteEl, servicioEl, montoEl, monedaEl, plazoEl, jurisdiccionEl].forEach(input => {
+    input?.addEventListener('input', generarContrato);
+  });
+
+  btnCopiar?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(outContrato.textContent);
+      const originalText = btnCopiar.textContent;
+      btnCopiar.textContent = '¡Copiado al portapapeles!';
+      setTimeout(() => {
+        btnCopiar.textContent = originalText;
+      }, 2000);
+    } catch (err) {
+      console.error('Error al copiar', err);
+    }
+  });
+
+  generarContrato();
+</script>
