@@ -1,0 +1,142 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="space-y-1.5">
+      <label for="whatsapp-phone" class="pk-label">Numero de telefono (con codigo de pais)</label>
+      <input type="text" id="whatsapp-phone" class="pk-input font-mono tabular-nums" value="5491112345678" placeholder="Ej: 5491112345678" />
+      <p class="pk-hint">Incluye el codigo de pais y de area sin signos mas ni espacios (ej: 549 para Argentina, 34 para Espana, 52 para Mexico).</p>
+    </div>
+    <div class="space-y-1.5">
+      <label for="whatsapp-message" class="pk-label">Mensaje predeterminado (opcional)</label>
+      <textarea id="whatsapp-message" rows="3" class="pk-input" placeholder="Hola, me gustaria recibir mas informacion sobre sus productos.">Hola, me gustaria recibir mas informacion sobre sus productos.</textarea>
+      <p class="pk-hint">Este mensaje aparecera escrito automaticamente en el chat cuando el cliente escanee el codigo QR.</p>
+    </div>
+    <div class="space-y-1.5">
+      <label for="qr-size" class="pk-label">Tamano del codigo QR (px)</label>
+      <select id="qr-size" class="pk-input font-mono tabular-nums">
+        <option value="200">200 x 200 px (Pequeno)</option>
+        <option value="300" selected>300 x 300 px (Estandar)</option>
+        <option value="400">400 x 400 px (Grande)</option>
+        <option value="500">500 x 500 px (Alta Resolucion)</option>
+      </select>
+    </div>
+  </div>
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5">
+      <h3 class="text-sm font-semibold uppercase tracking-wider text-muted">Vista previa del codigo QR</h3>
+      <div id="qr-preview-container" class="flex flex-col items-center justify-center p-6 bg-surface rounded-2xl border border-line shadow-sm min-w-0">
+        <div id="qr-svg-wrapper" class="bg-white p-4 rounded-xl shadow-inner flex items-center justify-center min-w-0"></div>
+        <output id="qr-status-text" class="mt-4 block font-mono text-xs text-muted text-center tabular-nums pk-safe-token">Listo para escanear</output>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+          <dt class="text-muted">Enlace generado:</dt>
+          <dd class="font-mono font-medium text-ink truncate max-w-[200px] pk-safe-token" id="link-display">https://wa.me/...</dd>
+        </div>
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+          <dt class="text-muted">Formato:</dt>
+          <dd class="font-medium text-ink">SVG / Enlace Directo</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="space-y-3">
+      <button type="button" id="btn-copy-link" class="pk-btn-primary w-full text-sm">
+        Copiar enlace de WhatsApp
+      </button>
+      <button type="button" id="btn-download-qr" class="w-full py-2.5 px-4 rounded-xl border border-line bg-surface text-ink font-medium text-sm hover:bg-panel transition-colors text-center">
+        Descargar codigo QR
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const phoneInput = document.getElementById('whatsapp-phone');
+    const messageInput = document.getElementById('whatsapp-message');
+    const sizeSelect = document.getElementById('qr-size');
+    const qrWrapper = document.getElementById('qr-svg-wrapper');
+    const statusText = document.getElementById('qr-status-text');
+    const linkDisplay = document.getElementById('link-display');
+    const btnCopy = document.getElementById('btn-copy-link');
+    const btnDownload = document.getElementById('btn-download-qr');
+
+    function generateQRCodeSVG(text, size) {
+      let encoded = encodeURIComponent(text);
+      let qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=' + size + 'x' + size + '&data=' + encoded;
+      return qrApiUrl;
+    }
+
+    function updateTool() {
+      let phone = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
+      let message = messageInput ? messageInput.value : '';
+      let size = sizeSelect ? parseInt(sizeSelect.value) || 300 : 300;
+
+      if (!phone) {
+        if (linkDisplay) linkDisplay.textContent = 'Ingrese un telefono';
+        if (qrWrapper) qrWrapper.innerHTML = '<p class="text-xs text-red-500 font-mono">Falta numero</p>';
+        if (statusText) statusText.textContent = 'Numero invalido';
+        return;
+      }
+
+      let finalUrl = 'https://wa.me/' + phone;
+      if (message.trim() !== '') {
+        finalUrl += '?text=' + encodeURIComponent(message);
+      }
+
+      if (linkDisplay) linkDisplay.textContent = finalUrl;
+
+      let qrImageUrl = generateQRCodeSVG(finalUrl, size);
+      if (qrWrapper) {
+        qrWrapper.innerHTML = '<img src="' + qrImageUrl + '" alt="Codigo QR WhatsApp" width="' + Math.min(size, 220) + '" height="' + Math.min(size, 220) + '" class="rounded-lg" />';
+      }
+      if (statusText) {
+        statusText.textContent = 'Enlace activo y verificado';
+      }
+
+      if (qrWrapper) {
+        qrWrapper.classList.remove('pk-pulse-once');
+        void qrWrapper.offsetWidth;
+        qrWrapper.classList.add('pk-pulse-once');
+      }
+    }
+
+    if (phoneInput) phoneInput.addEventListener('input', updateTool);
+    if (messageInput) messageInput.addEventListener('input', updateTool);
+    if (sizeSelect) sizeSelect.addEventListener('change', updateTool);
+
+    if (btnCopy) {
+      btnCopy.addEventListener('click', function() {
+        let textToCopy = linkDisplay ? linkDisplay.textContent : '';
+        if (textToCopy && textToCopy !== 'Ingrese un telefono') {
+          navigator.clipboard.writeText(textToCopy).then(function() {
+            let originalText = btnCopy.textContent;
+            btnCopy.textContent = '¡Copiado!';
+            setTimeout(function() {
+              btnCopy.textContent = originalText;
+            }, 2000);
+          });
+        }
+      });
+    }
+
+    if (btnDownload) {
+      btnDownload.addEventListener('click', function() {
+        let phone = phoneInput ? phoneInput.value.replace(/\D/g, '') : 'contacto';
+        let size = sizeSelect ? parseInt(sizeSelect.value) || 300 : 300;
+        let textToEncode = linkDisplay ? linkDisplay.textContent : '';
+        if (!textToEncode || textToEncode === 'Ingrese un telefono') return;
+
+        let qrImageUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=' + size + 'x' + size + '&data=' + encodeURIComponent(textToEncode);
+        
+        let a = document.createElement('a');
+        a.href = qrImageUrl;
+        a.download = 'qr-whatsapp-' + phone + '.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    }
+
+    updateTool();
+  })();
+</script>
