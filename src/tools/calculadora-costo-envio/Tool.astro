@@ -1,0 +1,145 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <label for="peso-real" class="pk-label">Peso real del paquete (kg)</label>
+      <input type="number" id="peso-real" class="pk-input font-mono tabular-nums" value="2" min="0.1" step="0.1" />
+      <p class="pk-hint">Peso fisico en balanza del producto listo para despachar.</p>
+    </div>
+    <div class="grid grid-cols-3 gap-3">
+      <div>
+        <label for="largo" class="pk-label">Largo (cm)</label>
+        <input type="number" id="largo" class="pk-input font-mono tabular-nums" value="30" min="1" step="1" />
+      </div>
+      <div>
+        <label for="ancho" class="pk-label">Ancho (cm)</label>
+        <input type="number" id="ancho" class="pk-input font-mono tabular-nums" value="20" min="1" step="1" />
+      </div>
+      <div>
+        <label for="alto" class="pk-label">Alto (cm)</label>
+        <input type="number" id="alto" class="pk-input font-mono tabular-nums" value="15" min="1" step="1" />
+      </div>
+    </div>
+    <p class="pk-hint">Dimensiones exteriores de la caja de empaque.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="tarifa-base" class="pk-label">Tarifa base courier ($)</label>
+        <input type="number" id="tarifa-base" class="pk-input font-mono tabular-nums" value="5.00" min="0" step="0.50" />
+      </div>
+      <div>
+        <label for="costo-kg" class="pk-label">Costo por kg adicional ($)</label>
+        <input type="number" id="costo-kg" class="pk-input font-mono tabular-nums" value="2.50" min="0" step="0.25" />
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="costo-empaque" class="pk-label">Costo de empaque ($)</label>
+        <input type="number" id="costo-empaque" class="pk-input font-mono tabular-nums" value="1.20" min="0" step="0.10" />
+        <p class="pk-hint">Cajas, burbuja, cinta.</p>
+      </div>
+      <div>
+        <label for="divisor-vol" class="pk-label">Divisor volumetrico</label>
+        <input type="number" id="divisor-vol" class="pk-input font-mono tabular-nums" value="5000" min="1000" step="500" />
+        <p class="pk-hint">Estandar aereo: 5000</p>
+      </div>
+    </div>
+  </div>
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-6">
+      <div>
+        <span class="text-xs font-semibold tracking-wider uppercase text-muted">Costo Total Estimado</span>
+        <output id="out-total" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">$0.00</output>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3.5 sm:px-4">
+          <dt class="text-muted">Peso facturable</dt>
+          <dd id="out-peso-facturable" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0 kg</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5 sm:px-4">
+          <dt class="text-muted">Costo de transporte</dt>
+          <dd id="out-transporte" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$0.00</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5 sm:px-4">
+          <dt class="text-muted">Materiales de empaque</dt>
+          <dd id="out-empaque" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$0.00</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5 sm:px-4">
+          <dt class="text-muted">Tipo de peso aplicado</dt>
+          <dd id="out-tipo-peso" class="font-mono font-medium text-ink tabular-nums pk-safe-token">Real</dd>
+        </div>
+      </dl>
+    </div>
+    <div>
+      <button type="button" id="btn-copiar" class="pk-btn-primary w-full text-sm">Copiar resultados de envio</button>
+    </div>
+  </div>
+</div>
+<script>
+  (function() {
+    const pesoRealInput = document.getElementById('peso-real');
+    const largoInput = document.getElementById('largo');
+    const anchoInput = document.getElementById('ancho');
+    const altoInput = document.getElementById('alto');
+    const tarifaBaseInput = document.getElementById('tarifa-base');
+    const costoKgInput = document.getElementById('costo-kg');
+    const costoEmpaqueInput = document.getElementById('costo-empaque');
+    const divisorVolInput = document.getElementById('divisor-vol');
+
+    const outTotal = document.getElementById('out-total');
+    const outPesoFacturable = document.getElementById('out-peso-facturable');
+    const outTransporte = document.getElementById('out-transporte');
+    const outEmpaque = document.getElementById('out-empaque');
+    const outTipoPeso = document.getElementById('out-tipo-peso');
+    const btnCopiar = document.getElementById('btn-copiar');
+
+    function calcular() {
+      const pesoReal = parseFloat(pesoRealInput.value) || 0;
+      const largo = parseFloat(largoInput.value) || 0;
+      const ancho = parseFloat(anchoInput.value) || 0;
+      const alto = parseFloat(altoInput.value) || 0;
+      const tarifaBase = parseFloat(tarifaBaseInput.value) || 0;
+      const costoKg = parseFloat(costoKgInput.value) || 0;
+      const costoEmpaque = parseFloat(costoEmpaqueInput.value) || 0;
+      const divisorVol = parseFloat(divisorVolInput.value) || 5000;
+
+      const pesoVolumetrico = (largo * ancho * alto) / divisorVol;
+      const pesoFacturable = Math.max(pesoReal, pesoVolumetrico);
+      const tipoPesoText = pesoVolumetrico > pesoReal ? 'Volumetrico' : 'Real';
+
+      const costoTransporte = tarifaBase + (pesoFacturable * costoKg);
+      const costoTotal = costoTransporte + costoEmpaque;
+
+      outTotal.textContent = '$' + costoTotal.toFixed(2);
+      outPesoFacturable.textContent = pesoFacturable.toFixed(2) + ' kg';
+      outTransporte.textContent = '$' + costoTransporte.toFixed(2);
+      outEmpaque.textContent = '$' + costoEmpaque.toFixed(2);
+      outTipoPeso.textContent = tipoPesoText;
+
+      outTotal.classList.add('pk-pulse-once');
+      setTimeout(function() {
+        outTotal.classList.remove('pk-pulse-once');
+      }, 400);
+    }
+
+    const inputs = [pesoRealInput, largoInput, anchoInput, altoInput, tarifaBaseInput, costoKgInput, costoEmpaqueInput, divisorVolInput];
+    inputs.forEach(function(input) {
+      if (input) {
+        input.addEventListener('input', calcular);
+      }
+    });
+
+    if (btnCopiar) {
+      btnCopiar.addEventListener('click', function() {
+        const texto = 'Costo Total de Envio: ' + outTotal.textContent + ' | Peso Facturable: ' + outPesoFacturable.textContent + ' | Transporte: ' + outTransporte.textContent + ' | Empaque: ' + outEmpaque.textContent;
+        navigator.clipboard.writeText(texto).then(function() {
+          const originalText = btnCopiar.textContent;
+          btnCopiar.textContent = '¡Copiado!';
+          setTimeout(function() {
+            btnCopiar.textContent = originalText;
+          }, 2000);
+        });
+      });
+    }
+
+    calcular();
+  })();
+</script>
