@@ -1,0 +1,97 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <label for="ingresos" class="pk-label">Ingresos Totales Generados</label>
+      <div class="mt-1 relative rounded-md shadow-sm">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-muted font-mono">$</div>
+        <input type="number" id="ingresos" class="pk-input pl-7 font-mono tabular-nums" value="12000" min="0" step="any">
+      </div>
+      <p class="pk-hint mt-1">Monto total de dinero obtenido directamente como resultado de la inversion.</p>
+    </div>
+
+    <div>
+      <label for="costo" class="pk-label">Costo Total de la Inversión</label>
+      <div class="mt-1 relative rounded-md shadow-sm">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-muted font-mono">$</div>
+        <input type="number" id="costo" class="pk-input pl-7 font-mono tabular-nums" value="4000" min="1" step="any">
+      </div>
+      <p class="pk-hint mt-1">Dinero gastado en total para ejecutar el proyecto o campana.</p>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-6 min-w-0">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-ink-muted">Retorno de Inversión (ROI)</span>
+        <output id="outRoi" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">200.00%</output>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="px-4 py-3 flex justify-between items-center min-w-0">
+          <dt class="text-ink-muted">Ganancia Neta</dt>
+          <dd id="outGanancia" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$8,000.00</dd>
+        </div>
+        <div class="px-4 py-3 flex justify-between items-center min-w-0">
+          <dt class="text-ink-muted">Ratio de Retorno</dt>
+          <dd id="outRatio" class="font-mono font-medium text-ink tabular-nums pk-safe-token">3.00x</dd>
+        </div>
+      </dl>
+
+      <div class="w-full bg-surface rounded-full h-3 border border-line overflow-hidden">
+        <div id="roiBar" class="bg-accent h-full transition-all duration-300" style="width: 75%"></div>
+      </div>
+    </div>
+
+    <div>
+      <button type="button" id="btnCopiar" class="pk-btn-primary w-full text-sm">Copiar Resultados</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ingresosInput = document.getElementById('ingresos');
+  const costoInput = document.getElementById('costo');
+  const outRoi = document.getElementById('outRoi');
+  const outGanancia = document.getElementById('outGanancia');
+  const outRatio = document.getElementById('outRatio');
+  const roiBar = document.getElementById('roiBar');
+  const btnCopiar = document.getElementById('btnCopiar');
+
+  function calcularROI() {
+    const ingresos = parseFloat(ingresosInput.value) || 0;
+    const costo = parseFloat(costoInput.value) || 1;
+
+    const ganancia = ingresos - costo;
+    const roi = costo > 0 ? (ganancia / costo) * 100 : 0;
+    const ratio = costo > 0 ? ingresos / costo : 0;
+
+    outRoi.textContent = roi.toFixed(2) + '%';
+    outGanancia.textContent = '$' + ganancia.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    outRatio.textContent = ratio.toFixed(2) + 'x';
+
+    let barWidth = Math.min(Math.max((roi / 500) * 100, 5), 100);
+    if (roi < 0) barWidth = 0;
+    roiBar.style.width = barWidth + '%';
+
+    outRoi.classList.remove('pk-pulse-once');
+    void outRoi.offsetWidth;
+    outRoi.classList.add('pk-pulse-once');
+  }
+
+  [ingresosInput, costoInput].forEach(input => {
+    input.addEventListener('input', calcularROI);
+  });
+
+  btnCopiar.addEventListener('click', () => {
+    const texto = `Resultados de Calculadora ROI - PymeKit:\n- Retorno de Inversión (ROI): ${outRoi.textContent}\n- Ganancia Neta: ${outGanancia.textContent}\n- Ratio: ${outRatio.textContent}`;
+    navigator.clipboard.writeText(texto).then(() => {
+      const originalText = btnCopiar.textContent;
+      btnCopiar.textContent = '¡Copiado!';
+      setTimeout(() => {
+        btnCopiar.textContent = originalText;
+      }, 2000);
+    });
+  });
+
+  calcularROI();
+</script>
