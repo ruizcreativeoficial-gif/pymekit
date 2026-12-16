@@ -1,0 +1,245 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <label for="ic-nicho" class="pk-label">Rubro o tipo de negocio</label>
+      <select id="ic-nicho" class="pk-input">
+        <option value="servicios">Servicios B2B / Consultoria</option>
+        <option value="ecommerce">Tienda online / Ecommerce</option>
+        <option value="salud">Salud, estetica o gimnasio</option>
+        <option value="inmobiliaria">Inmobiliaria / Bienes raices</option>
+        <option value="gastronomia">Restaurante / Cafeteria</option>
+      </select>
+      <p class="pk-hint">Adapta el vocabulario y los ejemplos al contexto de tu industria.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="ic-red" class="pk-label">Red social principal</label>
+        <select id="ic-red" class="pk-input">
+          <option value="instagram">Instagram</option>
+          <option value="tiktok">TikTok</option>
+          <option value="linkedin">LinkedIn</option>
+          <option value="youtube">YouTube Shorts</option>
+        </select>
+      </div>
+      <div>
+        <label for="ic-objetivo" class="pk-label">Objetivo de la publicacion</label>
+        <select id="ic-objetivo" class="pk-input">
+          <option value="alcance">Atraer audiencia nueva (Alcance)</option>
+          <option value="autoridad">Educar y generar confianza (Autoridad)</option>
+          <option value="venta">Generar consultas o ventas (Conversion)</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label for="ic-producto" class="pk-label">Producto, servicio o tema clave (opcional)</label>
+      <input id="ic-producto" type="text" class="pk-input" placeholder="Ej. blanqueamiento dental, software de nomina, departamentos..." maxlength="60" />
+      <p class="pk-hint">Si lo completas, la herramienta personalizara el gancho y el llamado a la accion.</p>
+    </div>
+
+    <div class="pt-1">
+      <button id="ic-regenerar" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-line bg-panel hover:bg-surface text-sm font-medium text-ink transition-colors cursor-pointer">
+        Generar otra variacion
+      </button>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5 min-w-0">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Gancho sugerido</span>
+          <span id="ic-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface border border-line text-ink">Alcance</span>
+        </div>
+        <output id="ic-gancho" class="mt-2 block font-mono text-lg sm:text-xl font-bold text-ink leading-snug pk-safe-token"></output>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="p-3.5 flex flex-col gap-1 min-w-0">
+          <dt class="text-xs font-medium text-muted">Formato recomendado</dt>
+          <dd id="ic-formato" class="font-mono font-semibold text-ink pk-safe-token"></dd>
+        </div>
+        <div class="p-3.5 flex flex-col gap-1 min-w-0">
+          <dt class="text-xs font-medium text-muted">Desarrollo del contenido</dt>
+          <dd id="ic-desarrollo" class="text-ink leading-relaxed pk-safe-token"></dd>
+        </div>
+        <div class="p-3.5 flex flex-col gap-1 min-w-0">
+          <dt class="text-xs font-medium text-muted">Llamado a la accion (CTA)</dt>
+          <dd id="ic-cta" class="font-medium text-ink pk-safe-token"></dd>
+        </div>
+      </dl>
+    </div>
+
+    <button id="ic-copiar" type="button" class="pk-btn-primary w-full text-sm">
+      Copiar idea completa
+    </button>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const nichoEl = document.getElementById("ic-nicho");
+    const redEl = document.getElementById("ic-red");
+    const objetivoEl = document.getElementById("ic-objetivo");
+    const productoEl = document.getElementById("ic-producto");
+    const regenerarEl = document.getElementById("ic-regenerar");
+
+    const badgeEl = document.getElementById("ic-badge");
+    const ganchoEl = document.getElementById("ic-gancho");
+    const formatoEl = document.getElementById("ic-formato");
+    const desarrolloEl = document.getElementById("ic-desarrollo");
+    const ctaEl = document.getElementById("ic-cta");
+    const copiarEl = document.getElementById("ic-copiar");
+
+    let variacionIndex = 0;
+
+    const formatosPorRed = {
+      instagram: {
+        alcance: "Reel vertical (15 a 30 seg) con subtitulos dinamicos",
+        autoridad: "Carrusel de 6 a 8 diapositivas con portada limpia",
+        venta: "Secuencia de 4 Historias con sticker de enlace o DM"
+      },
+      tiktok: {
+        alcance: "Video corto (20 seg) hablando a camara con texto en pantalla",
+        autoridad: "Video tutorial paso a paso (45 seg) con pantalla dividida",
+        venta: "Video mostrando el producto/servicio en uso real (30 seg)"
+      },
+      linkedin: {
+        alcance: "Publicacion de texto corto con historia o aprendizaje clave",
+        autoridad: "Documento PDF en carrusel con datos y graficos simples",
+        venta: "Caso de exito escrito con metricas antes y despues"
+      },
+      youtube: {
+        alcance: "YouTube Short (30 seg) respondiendo una duda frecuente",
+        autoridad: "YouTube Short (50 seg) desmintiendo un mito del sector",
+        venta: "YouTube Short con demostracion rapida y enlace en comentario"
+      }
+    };
+
+    const ideasPorObjetivo = {
+      alcance: [
+        {
+          gancho: "3 errores que te hacen perder dinero al elegir [tema]",
+          desarrollo: "Muestra rapidamente los tres fallos mas comunes que cometen tus clientes antes de contratarte y explica por que ocurren.",
+          cta: "Guarda este post para no cometerlos la proxima vez."
+        },
+        {
+          gancho: "Lo que nadie te cuenta sobre [tema] en tu primera vez",
+          desarrollo: "Comparte una verdad incomoda o un detalle tecnico poco conocido que sorprende a quien recien empieza a buscar soluciones.",
+          cta: "Enviale esto a alguien que este evaluando [tema]."
+        },
+        {
+          gancho: "Mito vs. Realidad: la verdad detras de [tema]",
+          desarrollo: "Contrasta una creencia popular falsa con la evidencia practica de tu trabajo diario en menos de 30 segundos.",
+          cta: "Comenta si alguna vez habias escuchado este mito."
+        }
+      ],
+      autoridad: [
+        {
+          gancho: "Paso a paso: como logramos optimizar [tema] en 30 dias",
+          desarrollo: "Desglosa tu metodologia en 3 etapas claras. Explica que se hace en cada fase y que resultado concreto se obtiene.",
+          cta: "Siguenos para ver mas procesos reales de trabajo."
+        },
+        {
+          gancho: "Por que recomendamos evitar esta practica comun en [tema]",
+          desarrollo: "Explica el criterio profesional detras de tu forma de trabajar y muestra una alternativa mas segura o rentable.",
+          cta: "Dejanos tu duda en comentarios y la respondemos."
+        },
+        {
+          gancho: "Checklist de 4 puntos antes de invertir en [tema]",
+          desarrollo: "Enumera los requisitos minimos de calidad, tiempos o garantias que cualquier cliente deberia exigir antes de pagar.",
+          cta: "Guarda esta lista para tu proxima cotizacion."
+        }
+      ],
+      venta: [
+        {
+          gancho: "Como ayudamos a un cliente a resolver su problema con [tema]",
+          desarrollo: "Estructura breve: situacion inicial, obstaculo principal, solucion aplicada con tu servicio y resultado medible final.",
+          cta: "Escribenos la palabra INFO por mensaje directo para evaluar tu caso."
+        },
+        {
+          gancho: "Para quien SI es y para quien NO es nuestro servicio de [tema]",
+          desarrollo: "Filtra a tu audiencia con honestidad. Esto genera mucha confianza y atrae unicamente a prospectos listos para comprar.",
+          cta: "Si cumples con el perfil, agenda tu sesion desde el enlace de la bio."
+        },
+        {
+          gancho: "Respondiendo la objecion #1 sobre el precio de [tema]",
+          desarrollo: "Explica que incluye exactamente tu tarifa, el retorno o ahorro a mediano plazo y por que lo barato suele salir caro.",
+          cta: "Solicita tu presupuesto personalizado hoy mismo."
+        }
+      ]
+    };
+
+    const temasPorNicho = {
+      servicios: "consultoria o servicios B2B",
+      ecommerce: "compras en tu tienda online",
+      salud: "tu bienestar o tratamiento",
+      inmobiliaria: "la compra o alquiler de propiedades",
+      gastronomia: "tu experiencia gastronomica"
+    };
+
+    const etiquetasObjetivo = {
+      alcance: "Alcance",
+      autoridad: "Autoridad",
+      venta: "Conversion"
+    };
+
+    function render() {
+      const nicho = nichoEl.value;
+      const red = redEl.value;
+      const objetivo = objetivoEl.value;
+      const productoCustom = productoEl.value.trim();
+
+      const temaFinal = productoCustom.length > 0 ? productoCustom : temasPorNicho[nicho];
+      const listaIdeas = ideasPorObjetivo[objetivo];
+      const idea = listaIdeas[variacionIndex % listaIdeas.length];
+
+      const ganchoTexto = idea.gancho.replace(/\[tema\]/g, temaFinal);
+      const desarrolloTexto = idea.desarrollo.replace(/\[tema\]/g, temaFinal);
+      const ctaTexto = idea.cta.replace(/\[tema\]/g, temaFinal);
+
+      badgeEl.textContent = etiquetasObjetivo[objetivo];
+      ganchoEl.textContent = ganchoTexto;
+      formatoEl.textContent = formatosPorRed[red][objetivo];
+      desarrolloEl.textContent = desarrolloTexto;
+      ctaEl.textContent = ctaTexto;
+
+      ganchoEl.classList.remove("pk-pulse-once");
+      void ganchoEl.offsetWidth;
+      ganchoEl.classList.add("pk-pulse-once");
+    }
+
+    nichoEl.addEventListener("change", render);
+    redEl.addEventListener("change", render);
+    objetivoEl.addEventListener("change", render);
+    productoEl.addEventListener("input", render);
+
+    regenerarEl.addEventListener("click", () => {
+      variacionIndex += 1;
+      render();
+    });
+
+    copiarEl.addEventListener("click", async () => {
+      const textoCopiar = [
+        "GANCHO: " + ganchoEl.textContent,
+        "FORMATO: " + formatoEl.textContent,
+        "DESARROLLO: " + desarrolloEl.textContent,
+        "CTA: " + ctaEl.textContent
+      ].join("\n\n");
+
+      try {
+        await navigator.clipboard.writeText(textoCopiar);
+        const original = copiarEl.textContent;
+        copiarEl.textContent = "¡Copiado!";
+        setTimeout(() => {
+          copiarEl.textContent = original;
+        }, 1800);
+      } catch {
+        copiarEl.textContent = "Error al copiar";
+      }
+    });
+
+    render();
+  })();
+</script>
