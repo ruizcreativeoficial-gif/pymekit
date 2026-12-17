@@ -1,0 +1,185 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <label for="pk-precio-original" class="pk-label">Precio original</label>
+      <input
+        id="pk-precio-original"
+        type="number"
+        min="0"
+        step="any"
+        value="1000"
+        class="pk-input font-mono tabular-nums"
+      />
+      <p class="pk-hint">Ingresa el precio de lista o valor base antes de promociones.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="pk-descuento-1" class="pk-label">Descuento principal (%)</label>
+        <input
+          id="pk-descuento-1"
+          type="number"
+          min="0"
+          max="100"
+          step="any"
+          value="20"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Porcentaje de rebaja inicial (0 a 100).</p>
+      </div>
+
+      <div class="min-w-0">
+        <label for="pk-descuento-2" class="pk-label">Descuento adicional (%)</label>
+        <input
+          id="pk-descuento-2"
+          type="number"
+          min="0"
+          max="100"
+          step="any"
+          value="10"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Opcional. Se aplica sobre el precio ya rebajado.</p>
+      </div>
+    </div>
+
+    <div>
+      <label for="pk-impuesto" class="pk-label">Impuesto / IVA sobre precio rebajado (%)</label>
+      <input
+        id="pk-impuesto"
+        type="number"
+        min="0"
+        max="100"
+        step="any"
+        value="0"
+        class="pk-input font-mono tabular-nums"
+      />
+      <p class="pk-hint">Deja en 0 si tus precios ya incluyen impuestos.</p>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4 min-w-0">
+      <div class="min-w-0">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Precio final a pagar</span>
+        <output
+          id="pk-out-final"
+          class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token"
+        >720,00</output>
+      </div>
+
+      <div class="space-y-1.5 min-w-0">
+        <div class="flex items-center justify-between text-xs text-muted">
+          <span>Proporcion del precio final vs. ahorro</span>
+          <span id="pk-badge-efectivo" class="font-mono font-semibold text-ink tabular-nums">28,00% dto. real</span>
+        </div>
+        <div class="h-2.5 w-full rounded-full bg-surface border border-line overflow-hidden flex">
+          <div id="pk-bar-pagar" class="h-full bg-ink transition-all duration-300" style="width: 72%"></div>
+          <div id="pk-bar-ahorro" class="h-full bg-emerald-500 transition-all duration-300" style="width: 28%"></div>
+        </div>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3 min-w-0">
+          <dt class="text-muted">Ahorro total</dt>
+          <dd id="pk-out-ahorro" class="font-mono font-semibold text-emerald-600 tabular-nums pk-safe-token">280,00</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3 min-w-0">
+          <dt class="text-muted">Subtotal con descuento</dt>
+          <dd id="pk-out-subtotal" class="font-mono font-medium text-ink tabular-nums pk-safe-token">720,00</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3 min-w-0">
+          <dt class="text-muted">Impuesto / IVA</dt>
+          <dd id="pk-out-iva" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0,00</dd>
+        </div>
+      </dl>
+    </div>
+
+    <button id="pk-btn-copy" type="button" class="pk-btn-primary w-full text-sm">
+      Copiar resumen
+    </button>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const elPrecio = document.getElementById("pk-precio-original");
+    const elD1 = document.getElementById("pk-descuento-1");
+    const elD2 = document.getElementById("pk-descuento-2");
+    const elIva = document.getElementById("pk-impuesto");
+
+    const outFinal = document.getElementById("pk-out-final");
+    const outAhorro = document.getElementById("pk-out-ahorro");
+    const outSubtotal = document.getElementById("pk-out-subtotal");
+    const outIva = document.getElementById("pk-out-iva");
+    const badgeEfectivo = document.getElementById("pk-badge-efectivo");
+    const barPagar = document.getElementById("pk-bar-pagar");
+    const barAhorro = document.getElementById("pk-bar-ahorro");
+    const btnCopy = document.getElementById("pk-btn-copy");
+
+    const fmt = (n) =>
+      new Intl.NumberFormat("es-ES", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(n);
+
+    const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
+
+    let lastSummary = "";
+
+    function calculate() {
+      const precio = Math.max(0, parseFloat(elPrecio.value) || 0);
+      const d1 = clamp(parseFloat(elD1.value) || 0, 0, 100);
+      const d2 = clamp(parseFloat(elD2.value) || 0, 0, 100);
+      const ivaPct = clamp(parseFloat(elIva.value) || 0, 0, 100);
+
+      const trasD1 = precio * (1 - d1 / 100);
+      const subtotal = trasD1 * (1 - d2 / 100);
+      const ahorro = precio - subtotal;
+      const descuentoEfectivo = precio > 0 ? (ahorro / precio) * 100 : 0;
+      const montoIva = subtotal * (ivaPct / 100);
+      const precioFinal = subtotal + montoIva;
+
+      outFinal.textContent = fmt(precioFinal);
+      outAhorro.textContent = fmt(ahorro);
+      outSubtotal.textContent = fmt(subtotal);
+      outIva.textContent = fmt(montoIva);
+      badgeEfectivo.textContent = fmt(descuentoEfectivo) + "% dto. real";
+
+      const pctAhorro = clamp(descuentoEfectivo, 0, 100);
+      const pctPagar = 100 - pctAhorro;
+      barPagar.style.width = pctPagar + "%";
+      barAhorro.style.width = pctAhorro + "%";
+
+      outFinal.classList.remove("pk-pulse-once");
+      void outFinal.offsetWidth;
+      outFinal.classList.add("pk-pulse-once");
+
+      lastSummary =
+        "Precio original: " + fmt(precio) +
+        " | Descuento efectivo: " + fmt(descuentoEfectivo) + "%" +
+        " | Ahorro: " + fmt(ahorro) +
+        " | IVA: " + fmt(montoIva) +
+        " | Precio final: " + fmt(precioFinal);
+    }
+
+    [elPrecio, elD1, elD2, elIva].forEach((input) => {
+      input.addEventListener("input", calculate);
+    });
+
+    btnCopy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastSummary);
+        const prev = btnCopy.textContent;
+        btnCopy.textContent = "¡Copiado!";
+        setTimeout(() => {
+          btnCopy.textContent = prev;
+        }, 1800);
+      } catch {
+        // Fallback silencioso si el navegador bloquea el portapapeles
+      }
+    });
+
+    calculate();
+  })();
+</script>
