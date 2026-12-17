@@ -1,0 +1,186 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <label for="wa-negocio" class="pk-label">Nombre de tu negocio o marca</label>
+      <input id="wa-negocio" type="text" class="pk-input" value="Studio Norte" placeholder="Ej. Tienda Sol, Inmobiliaria Sur" />
+      <p class="pk-hint">Aparecerá al inicio del saludo para dar confianza inmediata.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="wa-rubro" class="pk-label">Rubro principal</label>
+        <select id="wa-rubro" class="pk-input">
+          <option value="tienda">Tienda online / Ecommerce</option>
+          <option value="servicios">Servicios profesionales / Agencia</option>
+          <option value="inmobiliaria">Inmobiliaria / Bienes raíces</option>
+          <option value="salud">Salud / Clínica / Estética</option>
+          <option value="gimnasio">Gimnasio / Academia</option>
+        </select>
+      </div>
+      <div class="min-w-0">
+        <label for="wa-tono" class="pk-label">Tono de comunicación</label>
+        <select id="wa-tono" class="pk-input">
+          <option value="cercano">Cercano (tú)</option>
+          <option value="profesional">Profesional (usted)</option>
+          <option value="voseo">Cercano (vos - Cono Sur)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+      <div class="min-w-0">
+        <label for="wa-horario" class="pk-label">Horario de atención</label>
+        <input id="wa-horario" type="text" class="pk-input font-mono tabular-nums" value="09:00 a 18:00 hs" placeholder="Ej. 09:00 a 18:00" />
+      </div>
+      <div class="min-w-0">
+        <label for="wa-tiempo" class="pk-label">Tiempo estimado de respuesta</label>
+        <select id="wa-tiempo" class="pk-input font-mono tabular-nums">
+          <option value="5">Menos de 5 min</option>
+          <option value="15" selected>Menos de 15 min</option>
+          <option value="30">Menos de 30 min</option>
+          <option value="60">En el día</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label for="wa-menu" class="pk-label">Incluir menú rápido de opciones</label>
+      <select id="wa-menu" class="pk-input">
+        <option value="si" selected>Sí, incluir opciones 1, 2 y 3</option>
+        <option value="no">No, solo pregunta abierta</option>
+      </select>
+      <p class="pk-hint">Un menú numérico reduce el ida y vuelta y califica al cliente al instante.</p>
+    </div>
+  </div>
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4 min-w-0">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Vista previa del mensaje</span>
+        <span id="wa-badge" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-500/10 text-emerald-600">Longitud óptima</span>
+      </div>
+      <div class="rounded-xl border border-line bg-surface p-4 min-w-0">
+        <output id="wa-output" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">0 caracteres</output>
+        <pre id="wa-preview" class="mt-3 whitespace-pre-wrap font-sans text-sm text-ink leading-relaxed pk-safe-token"></pre>
+      </div>
+      <div class="w-full bg-line rounded-full h-2 overflow-hidden">
+        <div id="wa-bar" class="bg-emerald-500 h-2 transition-all duration-300" style="width: 50%"></div>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3">
+          <dt class="text-muted">Líneas de texto</dt>
+          <dd id="wa-lines" class="font-mono font-semibold text-ink tabular-nums">0</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3">
+          <dt class="text-muted">Lectura estimada</dt>
+          <dd id="wa-read" class="font-mono font-semibold text-ink tabular-nums">0 seg</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-3">
+          <dt class="text-muted">Estado para móvil</dt>
+          <dd id="wa-mobile" class="font-mono font-semibold text-ink tabular-nums">Sin scroll</dd>
+        </div>
+      </dl>
+    </div>
+    <button id="wa-copy" type="button" class="pk-btn-primary w-full text-sm">Copiar mensaje de bienvenida</button>
+  </div>
+</div>
+<script>
+  (function () {
+    var elNegocio = document.getElementById("wa-negocio");
+    var elRubro = document.getElementById("wa-rubro");
+    var elTono = document.getElementById("wa-tono");
+    var elHorario = document.getElementById("wa-horario");
+    var elTiempo = document.getElementById("wa-tiempo");
+    var elMenu = document.getElementById("wa-menu");
+    var elOutput = document.getElementById("wa-output");
+    var elPreview = document.getElementById("wa-preview");
+    var elBadge = document.getElementById("wa-badge");
+    var elBar = document.getElementById("wa-bar");
+    var elLines = document.getElementById("wa-lines");
+    var elRead = document.getElementById("wa-read");
+    var elMobile = document.getElementById("wa-mobile");
+    var elCopy = document.getElementById("wa-copy");
+
+    var menus = {
+      tienda: "1. Consultar catálogo y precios\n2. Estado de mi pedido\n3. Hablar con un asesor",
+      servicios: "1. Solicitar cotización\n2. Agendar una reunión\n3. Soporte o consultas",
+      inmobiliaria: "1. Comprar una propiedad\n2. Alquilar / Rentar\n3. Tasar mi inmueble",
+      salud: "1. Reservar un turno o cita\n2. Consultar especialidades y precios\n3. Reprogramar mi cita",
+      gimnasio: "1. Ver planes y mensualidades\n2. Agendar clase de prueba\n3. Horarios disponibles"
+    };
+
+    function buildMessage() {
+      var negocio = (elNegocio.value || "nuestro equipo").trim();
+      var rubro = elRubro.value;
+      var tono = elTono.value;
+      var horario = (elHorario.value || "09:00 a 18:00").trim();
+      var tiempo = elTiempo.value;
+      var conMenu = elMenu.value === "si";
+
+      var saludo = "";
+      if (tono === "cercano") {
+        saludo = "Hola, gracias por escribir a " + negocio + ".";
+      } else if (tono === "profesional") {
+        saludo = "Estimado/a, bienvenido/a a " + negocio + ".";
+      } else {
+        saludo = "Hola, gracias por contactarte con " + negocio + ".";
+      }
+
+      var promesaTiempo = tiempo === "60" ? "te responderemos en el transcurso del día" : "te responderemos en menos de " + tiempo + " minutos";
+      var cuerpo = "Nuestro horario de atención es de " + horario + " y " + promesaTiempo + ".";
+
+      var cierre = "";
+      if (conMenu) {
+        var introMenu = tono === "profesional" ? "Por favor, indíquenos el número de su consulta:" : (tono === "voseo" ? "Contanos en qué te ayudamos eligiendo una opción:" : "Cuéntanos en qué te ayudamos eligiendo una opción:");
+        cierre = introMenu + "\n" + menus[rubro];
+      } else {
+        cierre = tono === "profesional" ? "¿En qué podemos asistirle hoy?" : (tono === "voseo" ? "¿En qué te podemos ayudar hoy?" : "¿En qué te podemos ayudar hoy?");
+      }
+
+      var fullText = saludo + "\n" + cuerpo + "\n\n" + cierre;
+      var chars = fullText.length;
+      var lines = fullText.split("\n").length;
+      var readSec = Math.max(3, Math.round(chars / 18));
+
+      elPreview.textContent = fullText;
+      elOutput.textContent = chars + " caracteres";
+      elLines.textContent = String(lines);
+      elRead.textContent = readSec + " seg";
+
+      var pct = Math.min(100, Math.round((chars / 320) * 100));
+      elBar.style.width = pct + "%";
+
+      if (chars <= 280) {
+        elBadge.textContent = "Longitud óptima";
+        elBadge.className = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-500/10 text-emerald-600";
+        elBar.className = "bg-emerald-500 h-2 transition-all duration-300";
+        elMobile.textContent = "Sin scroll";
+      } else {
+        elBadge.textContent = "Un poco largo";
+        elBadge.className = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-600";
+        elBar.className = "bg-amber-500 h-2 transition-all duration-300";
+        elMobile.textContent = "Requiere scroll";
+      }
+
+      elOutput.classList.remove("pk-pulse-once");
+      void elOutput.offsetWidth;
+      elOutput.classList.add("pk-pulse-once");
+    }
+
+    [elNegocio, elRubro, elTono, elHorario, elTiempo, elMenu].forEach(function (el) {
+      el.addEventListener("input", buildMessage);
+      el.addEventListener("change", buildMessage);
+    });
+
+    elCopy.addEventListener("click", function () {
+      var text = elPreview.textContent || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          var orig = elCopy.textContent;
+          elCopy.textContent = "¡Copiado!";
+          setTimeout(function () {
+            elCopy.textContent = orig;
+          }, 1800);
+        });
+      }
+    });
+
+    buildMessage();
+  })();
+</script>
