@@ -1,0 +1,213 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="nda-tipo" class="pk-label">Tipo de acuerdo</label>
+        <select id="nda-tipo" class="pk-input">
+          <option value="unilateral">Unilateral (una parte divulga)</option>
+          <option value="mutuo">Mutuo / Bilateral (ambas divulgan)</option>
+        </select>
+        <p class="pk-hint">Define quién entrega información sensible.</p>
+      </div>
+      <div>
+        <label for="nda-vigencia" class="pk-label">Vigencia (años)</label>
+        <input id="nda-vigencia" type="number" min="1" max="20" value="3" class="pk-input font-mono tabular-nums" />
+        <p class="pk-hint">Recomendado: entre 2 y 5 años.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="nda-parte-a" class="pk-label">Parte Divulgadora (Nombre / Razón Social)</label>
+        <input id="nda-parte-a" type="text" value="Innovación Digital S.A.S." class="pk-input" />
+      </div>
+      <div>
+        <label for="nda-id-a" class="pk-label">ID Fiscal / NIF / RFC / RUT (Parte A)</label>
+        <input id="nda-id-a" type="text" value="900.123.456-7" class="pk-input font-mono tabular-nums" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="nda-parte-b" class="pk-label">Parte Receptora (Nombre / Razón Social)</label>
+        <input id="nda-parte-b" type="text" value="Carlos Mendoza (Consultor)" class="pk-input" />
+      </div>
+      <div>
+        <label for="nda-id-b" class="pk-label">ID Fiscal / NIF / RFC / RUT (Parte B)</label>
+        <input id="nda-id-b" type="text" value="1020304050" class="pk-input font-mono tabular-nums" />
+      </div>
+    </div>
+
+    <div>
+      <label for="nda-objeto" class="pk-label">Objeto o proyecto de la negociación</label>
+      <input id="nda-objeto" type="text" value="Evaluación técnica y comercial para el desarrollo de plataforma SaaS" class="pk-input" />
+      <p class="pk-hint">Describe brevemente el motivo por el que se comparte la información.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="nda-ciudad" class="pk-label">Ciudad y País (Jurisdicción)</label>
+        <input id="nda-ciudad" type="text" value="Madrid, España" class="pk-input" />
+      </div>
+      <div>
+        <label for="nda-penalidad" class="pk-label">Penalidad por incumplimiento (opcional)</label>
+        <input id="nda-penalidad" type="text" value="10.000 USD" class="pk-input font-mono tabular-nums" />
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4 min-w-0">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Estado del documento</span>
+        <output id="nda-status-output" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">NDA Unilateral</output>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <dt class="text-muted">Vigencia</dt>
+          <dd id="res-vigencia" class="font-mono font-semibold text-ink tabular-nums">3 años</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <dt class="text-muted">Jurisdicción</dt>
+          <dd id="res-ciudad" class="font-medium text-ink text-right pk-safe-token">Madrid, España</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+          <dt class="text-muted">Cláusula penal</dt>
+          <dd id="res-penalidad" class="font-mono font-semibold text-ink tabular-nums pk-safe-token">10.000 USD</dd>
+        </div>
+      </dl>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-medium text-muted">Vista previa del contrato</span>
+          <span id="nda-word-count" class="font-mono text-muted tabular-nums">0 palabras</span>
+        </div>
+        <textarea id="nda-preview" readonly rows="10" class="pk-input font-mono text-xs leading-relaxed bg-surface resize-y pk-safe-token"></textarea>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <button id="btn-copy-nda" type="button" class="pk-btn-primary w-full text-sm">
+        Copiar acuerdo completo
+      </button>
+      <p class="text-xs text-center text-muted">Borrador informativo. Revisa con un asesor legal antes de firmar.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const els = {
+    tipo: document.getElementById("nda-tipo"),
+    vigencia: document.getElementById("nda-vigencia"),
+    parteA: document.getElementById("nda-parte-a"),
+    idA: document.getElementById("nda-id-a"),
+    parteB: document.getElementById("nda-parte-b"),
+    idB: document.getElementById("nda-id-b"),
+    objeto: document.getElementById("nda-objeto"),
+    ciudad: document.getElementById("nda-ciudad"),
+    penalidad: document.getElementById("nda-penalidad"),
+    statusOutput: document.getElementById("nda-status-output"),
+    resVigencia: document.getElementById("res-vigencia"),
+    resCiudad: document.getElementById("res-ciudad"),
+    resPenalidad: document.getElementById("res-penalidad"),
+    wordCount: document.getElementById("nda-word-count"),
+    preview: document.getElementById("nda-preview"),
+    btnCopy: document.getElementById("btn-copy-nda")
+  };
+
+  function generarNDA() {
+    const tipo = els.tipo.value;
+    const vigencia = Math.max(1, parseInt(els.vigencia.value || "3", 10));
+    const parteA = (els.parteA.value || "Parte Divulgadora").trim();
+    const idA = (els.idA.value || "N/A").trim();
+    const parteB = (els.parteB.value || "Parte Receptora").trim();
+    const idB = (els.idB.value || "N/A").trim();
+    const objeto = (els.objeto.value || "Evaluación de proyecto comercial").trim();
+    const ciudad = (els.ciudad.value || "Ciudad correspondiente").trim();
+    const penalidad = (els.penalidad.value || "").trim();
+
+    const esMutuo = tipo === "mutuo";
+    const fechaHoy = new Date().toLocaleDateString("es-ES", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+
+    const clausulaPenal = penalidad
+      ? "SEXTA. PENALIDAD POR INCUMPLIMIENTO: En caso de divulgación no autorizada o uso indebido de la Información Confidencial, la parte incumplidora deberá indemnizar a la parte afectada con la suma de " + penalidad + ", sin perjuicio de las acciones legales adicionales por daños y perjuicios."
+      : "SEXTA. INCUMPLIMIENTO: La parte incumplidora responderá por todos los daños y perjuicios directos e indirectos ocasionados por la divulgación no autorizada de la Información Confidencial.";
+
+    const rolA = esMutuo ? "Primera Parte" : "Parte Divulgadora";
+    const rolB = esMutuo ? "Segunda Parte" : "Parte Receptora";
+
+    const texto =
+`ACUERDO DE CONFIDENCIALIDAD (NDA) ${esMutuo ? "MUTUO" : "UNILATERAL"}
+
+En ${ciudad}, a ${fechaHoy}.
+
+REUNIDOS
+De una parte, ${parteA}, con identificación fiscal/legal ${idA} (en adelante, "${rolA}").
+De otra parte, ${parteB}, con identificación fiscal/legal ${idB} (en adelante, "${rolB}").
+
+EXPONEN
+Que ambas partes desean iniciar conversaciones y evaluar una posible relación comercial o técnica cuyo objeto es: ${objeto}. Para ello, será necesario compartir información sensible y reservada.
+
+CLÁUSULAS
+
+PRIMERA. INFORMACIÓN CONFIDENCIAL: Se considera Información Confidencial toda documentación, dato técnico, código fuente, estrategia comercial, lista de clientes, precio o secreto industrial compartido de forma oral, escrita o digital.
+
+SEGUNDA. OBLIGACIÓN DE RESERVA: ${esMutuo ? "Ambas partes se obligan" : "La Parte Receptora se obliga"} a mantener estricta confidencialidad, no divulgar a terceros ni utilizar la información para fines distintos al objeto de este acuerdo.
+
+TERCERA. EXCEPCIONES: No se considerará confidencial la información que ya sea de dominio público, que haya sido desarrollada de forma independiente o que deba revelarse por mandato judicial o autoridad competente.
+
+CUARTA. PROPIEDAD Y DEVOLUCIÓN: La Información Confidencial sigue siendo propiedad exclusiva de quien la divulga. A solicitud escrita, deberá ser devuelta o destruida de inmediato.
+
+QUINTA. VIGENCIA: Las obligaciones de confidencialidad permanecerán vigentes durante ${vigencia} ${vigencia === 1 ? "año" : "años"} a partir de la firma del presente documento.
+
+${clausulaPenal}
+
+SÉPTIMA. JURISDICCIÓN: Para cualquier controversia derivada de este acuerdo, las partes se someten a los juzgados y tribunales competentes de ${ciudad}.
+
+En señal de conformidad, firman el presente acuerdo:
+
+___________________________          ___________________________
+${parteA}          ${parteB}
+ID: ${idA}                           ID: ${idB}`;
+
+    els.statusOutput.textContent = esMutuo ? "NDA Mutuo" : "NDA Unilateral";
+    els.resVigencia.textContent = vigencia + (vigencia === 1 ? " año" : " años");
+    els.resCiudad.textContent = ciudad;
+    els.resPenalidad.textContent = penalidad || "Daños y perjuicios";
+    els.preview.value = texto;
+
+    const palabras = texto.trim().split(/\s+/).length;
+    els.wordCount.textContent = palabras + " palabras";
+
+    els.statusOutput.classList.remove("pk-pulse-once");
+    void els.statusOutput.offsetWidth;
+    els.statusOutput.classList.add("pk-pulse-once");
+  }
+
+  ["input", "change"].forEach((evt) => {
+    [els.tipo, els.vigencia, els.parteA, els.idA, els.parteB, els.idB, els.objeto, els.ciudad, els.penalidad].forEach((el) => {
+      el.addEventListener(evt, generarNDA);
+    });
+  });
+
+  els.btnCopy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(els.preview.value);
+      const original = els.btnCopy.textContent;
+      els.btnCopy.textContent = "¡Copiado!";
+      setTimeout(() => {
+        els.btnCopy.textContent = original;
+      }, 1800);
+    } catch {
+      els.preview.select();
+      document.execCommand("copy");
+    }
+  });
+
+  generarNDA();
+</script>
