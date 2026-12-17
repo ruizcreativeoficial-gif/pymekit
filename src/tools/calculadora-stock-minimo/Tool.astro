@@ -1,0 +1,100 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="space-y-1">
+      <label for="demanda-diaria" class="pk-label">Demanda Diaria Promedio (unidades)</label>
+      <p class="pk-hint">Número promedio de unidades que vendes cada día.</p>
+      <input type="number" id="demanda-diaria" value="25" min="1" step="1" class="pk-input font-mono tabular-nums" />
+    </div>
+    <div class="space-y-1">
+      <label for="tiempo-entrega" class="pk-label">Plazo de Entrega del Proveedor (días)</label>
+      <p class="pk-hint">Días transcurridos desde que realizas el pedido hasta que llega a tu almacén.</p>
+      <input type="number" id="tiempo-entrega" value="7" min="1" step="1" class="pk-input font-mono tabular-nums" />
+    </div>
+    <div class="space-y-1">
+      <label for="stock-seguridad" class="pk-label">Stock de Seguridad (unidades)</label>
+      <p class="pk-hint">Inventario adicional para imprevistos o picos de ventas.</p>
+      <input type="number" id="stock-seguridad" value="35" min="0" step="1" class="pk-input font-mono tabular-nums" />
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5">
+      <div class="rounded-2xl border border-line bg-surface p-5 shadow-xs transition-all duration-300" id="result-card">
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Punto de Pedido Sugerido</span>
+        <output id="out-punto-pedido" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">0</output>
+        <p class="text-xs text-muted mt-1">unidades en inventario para reordenar</p>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-muted">Consumo en Tránsito</dt>
+          <dd class="font-mono font-medium text-ink tabular-nums pk-safe-token" id="out-consumo-transito">0</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-muted">Stock de Seguridad</dt>
+          <dd class="font-mono font-medium text-ink tabular-nums pk-safe-token" id="out-stock-seguridad">0</dd>
+        </div>
+      </dl>
+    </div>
+
+    <button type="button" id="btn-copy" class="pk-btn-primary w-full text-sm">
+      Copiar resultados
+    </button>
+  </div>
+</div>
+
+<script>
+  function calcularStock() {
+    const demandaEl = document.getElementById('demanda-diaria');
+    const entregaEl = document.getElementById('tiempo-entrega');
+    const seguridadEl = document.getElementById('stock-seguridad');
+
+    const outPuntoPedido = document.getElementById('out-punto-pedido');
+    const outConsumoTransito = document.getElementById('out-consumo-transito');
+    const outStockSeguridad = document.getElementById('out-stock-seguridad');
+    const resultCard = document.getElementById('result-card');
+
+    if (!demandaEl || !entregaEl || !seguridadEl || !outPuntoPedido || !outConsumoTransito || !outStockSeguridad || !resultCard) return;
+
+    const demanda = parseFloat(demandaEl.value) || 0;
+    const entrega = parseFloat(entregaEl.value) || 0;
+    const seguridad = parseFloat(seguridadEl.value) || 0;
+
+    const consumoTransito = demanda * entrega;
+    const puntoPedido = consumoTransito + seguridad;
+
+    outPuntoPedido.textContent = puntoPedido.toLocaleString('es-ES');
+    outConsumoTransito.textContent = consumoTransito.toLocaleString('es-ES');
+    outStockSeguridad.textContent = seguridad.toLocaleString('es-ES');
+
+    resultCard.classList.remove('pk-pulse-once');
+    void resultCard.offsetWidth;
+    resultCard.classList.add('pk-pulse-once');
+  }
+
+  const inputs = document.querySelectorAll('#demanda-diaria, #tiempo-entrega, #stock-seguridad');
+  inputs.forEach(input => {
+    input.addEventListener('input', calcularStock);
+  });
+
+  const btnCopy = document.getElementById('btn-copy');
+  if (btnCopy) {
+    btnCopy.addEventListener('click', () => {
+      const puntoPedido = document.getElementById('out-punto-pedido')?.textContent || '0';
+      const consumo = document.getElementById('out-consumo-transito')?.textContent || '0';
+      const seguridad = document.getElementById('out-stock-seguridad')?.textContent || '0';
+
+      const textToCopy = `Punto de Pedido Sugerido: ${puntoPedido} unidades\nConsumo en Tránsito: ${consumo} unidades\nStock de Seguridad: ${seguridad} unidades`;
+
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        const originalText = btnCopy.textContent;
+        btnCopy.textContent = '¡Copiado!';
+        setTimeout(() => {
+          btnCopy.textContent = originalText;
+        }, 2000);
+      });
+    });
+  }
+
+  calcularStock();
+</script>
