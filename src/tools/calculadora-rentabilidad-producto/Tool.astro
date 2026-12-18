@@ -1,0 +1,190 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <!-- Columna Izquierda: Controles -->
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <h3 class="text-base font-semibold text-ink">Parametros del Producto y Costos</h3>
+      <p class="text-xs text-muted mt-0.5">Ingresa los valores unitarios para calcular el margen neto real.</p>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label for="precioVenta" class="pk-label">Precio de venta al publico</label>
+        <div class="relative mt-1">
+          <input type="number" id="precioVenta" value="50" min="0" step="0.01" class="pk-input font-mono tabular-nums" />
+        </div>
+        <p class="pk-hint">Precio final que paga el cliente en la pasarela.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="costoProducto" class="pk-label">Costo de producto o fabricacion</label>
+          <input type="number" id="costoProducto" value="15" min="0" step="0.01" class="pk-input font-mono tabular-nums mt-1" />
+          <p class="pk-hint">Lo que te cuesta adquirirlo o producirlo.</p>
+        </div>
+        <div>
+          <label for="costoEnvio" class="pk-label">Costo de envio / fulfillment</label>
+          <input type="number" id="costoEnvio" value="5" min="0" step="0.01" class="pk-input font-mono tabular-nums mt-1" />
+          <p class="pk-hint">Costo logistico por envio unitario.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="comisionPasarela" class="pk-label">Comision pasarela de pago (%)</label>
+          <input type="number" id="comisionPasarela" value="3.5" min="0" max="100" step="0.1" class="pk-input font-mono tabular-nums mt-1" />
+          <p class="pk-hint">Ej: 3.5% por tarjeta o agregador.</p>
+        </div>
+        <div>
+          <label for="tarifaFija" class="pk-label">Tarifa fija por transaccion</label>
+          <input type="number" id="tarifaFija" value="0.30" min="0" step="0.01" class="pk-input font-mono tabular-nums mt-1" />
+          <p class="pk-hint">Cargo fijo por operacion exitosa.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="costoEmpaque" class="pk-label">Costo de empaque y etiqueta</label>
+          <input type="number" id="costoEmpaque" value="1.20" min="0" step="0.01" class="pk-input font-mono tabular-nums mt-1" />
+          <p class="pk-hint">Cajas, cintas, etiquetas de envio.</p>
+        </div>
+        <div>
+          <label for="otrosCostos" class="pk-label">Otros costos fijos unitarios</label>
+          <input type="number" id="otrosCostos" value="0" min="0" step="0.01" class="pk-input font-mono tabular-nums mt-1" />
+          <p class="pk-hint">Merma estimada, publicidad prorrateada.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Columna Derecha: Resultados y Desglose -->
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Utilidad Neta por Unidad</span>
+        <output id="outUtilidad" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">$0.00</output>
+        <p class="text-xs text-muted mt-1">Ganancia limpia despues de todos los costos operativos.</p>
+      </div>
+
+      <div class="rounded-xl border border-line bg-surface p-4">
+        <div class="flex justify-between items-center">
+          <span class="text-sm font-medium text-ink">Margen de Rentabilidad Real</span>
+          <span id="outMargenBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 pk-safe-token">0.0%</span>
+        </div>
+        <div class="w-full bg-line rounded-full h-2 mt-3 overflow-hidden">
+          <div id="outProgressBar" class="bg-accent h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex justify-between p-3.5">
+          <dt class="text-muted">Costo Total Operativo</dt>
+          <dd id="outCostoTotal" class="font-mono font-medium text-ink pk-safe-token">$0.00</dd>
+        </div>
+        <div class="flex justify-between p-3.5">
+          <dt class="text-muted">Comision Pasarela Total</dt>
+          <dd id="outComisionTotal" class="font-mono font-medium text-ink pk-safe-token">$0.00</dd>
+        </div>
+        <div class="flex justify-between p-3.5">
+          <dt class="text-muted">Retorno sobre la Inversion (ROI)</dt>
+          <dd id="outRoi" class="font-mono font-medium text-ink pk-safe-token">0.0%</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div>
+      <button type="button" id="btnCopiar" class="pk-btn-primary w-full text-sm">
+        Copiar resultados de rentabilidad
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const precioVentaInput = document.getElementById('precioVenta');
+    const costoProductoInput = document.getElementById('costoProducto');
+    const costoEnvioInput = document.getElementById('costoEnvio');
+    const comisionPasarelaInput = document.getElementById('comisionPasarela');
+    const tarifaFijaInput = document.getElementById('tarifaFija');
+    const costoEmpaqueInput = document.getElementById('costoEmpaque');
+    const otrosCostosInput = document.getElementById('otrosCostos');
+
+    const outUtilidad = document.getElementById('outUtilidad');
+    const outMargenBadge = document.getElementById('outMargenBadge');
+    const outProgressBar = document.getElementById('outProgressBar');
+    const outCostoTotal = document.getElementById('outCostoTotal');
+    const outComisionTotal = document.getElementById('outComisionTotal');
+    const outRoi = document.getElementById('outRoi');
+    const btnCopiar = document.getElementById('btnCopiar');
+
+    function calcular() {
+      const precio = parseFloat(precioVentaInput.value) || 0;
+      const costoProd = parseFloat(costoProductoInput.value) || 0;
+      const envio = parseFloat(costoEnvioInput.value) || 0;
+      const comisionPct = parseFloat(comisionPasarelaInput.value) || 0;
+      const fija = parseFloat(tarifaFijaInput.value) || 0;
+      const empaque = parseFloat(costoEmpaqueInput.value) || 0;
+      const otros = parseFloat(otrosCostosInput.value) || 0;
+
+      const comisionPasarelaMonto = (precio * (comisionPct / 100)) + fija;
+      const costoTotalOperativo = costoProd + envio + comisionPasarelaMonto + empaque + otros;
+      const utilidadNeta = precio - costoTotalOperativo;
+      const margenReal = precio > 0 ? (utilidadNeta / precio) * 100 : 0;
+      const roi = costoTotalOperativo > 0 ? (utilidadNeta / costoTotalOperativo) * 100 : 0;
+
+      outUtilidad.textContent = '$' + utilidadNeta.toFixed(2);
+      outMargenBadge.textContent = margenReal.toFixed(1) + '%';
+      outCostoTotal.textContent = '$' + costoTotalOperativo.toFixed(2);
+      outComisionTotal.textContent = '$' + comisionPasarelaMonto.toFixed(2);
+      outRoi.textContent = roi.toFixed(1) + '%';
+
+      const progressWidth = Math.max(0, Math.min(100, margenReal));
+      outProgressBar.style.width = progressWidth + '%';
+
+      // Animacion de pulso
+      const card = document.querySelector('.lg\:col-span-5');
+      if (card) {
+        card.classList.remove('pk-pulse-once');
+        void card.offsetWidth;
+        card.classList.add('pk-pulse-once');
+      }
+    }
+
+    const inputs = [
+      precioVentaInput,
+      costoProductoInput,
+      costoEnvioInput,
+      comisionPasarelaInput,
+      tarifaFijaInput,
+      costoEmpaqueInput,
+      otrosCostosInput
+    ];
+
+    inputs.forEach(input => {
+      if (input) {
+        input.addEventListener('input', calcular);
+      }
+    });
+
+    if (btnCopiar) {
+      btnCopiar.addEventListener('click', function() {
+        const texto = `Rentabilidad de Producto E-commerce:\n` +
+          `- Precio de Venta: $${precioVentaInput.value}\n` +
+          `- Utilidad Neta: ${outUtilidad.textContent}\n` +
+          `- Margen Real: ${outMargenBadge.textContent}\n` +
+          `- Costo Total: ${outCostoTotal.textContent}\n` +
+          `- ROI: ${outRoi.textContent}`;
+        
+        navigator.clipboard.writeText(texto).then(() => {
+          const originalText = btnCopiar.textContent;
+          btnCopiar.textContent = '¡Copiado!';
+          setTimeout(() => {
+            btnCopiar.textContent = originalText;
+          }, 2000);
+        });
+      });
+    }
+
+    calcular();
+  })();
+</script>
