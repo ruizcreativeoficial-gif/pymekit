@@ -1,0 +1,135 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="space-y-1.5">
+      <label for="marcaInput" class="pk-label">Nombre de la marca o proyecto</label>
+      <input type="text" id="marcaInput" class="pk-input" value="Mi Pyme Digital" />
+      <p class="pk-hint">Identificacion para tu planificador de contenidos.</p>
+    </div>
+
+    <div class="space-y-1.5">
+      <label for="frecuenciaSelect" class="pk-label">Frecuencia semanal de publicaciones</label>
+      <select id="frecuenciaSelect" class="pk-input">
+        <option value="2">2 publicaciones por semana (Basico)</option>
+        <option value="3" selected>3 publicaciones por semana (Recomendado)</option>
+        <option value="5">5 publicaciones por semana (Activo)</option>
+        <option value="7">Diario / 7 publicaciones por semana (Intensivo)</option>
+      </select>
+      <p class="pk-hint">Cantidad de contenidos a planificar por semana.</p>
+    </div>
+
+    <div class="space-y-1.5">
+      <label for="canalSelect" class="pk-label">Canal o plataforma principal</label>
+      <select id="canalSelect" class="pk-input">
+        <option value="Instagram" selected>Instagram / TikTok (Visual y Reels)</option>
+        <option value="LinkedIn">LinkedIn (B2B y Profesional)</option>
+        <option value="Facebook">Facebook (Comunidad y Servicios)</option>
+        <option value="Blog">Blog / SEO (Articulos de valor)</option>
+      </select>
+      <p class="pk-hint">Canal prioritario donde enfocaras el mayor esfuerzo.</p>
+    </div>
+
+    <div class="space-y-1.5">
+      <label for="nichoSelect" class="pk-label">Nicho o sector comercial</label>
+      <select id="nichoSelect" class="pk-input">
+        <option value="Servicios B2B" selected>Servicios B2B / Consultoria</option>
+        <option value="E-commerce">E-commerce / Retail</option>
+        <option value="Salud y Bienestar">Salud / Gimnasios / Bienestar</option>
+        <option value="Inmobiliaria">Inmobiliaria / Construccion</option>
+      </select>
+      <p class="pk-hint">Define los enfoques de tus pilares de contenido.</p>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-6">
+      <div>
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Total de contenidos mensuales</span>
+        <output id="totalContenidosOutput" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">12 posts</output>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3.5 gap-2">
+          <dt class="text-muted">Educativo / Valor (60%)</dt>
+          <dd id="educativoOutput" class="font-mono font-medium text-ink tabular-nums pk-safe-token">7 posts</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5 gap-2">
+          <dt class="text-muted">Autoridad / Casos (20%)</dt>
+          <dd id="autoridadOutput" class="font-mono font-medium text-ink tabular-nums pk-safe-token">2 posts</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5 gap-2">
+          <dt class="text-muted">Promocional / Ventas (20%)</dt>
+          <dd id="promocionalOutput" class="font-mono font-medium text-ink tabular-nums pk-safe-token">3 posts</dd>
+        </div>
+      </dl>
+
+      <div class="space-y-2">
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Resumen de estrategia</span>
+        <div id="resumenEstrategiaText" class="text-sm text-ink font-mono bg-surface border border-line rounded-lg p-3 pk-safe-token">
+          Planificacion de 3 publicaciones semanales enfocadas en Servicios B2B mediante Instagram.
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <button type="button" id="btnCopiar" class="pk-btn-primary w-full text-sm">
+        Copiar resumen del calendario
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const marcaInput = document.getElementById('marcaInput');
+  const frecuenciaSelect = document.getElementById('frecuenciaSelect');
+  const canalSelect = document.getElementById('canalSelect');
+  const nichoSelect = document.getElementById('nichoSelect');
+  
+  const totalContenidosOutput = document.getElementById('totalContenidosOutput');
+  const educativoOutput = document.getElementById('educativoOutput');
+  const autoridadOutput = document.getElementById('autoridadOutput');
+  const promocionalOutput = document.getElementById('promocionalOutput');
+  const resumenEstrategiaText = document.getElementById('resumenEstrategiaText');
+  const btnCopiar = document.getElementById('btnCopiar');
+
+  function calcularCalendario() {
+    const frecuenciaSemanal = parseInt(frecuenciaSelect.value) || 3;
+    const totalMensual = frecuenciaSemanal * 4;
+    
+    const educativo = Math.round(totalMensual * 0.6);
+    const autoridad = Math.round(totalMensual * 0.2);
+    const promocional = totalMensual - educativo - autoridad;
+
+    totalContenidosOutput.textContent = totalMensual + ' posts/mes';
+    educativoOutput.textContent = educativo + ' posts';
+    autoridadOutput.textContent = autoridad + ' posts';
+    promocionalOutput.textContent = promocional + ' posts';
+
+    const marca = marcaInput.value.trim() || 'Mi Negocio';
+    const canal = canalSelect.value;
+    const nicho = nichoSelect.value;
+
+    resumenEstrategiaText.textContent = marca + ': Plan de ' + frecuenciaSemanal + ' publicaciones semanales (' + totalMensual + ' mensuales) orientadas a ' + nicho + ' usando ' + canal + '.';
+
+    totalContenidosOutput.classList.remove('pk-pulse-once');
+    void totalContenidosOutput.offsetWidth;
+    totalContenidosOutput.classList.add('pk-pulse-once');
+  }
+
+  [marcaInput, frecuenciaSelect, canalSelect, nichoSelect].forEach(function(el) {
+    el.addEventListener('input', calcularCalendario);
+    el.addEventListener('change', calcularCalendario);
+  });
+
+  btnCopiar.addEventListener('click', function() {
+    const textoACopiar = resumenEstrategiaText.textContent;
+    navigator.clipboard.writeText(textoACopiar).then(function() {
+      const originalText = btnCopiar.textContent;
+      btnCopiar.textContent = '¡Copiado!';
+      setTimeout(function() {
+        btnCopiar.textContent = originalText;
+      }, 2000);
+    });
+  });
+
+  calcularCalendario();
+</script>
