@@ -1,0 +1,354 @@
+{
+  "site": "https://pymekit.tech",
+  "generatedAt": "2026-12-18T12:04:25.599Z",
+  "totalTools": 33,
+  "byCategory": {
+    "whatsapp": 7,
+    "finanzas": 7,
+    "marketing": 7,
+    "ecommerce": 6,
+    "legal": 6
+  },
+  "byDate": {
+    "2026-12-11": 6,
+    "2026-12-18": 1,
+    "2026-12-17": 4,
+    "2026-12-16": 5,
+    "2026-12-15": 12,
+    "2026-12-14": 2,
+    "2026-12-13": 2,
+    "2026-12-12": 1
+  },
+  "tools": [
+    {
+      "slug": "calculadora-margen-ganancia-markup",
+      "shortTitle": "Calculadora de Margen y Precio de Venta",
+      "title": "Calculadora de Margen de Ganancia, Markup y Precio de Venta",
+      "category": "finanzas",
+      "createdAt": "2026-12-11",
+      "updatedAt": "2026-12-11",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/calculadora-margen-ganancia-markup/"
+    },
+    {
+      "slug": "calculadora-presupuesto-roas-meta-ads",
+      "shortTitle": "Calculadora de Presupuesto y ROAS Meta Ads",
+      "title": "Calculadora de Presupuesto, CPA Máximo y ROAS para Meta Ads",
+      "category": "marketing",
+      "createdAt": "2026-12-11",
+      "updatedAt": "2026-12-11",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/calculadora-presupuesto-roas-meta-ads/"
+    },
+    {
+      "slug": "calculadora-envio-gratis-ecommerce",
+      "shortTitle": "Calculadora de Umbral de Envío Gratis",
+      "title": "Calculadora de Monto Mínimo para Envío Gratis en E-commerce",
+      "category": "ecommerce",
+      "createdAt": "2026-12-11",
+      "updatedAt": "2026-12-11",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/calculadora-envio-gratis-ecommerce/"
+    },
+    {
+      "slug": "generador-link-whatsapp",
+      "shortTitle": "Generador de Link de WhatsApp",
+      "title": "Generador de Link de WhatsApp con Mensaje Personalizado",
+      "category": "whatsapp",
+      "createdAt": "2026-12-11",
+      "updatedAt": "2026-12-11",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/generador-link-whatsapp/"
+    },
+    {
+      "slug": "generador-politica-privacidad-web",
+      "shortTitle": "Generador de Política de Privacidad Web",
+      "title": "Generador de Política de Privacidad para Sitios Web y Tiendas",
+      "category": "legal",
+      "createdAt": "2026-12-11",
+      "updatedAt": "2026-12-11",
+      "ctaPreset": "hostinger",
+      "url": "https://pymekit.tech/generador-politica-privacidad-web/"
+    },
+    {
+      "slug": "generador-calendario-contenidos",
+      "shortTitle": "Calendario de Contenidos",
+      "title": "Generador de Calendario de Contenidos para Redes Sociales",
+      "category": "marketing",
+      "createdAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/generador-calendario-contenidos/"
+    },
+    {
+      "slug": "generador-mensaje-bienvenida-whatsapp",
+      "shortTitle": "Bienvenida WhatsApp",
+      "title": "Generador de mensajes de bienvenida para WhatsApp Business",
+      "category": "whatsapp",
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/generador-mensaje-bienvenida-whatsapp/"
+    },
+    {
+      "slug": "calculadora-descuento-precio-final",
+      "shortTitle": "Descuentos y Precio",
+      "title": "Calculadora de Descuentos y Precio Final",
+      "category": "finanzas",
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/calculadora-descuento-precio-final/"
+    },
+    {
+      "slug": "generador-nda",
+      "shortTitle": "Generador NDA",
+      "title": "Generador de acuerdos de confidencialidad (NDA) gratis",
+      "category": "legal",
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "ctaPreset": "hostinger",
+      "url": "https://pymekit.tech/generador-nda/"
+    },
+    {
+      "slug": "calculadora-stock-minimo",
+      "shortTitle": "Stock Mínimo",
+      "title": "Calculadora de Stock Mínimo y Punto de Pedido para E-commerce",
+      "category": "ecommerce",
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/calculadora-stock-minimo/"
+    },
+    {
+      "slug": "calculadora-roi",
+      "shortTitle": "Calculadora ROI",
+      "title": "Calculadora de ROI: Mide el Retorno de Inversión de tus Proyectos",
+      "category": "finanzas",
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/calculadora-roi/"
+    },
+    {
+      "slug": "generador-contrato-servicios",
+      "shortTitle": "Contrato de Servicios",
+      "title": "Generador de Contratos de Servicios Profesionales",
+      "category": "legal",
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "ctaPreset": "hostinger",
+      "url": "https://pymekit.tech/generador-contrato-servicios/"
+    },
+    {
+      "slug": "calculadora-costo-envio",
+      "shortTitle": "Costo de Envio",
+      "title": "Calculadora de Costos de Envio para Tiendas Online y Logistica",
+      "category": "ecommerce",
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/calculadora-costo-envio/"
+    },
+    {
+      "slug": "generador-ideas-contenido",
+      "shortTitle": "Ideas de contenido",
+      "title": "Generador de ideas de contenido para redes sociales",
+      "category": "marketing",
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/generador-ideas-contenido/"
+    },
+    {
+      "slug": "generador-qr-whatsapp",
+      "shortTitle": "QR WhatsApp",
+      "title": "Generador de Codigos QR para WhatsApp Gratis",
+      "category": "whatsapp",
+      "createdAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/generador-qr-whatsapp/"
+    },
+    {
+      "slug": "calculadora-comisiones-marketplace",
+      "shortTitle": "Comisiones Marketplace",
+      "title": "Calculadora de Comisiones de Marketplaces",
+      "category": "ecommerce",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/calculadora-comisiones-marketplace/"
+    },
+    {
+      "slug": "calculadora-comisiones-mercado-pago-colombia",
+      "shortTitle": "Comisiones Mercado Pago CO",
+      "title": "Calculadora de Comisiones y Retenciones de Mercado Pago Colombia",
+      "category": "finanzas",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/calculadora-comisiones-mercado-pago-colombia/"
+    },
+    {
+      "slug": "generador-descripcion-productos",
+      "shortTitle": "Descripciones de Productos",
+      "title": "Generador de descripciones de productos para e-commerce",
+      "category": "ecommerce",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/generador-descripcion-productos/"
+    },
+    {
+      "slug": "generador-enlaces-cortos",
+      "shortTitle": "Enlaces Cortos",
+      "title": "Generador de Enlaces Cortos y Limpios para Campañas de Marketing",
+      "category": "marketing",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/generador-enlaces-cortos/"
+    },
+    {
+      "slug": "generador-factura-simple",
+      "shortTitle": "Factura Simple",
+      "title": "Generador de Facturas Simples y Profesionales en Linea",
+      "category": "legal",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "hostinger",
+      "url": "https://pymekit.tech/generador-factura-simple/"
+    },
+    {
+      "slug": "generador-bio-instagram",
+      "shortTitle": "Generador Bio Instagram",
+      "title": "Generador de Biografías para Instagram Optimizado para Conversión",
+      "category": "marketing",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/generador-bio-instagram/"
+    },
+    {
+      "slug": "generador-hashtags",
+      "shortTitle": "Generador de Hashtags",
+      "title": "Generador de Hashtags para Redes Sociales",
+      "category": "marketing",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/generador-hashtags/"
+    },
+    {
+      "slug": "generador-codigos-sku",
+      "shortTitle": "Generador SKU",
+      "title": "Generador de códigos SKU para productos",
+      "category": "ecommerce",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/generador-codigos-sku/"
+    },
+    {
+      "slug": "generador-utm",
+      "shortTitle": "Generador UTM",
+      "title": "Generador de códigos UTM para campañas",
+      "category": "marketing",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "ruiz-creative",
+      "url": "https://pymekit.tech/generador-utm/"
+    },
+    {
+      "slug": "generador-presupuestos",
+      "shortTitle": "Presupuestos",
+      "title": "Generador de presupuestos comerciales",
+      "category": "legal",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "hostinger",
+      "url": "https://pymekit.tech/generador-presupuestos/"
+    },
+    {
+      "slug": "calculadora-punto-equilibrio",
+      "shortTitle": "Punto de Equilibrio",
+      "title": "Calculadora de Punto de Equilibrio Financiero para PyMEs",
+      "category": "finanzas",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/calculadora-punto-equilibrio/"
+    },
+    {
+      "slug": "generador-recibo-pago",
+      "shortTitle": "Recibo de Pago",
+      "title": "Generador de Recibos de Pago",
+      "category": "legal",
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "ctaPreset": "hostinger",
+      "url": "https://pymekit.tech/generador-recibo-pago/"
+    },
+    {
+      "slug": "calculadora-comisiones-mercado-pago-mexico",
+      "shortTitle": "Comisiones Mercado Pago MX",
+      "title": "Calculadora de Comisiones de Mercado Pago México y Meses Sin Intereses",
+      "category": "finanzas",
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/calculadora-comisiones-mercado-pago-mexico/"
+    },
+    {
+      "slug": "calculadora-comisiones-mercado-pago-argentina",
+      "shortTitle": "Comisiones MP Argentina",
+      "title": "Calculadora de Comisiones de Mercado Pago Argentina",
+      "category": "finanzas",
+      "createdAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/calculadora-comisiones-mercado-pago-argentina/"
+    },
+    {
+      "slug": "generador-mensajes-confirmacion-turnos-whatsapp",
+      "shortTitle": "Confirmación de turnos",
+      "title": "Generador de mensajes de confirmación de turnos por WhatsApp",
+      "category": "whatsapp",
+      "createdAt": "2026-12-13",
+      "updatedAt": "2026-12-13",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/generador-mensajes-confirmacion-turnos-whatsapp/"
+    },
+    {
+      "slug": "generador-link-whatsapp-gimnasios",
+      "shortTitle": "Link WhatsApp Gimnasios",
+      "title": "Generador de link de WhatsApp para gimnasios y centros deportivos",
+      "category": "whatsapp",
+      "createdAt": "2026-12-13",
+      "updatedAt": "2026-12-13",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/generador-link-whatsapp-gimnasios/"
+    },
+    {
+      "slug": "generador-recordatorios-pago-whatsapp",
+      "shortTitle": "Recordatorios WhatsApp",
+      "title": "Generador de Recordatorios de Pago por WhatsApp para Pymes",
+      "category": "whatsapp",
+      "createdAt": "2026-12-12",
+      "updatedAt": "2026-12-12",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/generador-recordatorios-pago-whatsapp/"
+    },
+    {
+      "slug": "generador-link-whatsapp-inmobiliarias",
+      "shortTitle": "Link WhatsApp Inmobiliario",
+      "title": "Generador de Link de WhatsApp para Inmobiliarias y Agentes",
+      "category": "whatsapp",
+      "createdAt": "2026-12-11",
+      "updatedAt": "2026-12-11",
+      "ctaPreset": "jason",
+      "url": "https://pymekit.tech/generador-link-whatsapp-inmobiliarias/"
+    }
+  ]
+}
