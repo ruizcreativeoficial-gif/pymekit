@@ -1,0 +1,269 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="hora-entrada" class="pk-label">Hora de entrada</label>
+        <input
+          id="hora-entrada"
+          type="time"
+          value="09:00"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Inicio efectivo de la jornada.</p>
+      </div>
+      <div>
+        <label for="hora-salida" class="pk-label">Hora de salida</label>
+        <input
+          id="hora-salida"
+          type="time"
+          value="18:30"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Si es menor a la entrada, asume día siguiente.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="pausa-minutos" class="pk-label">Pausa / Descanso (minutos)</label>
+        <input
+          id="pausa-minutos"
+          type="number"
+          min="0"
+          max="480"
+          step="5"
+          value="60"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Tiempo de almuerzo no remunerado.</p>
+      </div>
+      <div>
+        <label for="jornada-limite" class="pk-label">Jornada diaria estándar (horas)</label>
+        <input
+          id="jornada-limite"
+          type="number"
+          min="1"
+          max="24"
+          step="0.5"
+          value="8"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Límite para calcular horas extra.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="dias-semana" class="pk-label">Días trabajados (proyección)</label>
+        <input
+          id="dias-semana"
+          type="number"
+          min="1"
+          max="7"
+          step="1"
+          value="5"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Para estimar el total semanal.</p>
+      </div>
+      <div>
+        <label for="tarifa-hora" class="pk-label">Valor hora base (opcional)</label>
+        <input
+          id="tarifa-hora"
+          type="number"
+          min="0"
+          step="0.5"
+          value="0"
+          placeholder="0.00"
+          class="pk-input font-mono tabular-nums"
+        />
+        <p class="pk-hint">Estima el pago bruto diario si lo deseas.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5">
+      <div class="rounded-xl border border-line bg-surface p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium uppercase tracking-wider text-muted">Total horas netas</span>
+          <span id="badge-estado" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">Jornada estándar</span>
+        </div>
+        <output id="resultado-principal" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">8h 30m</output>
+        <p id="resultado-decimal" class="mt-1 text-xs font-mono text-muted tabular-nums">Equivalente a 8.50 horas decimales</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs text-muted">
+          <span>Distribución de jornada</span>
+          <span id="barra-texto" class="font-mono tabular-nums">94% ord. / 6% ext.</span>
+        </div>
+        <div class="h-2.5 w-full rounded-full bg-surface border border-line overflow-hidden flex">
+          <div id="barra-ordinarias" class="h-full bg-accent transition-all duration-300" style="width: 94%"></div>
+          <div id="barra-extras" class="h-full bg-amber-500 transition-all duration-300" style="width: 6%"></div>
+        </div>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between px-4 py-2.5 gap-2">
+          <dt class="text-muted">Tiempo bruto en turno</dt>
+          <dd id="desglose-bruto" class="font-mono font-medium text-ink tabular-nums">9h 30m</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-2">
+          <dt class="text-muted">Horas ordinarias</dt>
+          <dd id="desglose-ordinarias" class="font-mono font-medium text-ink tabular-nums">8h 00m (8.00)</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-2">
+          <dt class="text-muted">Horas extra diarias</dt>
+          <dd id="desglose-extras" class="font-mono font-medium text-ink tabular-nums">0h 30m (0.50)</dd>
+        </div>
+        <div class="flex items-center justify-between px-4 py-2.5 gap-2">
+          <dt class="text-muted">Proyección semanal</dt>
+          <dd id="desglose-semanal" class="font-mono font-medium text-ink tabular-nums">42.50 h</dd>
+        </div>
+        <div id="fila-pago" class="hidden flex items-center justify-between px-4 py-2.5 gap-2">
+          <dt class="text-muted">Pago base estimado (día)</dt>
+          <dd id="desglose-pago" class="font-mono font-medium text-ink tabular-nums">0.00</dd>
+        </div>
+      </dl>
+    </div>
+
+    <button type="button" id="btn-copiar" class="pk-btn-primary w-full text-sm">
+      Copiar resumen de jornada
+    </button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const inputEntrada = document.getElementById("hora-entrada");
+    const inputSalida = document.getElementById("hora-salida");
+    const inputPausa = document.getElementById("pausa-minutos");
+    const inputLimite = document.getElementById("jornada-limite");
+    const inputDias = document.getElementById("dias-semana");
+    const inputTarifa = document.getElementById("tarifa-hora");
+
+    const elPrincipal = document.getElementById("resultado-principal");
+    const elDecimal = document.getElementById("resultado-decimal");
+    const elBadge = document.getElementById("badge-estado");
+    const elBarraTexto = document.getElementById("barra-texto");
+    const elBarraOrd = document.getElementById("barra-ordinarias");
+    const elBarraExt = document.getElementById("barra-extras");
+
+    const elBruto = document.getElementById("desglose-bruto");
+    const elOrdinarias = document.getElementById("desglose-ordinarias");
+    const elExtras = document.getElementById("desglose-extras");
+    const elSemanal = document.getElementById("desglose-semanal");
+    const elFilaPago = document.getElementById("fila-pago");
+    const elPago = document.getElementById("desglose-pago");
+    const btnCopiar = document.getElementById("btn-copiar");
+
+    let ultimoResumen = "";
+
+    function parseTimeToMinutes(timeStr) {
+      if (!timeStr || !timeStr.includes(":")) return 0;
+      const parts = timeStr.split(":");
+      const h = parseInt(parts[0], 10) || 0;
+      const m = parseInt(parts[1], 10) || 0;
+      return h * 60 + m;
+    }
+
+    function formatMinutesToHM(totalMins) {
+      const mins = Math.max(0, Math.round(totalMins));
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return h + "h " + String(m).padStart(2, "0") + "m";
+    }
+
+    function calcular() {
+      const minEntrada = parseTimeToMinutes(inputEntrada.value);
+      const minSalida = parseTimeToMinutes(inputSalida.value);
+      const pausa = Math.max(0, parseFloat(inputPausa.value) || 0);
+      const limiteHoras = Math.max(0.5, parseFloat(inputLimite.value) || 8);
+      const dias = Math.max(1, Math.min(7, parseInt(inputDias.value, 10) || 5));
+      const tarifa = Math.max(0, parseFloat(inputTarifa.value) || 0);
+
+      let diffBruto = minSalida - minEntrada;
+      if (diffBruto < 0) {
+        diffBruto += 24 * 60;
+      }
+
+      const netoMins = Math.max(0, diffBruto - pausa);
+      const netoHoras = netoMins / 60;
+
+      const limiteMins = limiteHoras * 60;
+      const ordinariasMins = Math.min(netoMins, limiteMins);
+      const extrasMins = Math.max(0, netoMins - limiteMins);
+
+      const ordinariasHoras = ordinariasMins / 60;
+      const extrasHoras = extrasMins / 60;
+      const semanalHoras = netoHoras * dias;
+
+      elPrincipal.textContent = formatMinutesToHM(netoMins);
+      elDecimal.textContent = "Equivalente a " + netoHoras.toFixed(2) + " horas decimales";
+
+      elBruto.textContent = formatMinutesToHM(diffBruto);
+      elOrdinarias.textContent = formatMinutesToHM(ordinariasMins) + " (" + ordinariasHoras.toFixed(2) + ")";
+      elExtras.textContent = formatMinutesToHM(extrasMins) + " (" + extrasHoras.toFixed(2) + ")";
+      elSemanal.textContent = semanalHoras.toFixed(2) + " h (" + dias + " d)";
+
+      if (extrasMins > 0) {
+        elBadge.textContent = "Incluye horas extra";
+        elBadge.className = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400";
+      } else {
+        elBadge.textContent = "Jornada estándar";
+        elBadge.className = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400";
+      }
+
+      if (netoMins > 0) {
+        const pctOrd = Math.round((ordinariasMins / netoMins) * 100);
+        const pctExt = 100 - pctOrd;
+        elBarraOrd.style.width = pctOrd + "%";
+        elBarraExt.style.width = pctExt + "%";
+        elBarraTexto.textContent = pctOrd + "% ord. / " + pctExt + "% ext.";
+      } else {
+        elBarraOrd.style.width = "0%";
+        elBarraExt.style.width = "0%";
+        elBarraTexto.textContent = "0% ord. / 0% ext.";
+      }
+
+      if (tarifa > 0) {
+        const pagoEstimado = netoHoras * tarifa;
+        elFilaPago.classList.remove("hidden");
+        elPago.textContent = pagoEstimado.toFixed(2);
+      } else {
+        elFilaPago.classList.add("hidden");
+      }
+
+      elPrincipal.classList.remove("pk-pulse-once");
+      void elPrincipal.offsetWidth;
+      elPrincipal.classList.add("pk-pulse-once");
+
+      ultimoResumen =
+        "Resumen de Horas Trabajadas:\n" +
+        "- Entrada: " + inputEntrada.value + " | Salida: " + inputSalida.value + "\n" +
+        "- Pausa: " + pausa + " min\n" +
+        "- Total neto: " + formatMinutesToHM(netoMins) + " (" + netoHoras.toFixed(2) + " h)\n" +
+        "- Ordinarias: " + ordinariasHoras.toFixed(2) + " h | Extras: " + extrasHoras.toFixed(2) + " h\n" +
+        "- Proyección semanal (" + dias + " días): " + semanalHoras.toFixed(2) + " h";
+    }
+
+    [inputEntrada, inputSalida, inputPausa, inputLimite, inputDias, inputTarifa].forEach(function (el) {
+      el.addEventListener("input", calcular);
+      el.addEventListener("change", calcular);
+    });
+
+    btnCopiar.addEventListener("click", function () {
+      if (!ultimoResumen) return;
+      navigator.clipboard.writeText(ultimoResumen).then(function () {
+        const textoOriginal = btnCopiar.textContent;
+        btnCopiar.textContent = "¡Copiado!";
+        setTimeout(function () {
+          btnCopiar.textContent = textoOriginal;
+        }, 1800);
+      });
+    });
+
+    calcular();
+  })();
+</script>
