@@ -1,0 +1,141 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="space-y-1">
+      <h3 class="text-base font-semibold text-ink">Parámetros del cálculo</h3>
+      <p class="text-xs text-muted">Ingresa la fecha de inicio y la fecha de finalización para calcular los días hábiles.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="space-y-1.5">
+        <label for="fecha-inicio" class="pk-label">Fecha de inicio</label>
+        <input type="date" id="fecha-inicio" class="pk-input font-mono tabular-nums" />
+        <p class="pk-hint">Fecha inicial del plazo.</p>
+      </div>
+      <div class="space-y-1.5">
+        <label for="fecha-fin" class="pk-label">Fecha de finalización</label>
+        <input type="date" id="fecha-fin" class="pk-input font-mono tabular-nums" />
+        <p class="pk-hint">Fecha final del plazo.</p>
+      </div>
+    </div>
+  </div>
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Resultado del cálculo</span>
+        <span id="estado-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">Plazo válido</span>
+      </div>
+      <div>
+        <span class="text-xs text-muted block">Días hábiles (Lunes a Viernes)</span>
+        <output id="out-habiles" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">0</output>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3 min-w-0">
+          <dt class="text-muted">Días naturales totales</dt>
+          <dd id="out-naturales" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0</dd>
+        </div>
+        <div class="flex items-center justify-between p-3 min-w-0">
+          <dt class="text-muted">Fines de semana (Sáb/Dom)</dt>
+          <dd id="out-fines" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0</dd>
+        </div>
+        <div class="flex items-center justify-between p-3 min-w-0">
+          <dt class="text-muted">Semanas completas</dt>
+          <dd id="out-semanas" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0</dd>
+        </div>
+      </dl>
+    </div>
+    <button type="button" id="btn-copiar" class="pk-btn-primary w-full text-sm">Copiar resultado</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const fechaInicioInput = document.getElementById('fecha-inicio');
+    const fechaFinInput = document.getElementById('fecha-fin');
+    const outHabiles = document.getElementById('out-habiles');
+    const outNaturales = document.getElementById('out-naturales');
+    const outFines = document.getElementById('out-fines');
+    const outSemanas = document.getElementById('out-semanas');
+    const estadoBadge = document.getElementById('estado-badge');
+    const btnCopiar = document.getElementById('btn-copiar');
+
+    if (!fechaInicioInput || !fechaFinInput) return;
+
+    // Inicializar con fechas por defecto (hoy y 15 días después)
+    const hoy = new Date();
+    const formatoFecha = (d) => d.toISOString().split('T')[0];
+    fechaInicioInput.value = formatoFecha(hoy);
+    
+    const futuro = new Date(hoy);
+    futuro.setDate(futuro.getDate() + 15);
+    fechaFinInput.value = formatoFecha(futuro);
+
+    function calcular() {
+      const fInicioVal = fechaInicioInput.value;
+      const fFinVal = fechaFinInput.value;
+      if (!fInicioVal || !fFinVal) return;
+
+      const d1 = new Date(fInicioVal + 'T00:00:00');
+      const d2 = new Date(fFinVal + 'T00:00:00');
+
+      if (d1 > d2) {
+        outHabiles.textContent = '0';
+        outNaturales.textContent = '0';
+        outFines.textContent = '0';
+        outSemanas.textContent = '0';
+        estadoBadge.textContent = 'Fecha inválida';
+        estadoBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-600 dark:text-red-400';
+        return;
+      }
+
+      estadoBadge.textContent = 'Plazo válido';
+      estadoBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400';
+
+      let diasNaturales = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+      let habiles = 0;
+      let fines = 0;
+
+      let current = new Date(d1);
+      while (current <= d2) {
+        const day = current.getDay();
+        if (day === 0 || day === 6) {
+          fines++;
+        } else {
+          habiles++;
+        }
+        current.setDate(current.getDate() + 1);
+      }
+
+      let semanas = (diasNaturales / 7).toFixed(1);
+
+      outHabiles.textContent = habiles;
+      outNaturales.textContent = diasNaturales;
+      outFines.textContent = fines;
+      outSemanas.textContent = semanas;
+
+      // Animación sutil de pulso
+      const panel = outHabiles.closest('.lg\:col-span-5');
+      if (panel) {
+        panel.classList.remove('pk-pulse-once');
+        void panel.offsetWidth;
+        panel.classList.add('pk-pulse-once');
+      }
+    }
+
+    fechaInicioInput.addEventListener('change', calcular);
+    fechaFinInput.addEventListener('change', calcular);
+
+    if (btnCopiar) {
+      btnCopiar.addEventListener('click', function() {
+        const texto = `Días hábiles: ${outHabiles.textContent} | Días naturales: ${outNaturales.textContent} | Fines de semana: ${outFines.textContent}`;
+        navigator.clipboard.writeText(texto).then(function() {
+          const originalText = btnCopiar.textContent;
+          btnCopiar.textContent = '¡Copiado!';
+          setTimeout(function() {
+            btnCopiar.textContent = originalText;
+          }, 2000);
+        });
+      });
+    }
+
+    calcular();
+  })();
+</script>
