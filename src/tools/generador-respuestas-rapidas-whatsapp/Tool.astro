@@ -1,0 +1,104 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <h2 class="text-lg font-semibold text-ink">Configura tu plantilla</h2>
+      <p class="text-sm text-muted mt-1">Personaliza los datos para generar tu respuesta rápida optimizada.</p>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label for="categoria-select" class="pk-label">Categoría de Respuesta</label>
+        <select id="categoria-select" class="pk-input mt-1">
+          <option value="precio">Cotización / Precios</option>
+          <option value="horario" selected>Horarios y Ubicación</option>
+          <option value="catalogo">Envío de Catálogo</option>
+          <option value="soporte">Soporte y Ayuda</option>
+        </select>
+        <p class="pk-hint mt-1">Elige el objetivo principal de este mensaje.</p>
+      </div>
+      <div>
+        <label for="negocio-input" class="pk-label">Nombre de tu Negocio</label>
+        <input type="text" id="negocio-input" value="PymeKit" class="pk-input mt-1" placeholder="Ej. Tienda Alfa">
+      </div>
+      <div>
+        <label for="atajo-input" class="pk-label">Atajo Corto (para WhatsApp)</label>
+        <input type="text" id="atajo-input" value="/ubicacion" class="pk-input mt-1 font-mono" placeholder="Ej. /precio">
+      </div>
+      <div>
+        <label for="detalle-input" class="pk-label">Detalle o Enlace Clave</label>
+        <input type="text" id="detalle-input" value="Av. Principal 123, Oficina 405" class="pk-input mt-1" placeholder="Ej. https://tuweb.com/catalogo">
+      </div>
+    </div>
+  </div>
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Vista Previa del Mensaje</span>
+        <output id="resultado-output" class="mt-2 block font-mono text-sm sm:text-base font-normal text-ink bg-surface border border-line rounded-xl p-4 whitespace-pre-wrap pk-safe-token"></output>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-muted">Atajo configurado</dt>
+          <dd id="stat-atajo" class="font-mono font-medium text-ink pk-safe-token">/ubicacion</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-muted">Caracteres totales</dt>
+          <dd id="stat-caracteres" class="font-mono font-bold text-ink tabular-nums">0</dd>
+        </div>
+      </dl>
+    </div>
+    <button type="button" id="btn-copiar" class="pk-btn-primary w-full text-sm">
+      Copiar Respuesta Rápida
+    </button>
+  </div>
+</div>
+<script>
+  const categoriaSelect = document.getElementById('categoria-select');
+  const negocioInput = document.getElementById('negocio-input');
+  const atajoInput = document.getElementById('atajo-input');
+  const detalleInput = document.getElementById('detalle-input');
+  const resultadoOutput = document.getElementById('resultado-output');
+  const statAtajo = document.getElementById('stat-atajo');
+  const statCaracteres = document.getElementById('stat-caracteres');
+  const btnCopiar = document.getElementById('btn-copiar');
+  function generarRespuesta() {
+    const cat = categoriaSelect.value;
+    const negocio = negocioInput.value.trim() || 'Mi Negocio';
+    const atajo = atajoInput.value.trim() || '/info';
+    const detalle = detalleInput.value.trim() || 'Información general';
+    let texto = '';
+    if (cat === 'precio') {
+      texto = `¡Hola! Gracias por escribir a ${negocio}. Con gusto te compartimos información sobre nuestros precios y planes disponibles.\n\nDetalle / Valor:\n${detalle}\n\n¿Te gustaría que te enviemos el PDF completo o prefieres agendar una llamada breve para asesorarte?`;
+    } else if (cat === 'horario') {
+      texto = `¡Hola! Qué gusto saludarte desde ${negocio}. Aquí tienes los datos de nuestra ubicación y horarios de atención:\n\n${detalle}\n\nTe esperamos o puedes escribirnos por cualquier consulta adicional. ¡Buen día!`;
+    } else if (cat === 'catalogo') {
+      texto = `¡Hola! Bienvenidos a ${negocio}. Puedes revisar nuestro catálogo digital actualizado y realizar tus pedidos directamente aquí:\n\n${detalle}\n\n¿Buscas algún producto en especial para ayudarte a encontrarlo más rápido?`;
+    } else {
+      texto = `¡Hola! Te contactas con el servicio de soporte de ${negocio}. Estamos aquí para ayudarte.\n\nDetalle de consulta:\n${detalle}\n\nPor favor, indícanos tu número de pedido o describe brevemente tu inconveniente para resolverlo de inmediato.`;
+    }
+    resultadoOutput.textContent = texto;
+    statAtajo.textContent = atajo;
+    statCaracteres.textContent = texto.length;
+    resultadoOutput.classList.remove('pk-pulse-once');
+    void resultadoOutput.offsetWidth;
+    resultadoOutput.classList.add('pk-pulse-once');
+  }
+  [categoriaSelect, negocioInput, atajoInput, detalleInput].forEach(el => {
+    el.addEventListener('input', generarRespuesta);
+    el.addEventListener('change', generarRespuesta);
+  });
+  btnCopiar.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(resultadoOutput.textContent);
+      const originalText = btnCopiar.textContent;
+      btnCopiar.textContent = '¡Copiado al portapapeles!';
+      btnCopiar.classList.add('bg-emerald-600', 'text-white');
+      setTimeout(() => {
+        btnCopiar.textContent = originalText;
+        btnCopiar.classList.remove('bg-emerald-600', 'text-white');
+      }, 2000);
+    } catch (e) {
+      console.error(e);
+    }
+  });
+  generarRespuesta();
+</script>
