@@ -1,0 +1,153 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <label for="basePrice" class="pk-label">Precio Unitario Base ($)</label>
+      <input type="number" id="basePrice" value="25.00" min="0.01" step="0.01" class="pk-input font-mono tabular-nums" />
+      <p class="pk-hint">Precio regular de venta al publico por una sola unidad.</p>
+    </div>
+
+    <div>
+      <label for="unitCost" class="pk-label">Costo Unitario de Produccion ($)</label>
+      <input type="number" id="unitCost" value="9.00" min="0" step="0.01" class="pk-input font-mono tabular-nums" />
+      <p class="pk-hint">Costo directo de fabricacion, materia prima o adquisicion por unidad.</p>
+    </div>
+
+    <div>
+      <label for="quantity" class="pk-label">Cantidad de Unidades en el Lote</label>
+      <input type="number" id="quantity" value="50" min="1" step="1" class="pk-input font-mono tabular-nums" />
+      <p class="pk-hint">Numero de unidades solicitadas en la compra por volumen.</p>
+    </div>
+
+    <div>
+      <label for="discountRate" class="pk-label">Descuento por Volumen (%)</label>
+      <input type="number" id="discountRate" value="15" min="0" max="100" step="0.5" class="pk-input font-mono tabular-nums" />
+      <p class="pk-hint">Porcentaje de rebaja aplicado por comprar al por mayor en este tramo.</p>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-6">
+      <div>
+        <span class="text-xs font-semibold tracking-wider text-muted uppercase">Ganancia Total del Lote</span>
+        <output id="outTotalProfit" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">$0.00</output>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3.5 sm:px-4">
+          <dt class="text-muted">Precio con Descuento:</dt>
+          <dd id="outDiscountedPrice" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$0.00</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5 sm:px-4">
+          <dt class="text-muted">Margen Unitario:</dt>
+          <dd id="outUnitMargin" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0%</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5 sm:px-4">
+          <dt class="text-muted">Ingreso Total Bruto:</dt>
+          <dd id="outTotalRevenue" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$0.00</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5 sm:px-4">
+          <dt class="text-muted">Costo Total Lote:</dt>
+          <dd id="outTotalCost" class="font-mono font-medium text-ink tabular-nums pk-safe-token">$0.00</dd>
+        </div>
+      </dl>
+
+      <div id="statusBadge" class="rounded-lg p-3 text-xs font-medium text-center pk-safe-token bg-emerald-50 text-emerald-700 border border-emerald-200">
+        Operacion rentable con margen saludable
+      </div>
+    </div>
+
+    <div>
+      <button type="button" id="copyBtn" class="pk-btn-primary w-full text-sm">
+        Copiar Resumen de Descuento
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const basePriceInput = document.getElementById('basePrice');
+    const unitCostInput = document.getElementById('unitCost');
+    const quantityInput = document.getElementById('quantity');
+    const discountRateInput = document.getElementById('discountRate');
+
+    const outTotalProfit = document.getElementById('outTotalProfit');
+    const outDiscountedPrice = document.getElementById('outDiscountedPrice');
+    const outUnitMargin = document.getElementById('outUnitMargin');
+    const outTotalRevenue = document.getElementById('outTotalRevenue');
+    const outTotalCost = document.getElementById('outTotalCost');
+    const statusBadge = document.getElementById('statusBadge');
+    const copyBtn = document.getElementById('copyBtn');
+
+    function formatCurrency(val) {
+      return '$' + val.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculate() {
+      const base = parseFloat(basePriceInput.value) || 0;
+      const cost = parseFloat(unitCostInput.value) || 0;
+      const qty = parseInt(quantityInput.value, 10) || 0;
+      const discount = parseFloat(discountRateInput.value) || 0;
+
+      const discountedPrice = Math.max(0, base * (1 - (discount / 100)));
+      const unitProfit = discountedPrice - cost;
+      const totalRevenue = discountedPrice * qty;
+      const totalCost = cost * qty;
+      const totalProfit = unitProfit * qty;
+      
+      let unitMargin = 0;
+      if (discountedPrice > 0) {
+        unitMargin = ((discountedPrice - cost) / discountedPrice) * 100;
+      }
+
+      outTotalProfit.textContent = formatCurrency(totalProfit);
+      outDiscountedPrice.textContent = formatCurrency(discountedPrice);
+      outUnitMargin.textContent = unitMargin.toFixed(1) + '%';
+      outTotalRevenue.textContent = formatCurrency(totalRevenue);
+      outTotalCost.textContent = formatCurrency(totalCost);
+
+      if (unitMargin < 0) {
+        statusBadge.className = 'rounded-lg p-3 text-xs font-medium text-center pk-safe-token bg-rose-50 text-rose-700 border border-rose-200';
+        statusBadge.textContent = 'Alerta: El descuento genera perdidas operativas';
+      } else if (unitMargin < 15) {
+        statusBadge.className = 'rounded-lg p-3 text-xs font-medium text-center pk-safe-token bg-amber-50 text-amber-700 border border-amber-200';
+        statusBadge.textContent = 'Precaucion: Margen bajo, evalua costos logisticos';
+      } else {
+        statusBadge.className = 'rounded-lg p-3 text-xs font-medium text-center pk-safe-token bg-emerald-50 text-emerald-700 border border-emerald-200';
+        statusBadge.textContent = 'Operacion rentable con margen saludable';
+      }
+
+      outTotalProfit.classList.add('pk-pulse-once');
+      setTimeout(() => {
+        outTotalProfit.classList.remove('pk-pulse-once');
+      }, 400);
+    }
+
+    [basePriceInput, unitCostInput, quantityInput, discountRateInput].forEach(input => {
+      input.addEventListener('input', calculate);
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const text = `Simulacion Descuento por Volumen:\n` +
+          `- Precio Base: ${basePriceInput.value}\n` +
+          `- Costo Unitario: ${unitCostInput.value}\n` +
+          `- Cantidad: ${quantityInput.value}\n` +
+          `- Descuento: ${discountRateInput.value}%\n` +
+          `- Precio con Descuento: ${outDiscountedPrice.textContent}\n` +
+          `- Margen Unitario: ${outUnitMargin.textContent}\n` +
+          `- Ganancia Total: ${outTotalProfit.textContent}`;
+
+        navigator.clipboard.writeText(text).then(() => {
+          const originalText = copyBtn.textContent;
+          copyBtn.textContent = '¡Copiado!';
+          setTimeout(() => {
+            copyBtn.textContent = originalText;
+          }, 2000);
+        });
+      });
+    }
+
+    calculate();
+  })();
+</script>
