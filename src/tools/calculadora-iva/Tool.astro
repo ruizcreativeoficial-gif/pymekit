@@ -1,0 +1,156 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="space-y-2">
+      <label class="pk-label" for="calcMode">Modo de cálculo</label>
+      <select id="calcMode" class="pk-input font-mono tabular-nums">
+        <option value="add">Añadir IVA (Partir de Base Imponible)</option>
+        <option value="extract">Desglosar IVA (Partir de Total con IVA)</option>
+      </select>
+      <p class="pk-hint">Selecciona si deseas sumar el impuesto o extraerlo del precio final.</p>
+    </div>
+
+    <div class="space-y-2" id="amountContainer">
+      <label class="pk-label" for="inputAmount" id="amountLabel">Base imponible (sin IVA)</label>
+      <div class="relative">
+        <input type="number" id="inputAmount" class="pk-input font-mono tabular-nums" value="1000" min="0" step="any" />
+      </div>
+      <p class="pk-hint" id="amountHint">Introduce el importe neto antes de impuestos.</p>
+    </div>
+
+    <div class="space-y-2">
+      <label class="pk-label" for="taxRate">Tipo de IVA (%)</label>
+      <div class="grid grid-cols-4 gap-2 mb-2">
+        <button type="button" class="pk-btn-preset text-xs py-1.5 px-2 rounded-lg border border-line bg-panel hover:bg-surface text-ink transition-colors" data-rate="4">4%</button>
+        <button type="button" class="pk-btn-preset text-xs py-1.5 px-2 rounded-lg border border-line bg-panel hover:bg-surface text-ink transition-colors" data-rate="10">10%</button>
+        <button type="button" class="pk-btn-preset text-xs py-1.5 px-2 rounded-lg border border-line bg-panel hover:bg-surface text-ink transition-colors" data-rate="19">19%</button>
+        <button type="button" class="pk-btn-preset text-xs py-1.5 px-2 rounded-lg border border-line bg-panel hover:bg-surface text-ink transition-colors" data-rate="21">21%</button>
+      </div>
+      <input type="number" id="taxRate" class="pk-input font-mono tabular-nums" value="21" min="0" max="100" step="any" />
+      <p class="pk-hint">Porcentaje de impuesto aplicable a la operación.</p>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-5">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Resultado Principal</span>
+        <output id="mainResult" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">0.00</output>
+        <p class="text-xs text-muted mt-1" id="mainResultLabel">Total con IVA incluido</p>
+      </div>
+
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3 sm:p-4 min-w-0">
+          <dt class="text-muted truncate pr-2">Base Imponible</dt>
+          <dd id="resBase" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0.00</dd>
+        </div>
+        <div class="flex items-center justify-between p-3 sm:p-4 min-w-0">
+          <dt class="text-muted truncate pr-2">Cuota de IVA</dt>
+          <dd id="resIva" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0.00</dd>
+        </div>
+        <div class="flex items-center justify-between p-3 sm:p-4 min-w-0">
+          <dt class="text-muted truncate pr-2">Total con IVA</dt>
+          <dd id="resTotal" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0.00</dd>
+        </div>
+      </dl>
+
+      <div class="p-3 rounded-xl border border-line bg-surface flex items-center justify-between">
+        <span class="text-xs text-muted">Porcentaje aplicado</span>
+        <span id="resBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 pk-safe-token">21%</span>
+      </div>
+    </div>
+
+    <button type="button" id="btnCopy" class="pk-btn-primary w-full text-sm">
+      Copiar resultados
+    </button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const calcMode = document.getElementById('calcMode');
+    const inputAmount = document.getElementById('inputAmount');
+    const taxRate = document.getElementById('taxRate');
+    const amountLabel = document.getElementById('amountLabel');
+    const amountHint = document.getElementById('amountHint');
+    const mainResult = document.getElementById('mainResult');
+    const mainResultLabel = document.getElementById('mainResultLabel');
+    const resBase = document.getElementById('resBase');
+    const resIva = document.getElementById('resIva');
+    const resTotal = document.getElementById('resTotal');
+    const resBadge = document.getElementById('resBadge');
+    const btnCopy = document.getElementById('btnCopy');
+    const presetButtons = document.querySelectorAll('.pk-btn-preset');
+
+    function formatCurrency(val) {
+      return new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
+    }
+
+    function calculate() {
+      const mode = calcMode.value;
+      const amount = parseFloat(inputAmount.value) || 0;
+      const rate = parseFloat(taxRate.value) || 0;
+
+      let base = 0;
+      let iva = 0;
+      let total = 0;
+
+      if (mode === 'add') {
+        base = amount;
+        iva = base * (rate / 100);
+        total = base + iva;
+        mainResult.textContent = formatCurrency(total);
+        mainResultLabel.textContent = 'Total con IVA incluido';
+      } else {
+        total = amount;
+        base = rate === 0 ? total : total / (1 + rate / 100);
+        iva = total - base;
+        mainResult.textContent = formatCurrency(base);
+        mainResultLabel.textContent = 'Base imponible (sin IVA)';
+      }
+
+      resBase.textContent = formatCurrency(base);
+      resIva.textContent = formatCurrency(iva);
+      resTotal.textContent = formatCurrency(total);
+      resBadge.textContent = rate + '%';
+
+      mainResult.classList.remove('pk-pulse-once');
+      void mainResult.offsetWidth;
+      mainResult.classList.add('pk-pulse-once');
+    }
+
+    calcMode.addEventListener('change', function() {
+      if (calcMode.value === 'add') {
+        amountLabel.textContent = 'Base imponible (sin IVA)';
+        amountHint.textContent = 'Introduce el importe neto antes de impuestos.';
+      } else {
+        amountLabel.textContent = 'Total con IVA incluido';
+        amountHint.textContent = 'Introduce el importe bruto final.';
+      }
+      calculate();
+    });
+
+    inputAmount.addEventListener('input', calculate);
+    taxRate.addEventListener('input', calculate);
+
+    presetButtons.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const rate = btn.getAttribute('data-rate');
+        taxRate.value = rate;
+        calculate();
+      });
+    });
+
+    btnCopy.addEventListener('click', function() {
+      const textToCopy = 'Base Imponible: ' + resBase.textContent + ' | IVA (' + taxRate.value + '%): ' + resIva.textContent + ' | Total con IVA: ' + resTotal.textContent;
+      navigator.clipboard.writeText(textToCopy).then(function() {
+        const originalText = btnCopy.textContent;
+        btnCopy.textContent = '¡Copiado!';
+        setTimeout(function() {
+          btnCopy.textContent = originalText;
+        }, 2000);
+      });
+    });
+
+    calculate();
+  })();
+</script>
