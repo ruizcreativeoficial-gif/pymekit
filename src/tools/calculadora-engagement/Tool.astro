@@ -1,0 +1,107 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div class="space-y-1.5">
+      <label for="calc-followers" class="pk-label">Total de Seguidores</label>
+      <input type="number" id="calc-followers" class="pk-input font-mono tabular-nums" value="5000" min="1" step="1" />
+      <p class="pk-hint">Numero total de seguidores o suscriptores en la plataforma.</p>
+    </div>
+    <div class="space-y-1.5">
+      <label for="calc-likes" class="pk-label">Total de Me gusta (Likes)</label>
+      <input type="number" id="calc-likes" class="pk-input font-mono tabular-nums" value="250" min="0" step="1" />
+      <p class="pk-hint">Cantidad de reacciones recibidas en la publicacion.</p>
+    </div>
+    <div class="space-y-1.5">
+      <label for="calc-comments" class="pk-label">Total de Comentarios</label>
+      <input type="number" id="calc-comments" class="pk-input font-mono tabular-nums" value="35" min="0" step="1" />
+      <p class="pk-hint">Numero de comentarios generados por la audiencia.</p>
+    </div>
+    <div class="space-y-1.5">
+      <label for="calc-shares" class="pk-label">Total de Compartidos / Guardados</label>
+      <input type="number" id="calc-shares" class="pk-input font-mono tabular-nums" value="15" min="0" step="1" />
+      <p class="pk-hint">Veces que la publicacion fue compartida o guardada.</p>
+    </div>
+  </div>
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-6 min-w-0">
+      <div>
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Tasa de Engagement</span>
+        <output id="out-rate" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">0.00%</output>
+        <p id="out-status" class="mt-1 text-xs text-muted pk-safe-token">Calculando rendimiento...</p>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3.5 min-w-0">
+          <dt class="text-muted truncate pr-2">Interacciones Totales</dt>
+          <dd id="out-total-inter" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5 min-w-0">
+          <dt class="text-muted truncate pr-2">Promedio por Metrica</dt>
+          <dd id="out-avg" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0</dd>
+        </div>
+      </dl>
+    </div>
+    <button type="button" id="btn-copy" class="pk-btn-primary w-full text-sm">Copiar resultados</button>
+  </div>
+</div>
+<script>
+(function() {
+  const elFollowers = document.getElementById('calc-followers');
+  const elLikes = document.getElementById('calc-likes');
+  const elComments = document.getElementById('calc-comments');
+  const elShares = document.getElementById('calc-shares');
+  const outRate = document.getElementById('out-rate');
+  const outStatus = document.getElementById('out-status');
+  const outTotalInter = document.getElementById('out-total-inter');
+  const outAvg = document.getElementById('out-avg');
+  const btnCopy = document.getElementById('btn-copy');
+
+  function calculate() {
+    const followers = Math.max(1, parseFloat(elFollowers.value) || 0);
+    const likes = Math.max(0, parseFloat(elLikes.value) || 0);
+    const comments = Math.max(0, parseFloat(elComments.value) || 0);
+    const shares = Math.max(0, parseFloat(elShares.value) || 0);
+
+    const totalInteractions = likes + comments + shares;
+    const rate = (totalInteractions / followers) * 100;
+    const avg = totalInteractions > 0 ? (totalInteractions / 3).toFixed(1) : '0';
+
+    outRate.textContent = rate.toFixed(2) + '%';
+    outTotalInter.textContent = totalInteractions.toLocaleString('es-ES');
+    outAvg.textContent = avg;
+
+    let statusText = 'Rendimiento bajo';
+    if (rate >= 5) {
+      statusText = 'Excelente nivel de conexion';
+    } else if (rate >= 3) {
+      statusText = 'Buen rendimiento saludable';
+    } else if (rate >= 1) {
+      statusText = 'Rendimiento promedio';
+    }
+    outStatus.textContent = statusText;
+
+    outRate.classList.remove('pk-pulse-once');
+    void outRate.offsetWidth;
+    outRate.classList.add('pk-pulse-once');
+  }
+
+  [elFollowers, elLikes, elComments, elShares].forEach(input => {
+    if (input) {
+      input.addEventListener('input', calculate);
+    }
+  });
+
+  if (btnCopy) {
+    btnCopy.addEventListener('click', function() {
+      const textToCopy = 'Tasa de Engagement: ' + outRate.textContent + ' | Interacciones: ' + outTotalInter.textContent + ' | Estado: ' + outStatus.textContent;
+      navigator.clipboard.writeText(textToCopy).then(function() {
+        const originalText = btnCopy.textContent;
+        btnCopy.textContent = '¡Copiado!';
+        setTimeout(function() {
+          btnCopy.textContent = originalText;
+        }, 2000);
+      });
+    });
+  }
+
+  calculate();
+})();
+</script>
