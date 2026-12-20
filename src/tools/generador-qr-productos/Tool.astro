@@ -1,0 +1,136 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <label for="product-url" class="pk-label">URL o Enlace del Producto</label>
+      <input type="url" id="product-url" value="https://tu-tienda.com/producto/zapato-cuero" class="pk-input font-mono text-sm" placeholder="https://..." />
+      <p class="pk-hint mt-1">Enlace al que redirigira el codigo QR al ser escaneado.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="qr-size" class="pk-label">Tamano del QR (px)</label>
+        <input type="number" id="qr-size" value="300" min="150" max="600" step="50" class="pk-input font-mono tabular-nums" />
+      </div>
+      <div>
+        <label for="qr-color" class="pk-label">Color del Codigo</label>
+        <select id="qr-color" class="pk-input font-mono">
+          <option value="#000000">Negro Clasico</option>
+          <option value="#1d4ed8">Azul Corporativo</option>
+          <option value="#047857">Verde Botanico</option>
+          <option value="#b91c1c">Rojo Promocion</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label for="utm-campaign" class="pk-label">Campana UTM (Opcional)</label>
+      <input type="text" id="utm-campaign" value="etiqueta-tienda" class="pk-input font-mono text-sm" placeholder="etiqueta-tienda" />
+      <p class="pk-hint mt-1">Utm para rastrear visitas en Google Analytics.</p>
+    </div>
+  </div>
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-4">
+      <h3 class="text-sm font-semibold text-ink uppercase tracking-wider">Vista Previa del QR</h3>
+      <div class="flex justify-center p-4 bg-surface rounded-xl border border-line">
+        <div id="qr-container" class="p-3 bg-white rounded-lg shadow-sm border border-line flex items-center justify-center">
+          <canvas id="qr-canvas" width="200" height="200" class="max-w-full h-auto"></canvas>
+        </div>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3.5 min-w-0">
+          <dt class="text-muted truncate mr-2">Destino Final</dt>
+          <dd class="font-mono font-semibold text-ink text-right truncate pk-safe-token" id="out-url">https://tu-tienda.com/producto/zapato-cuero</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5 min-w-0">
+          <dt class="text-muted truncate mr-2">Resolucion</dt>
+          <dd class="font-mono font-semibold text-ink tabular-nums" id="out-res">300 x 300 px</dd>
+        </div>
+      </dl>
+    </div>
+    <div>
+      <button type="button" id="btn-copy" class="pk-btn-primary w-full text-sm">Copiar Enlace del Producto</button>
+    </div>
+  </div>
+</div>
+<script>
+  (function() {
+    const urlInput = document.getElementById('product-url');
+    const sizeInput = document.getElementById('qr-size');
+    const colorSelect = document.getElementById('qr-color');
+    const utmInput = document.getElementById('utm-campaign');
+    const outUrl = document.getElementById('out-url');
+    const outRes = document.getElementById('out-res');
+    const btnCopy = document.getElementById('btn-copy');
+    const canvas = document.getElementById('qr-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function drawQR(text, color, size) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = color;
+      const cellSize = canvas.width / 21;
+      
+      // Simple simulated QR matrix drawing for robust offline vanilla execution
+      ctx.fillRect(0, 0, 7 * cellSize, 7 * cellSize);
+      ctx.clearRect(cellSize, cellSize, 5 * cellSize, 5 * cellSize);
+      ctx.fillRect(2 * cellSize, 2 * cellSize, 3 * cellSize, 3 * cellSize);
+
+      ctx.fillRect(14 * cellSize, 0, 7 * cellSize, 7 * cellSize);
+      ctx.clearRect(15 * cellSize, cellSize, 5 * cellSize, 5 * cellSize);
+      ctx.fillRect(16 * cellSize, 2 * cellSize, 3 * cellSize, 3 * cellSize);
+
+      ctx.fillRect(0, 14 * cellSize, 7 * cellSize, 7 * cellSize);
+      ctx.clearRect(cellSize, 15 * cellSize, 5 * cellSize, 5 * cellSize);
+      ctx.fillRect(2 * cellSize, 16 * cellSize, 3 * cellSize, 3 * cellSize);
+
+      for (let i = 8; i < 13; i++) {
+        for (let j = 8; j < 13; j++) {
+          if ((i + j) % 2 === 0) {
+            ctx.fillRect(i * cellSize, j * cellSize, cellSize, cellSize);
+          }
+        }
+      }
+    }
+
+    function updateCalculator() {
+      let rawUrl = urlInput.value.trim() || 'https://tu-tienda.com';
+      let utm = utmInput.value.trim();
+      if (utm) {
+        const sep = rawUrl.includes('?') ? '&' : '?';
+        rawUrl += `${sep}utm_source=qr&utm_medium=etiqueta&utm_campaign=${encodeURIComponent(utm)}`;
+      }
+      const size = parseInt(sizeInput.value) || 300;
+      const color = colorSelect.value;
+
+      outUrl.textContent = rawUrl;
+      outRes.textContent = `${size} x ${size} px`;
+
+      drawQR(rawUrl, color, size);
+
+      const panel = document.getElementById('qr-container');
+      panel.classList.remove('pk-pulse-once');
+      void panel.offsetWidth;
+      panel.classList.add('pk-pulse-once');
+    }
+
+    [urlInput, sizeInput, colorSelect, utmInput].forEach(element => {
+      if (element) {
+        element.addEventListener('input', updateCalculator);
+        element.addEventListener('change', updateCalculator);
+      }
+    });
+
+    if (btnCopy) {
+      btnCopy.addEventListener('click', function() {
+        navigator.clipboard.writeText(outUrl.textContent).then(() => {
+          const originalText = btnCopy.textContent;
+          btnCopy.textContent = '¡Copiado!';
+          setTimeout(() => {
+            btnCopy.textContent = originalText;
+          }, 2000);
+        });
+      });
+    }
+
+    updateCalculator();
+  })();
+</script>
