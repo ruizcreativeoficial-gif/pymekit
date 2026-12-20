@@ -1,0 +1,192 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line min-w-0">
+  <div class="lg:col-span-7 p-5 sm:p-7 space-y-5 bg-surface min-w-0">
+    <div>
+      <h2 class="text-lg font-bold text-ink">Detalles de la Tarea</h2>
+      <p class="text-sm text-ink-muted mt-1">Ingresa las actividades y selecciona su nivel de urgencia e impacto para generar tu orden de trabajo.</p>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="pk-label block text-sm font-medium text-ink mb-1" for="taskTitle">Nombre de la Tarea</label>
+        <input type="text" id="taskTitle" class="pk-input w-full px-3 py-2 rounded-lg border border-line bg-panel text-ink text-sm" placeholder="Ej. Revision de contratos anuales" />
+        <span class="pk-hint text-xs text-ink-muted mt-1 block">Descripcion clara de la actividad a realizar.</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="pk-label block text-sm font-medium text-ink mb-1" for="taskUrgency">Urgencia (1 al 5)</label>
+          <select id="taskUrgency" class="pk-input w-full px-3 py-2 rounded-lg border border-line bg-panel text-ink text-sm font-mono tabular-nums">
+            <option value="5">5 - Critica (Inmediata)</option>
+            <option value="4">4 - Alta (Vence pronto)</option>
+            <option value="3">3 - Media (Esta semana)</option>
+            <option value="2">2 - Baja (Este mes)</option>
+            <option value="1">1 - Minima (Sin prisa)</option>
+          </select>
+          <span class="pk-hint text-xs text-ink-muted mt-1 block">Tiempo limite disponible.</span>
+        </div>
+        <div>
+          <label class="pk-label block text-sm font-medium text-ink mb-1" for="taskImpact">Impacto (1 al 5)</label>
+          <select id="taskImpact" class="pk-input w-full px-3 py-2 rounded-lg border border-line bg-panel text-ink text-sm font-mono tabular-nums">
+            <option value="5">5 - Critico (Vital para la pyme)</option>
+            <option value="4">4 - Alto (Gran valor operativo)</option>
+            <option value="3">3 - Moderado (Soporte regular)</option>
+            <option value="2">2 - Menor (Bajo impacto)</option>
+            <option value="1">1 - Trivial (Secundario)</option>
+          </select>
+          <span class="pk-hint text-xs text-ink-muted mt-1 block">Relevancia estrategica.</span>
+        </div>
+      </div>
+      <div>
+        <button type="button" id="addTaskBtn" class="w-full py-2.5 px-4 rounded-lg bg-accent text-white font-medium text-sm hover:opacity-90 transition-opacity">Agregar a la Lista</button>
+      </div>
+    </div>
+    <div class="pt-4 border-t border-line">
+      <h3 class="text-sm font-bold text-ink mb-2">Tareas Agregadas Actuales</h3>
+      <div id="tasksContainer" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+        <!-- Dinamico -->
+      </div>
+    </div>
+  </div>
+  <div class="lg:col-span-5 p-5 sm:p-7 bg-panel flex flex-col justify-between gap-6 min-w-0">
+    <div class="space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-accent">Resultado de Priorizacion</span>
+        <output id="mainResultOutput" class="mt-1 block font-mono text-2xl sm:text-3xl font-bold text-ink tabular-nums pk-safe-token">0 Tareas Registradas</output>
+        <p class="text-xs text-ink-muted mt-1">Organizado automaticamente segun urgencia e impacto.</p>
+      </div>
+      <dl class="rounded-xl border border-line bg-surface divide-y divide-line text-sm min-w-0">
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-ink-muted">Total de Actividades</dt>
+          <dd id="statTotal" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-ink-muted">Prioridad Alta (Urgentes)</dt>
+          <dd id="statHigh" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0</dd>
+        </div>
+        <div class="flex items-center justify-between p-3.5">
+          <dt class="text-ink-muted">Prioridad Normal / Baja</dt>
+          <dd id="statNormal" class="font-mono font-medium text-ink tabular-nums pk-safe-token">0</dd>
+        </div>
+      </dl>
+    </div>
+    <div>
+      <button type="button" id="copyBtn" class="pk-btn-primary w-full py-3 px-4 rounded-xl bg-ink text-surface font-bold text-sm hover:opacity-90 transition-all text-center">
+        Copiar Lista al Portapapeles
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+  (function() {
+    const taskTitleInput = document.getElementById('taskTitle');
+    const taskUrgencySelect = document.getElementById('taskUrgency');
+    const taskImpactSelect = document.getElementById('taskImpact');
+    const addTaskBtn = document.getElementById('addTaskBtn');
+    const tasksContainer = document.getElementById('tasksContainer');
+    const mainResultOutput = document.getElementById('mainResultOutput');
+    const statTotal = document.getElementById('statTotal');
+    const statHigh = document.getElementById('statHigh');
+    const statNormal = document.getElementById('statNormal');
+    const copyBtn = document.getElementById('copyBtn');
+
+    let tasks = [
+      { id: 1, title: 'Renovar permisos fiscales anuales', urgency: 5, impact: 5, score: 15 },
+      { id: 2, title: 'Enviar cotizacion a cliente corporativo', urgency: 4, impact: 4, score: 12 },
+      { id: 3, title: 'Organizar archivos fisicos de oficina', urgency: 2, impact: 1, score: 5 }
+    ];
+
+    function calculateScore(urgency, impact) {
+      return (urgency * 2) + parseInt(impact);
+    }
+
+    function renderTasks() {
+      tasks.sort(function(a, b) {
+        return b.score - a.score;
+      });
+
+      tasksContainer.innerHTML = '';
+      if (tasks.length === 0) {
+        tasksContainer.innerHTML = '<p class="text-xs text-ink-muted italic">No hay tareas registradas aun.</p>';
+      } else {
+        tasks.forEach(function(t, idx) {
+          const item = document.createElement('div');
+          item.className = 'flex items-center justify-between p-2.5 rounded-lg border border-line bg-surface text-xs min-w-0';
+          item.innerHTML = '<div class="min-w-0 pr-2"><p class="font-medium text-ink truncate pk-safe-token">' + (idx + 1) + '. ' + t.title + '</p><span class="text-ink-muted">Puntuacion: ' + t.score + '</span></div>' +
+            '<button type="button" data-id="' + t.id + '" class="del-btn text-red-500 hover:underline font-mono shrink-0">Eliminar</button>';
+          tasksContainer.appendChild(item);
+        });
+
+        const delButtons = tasksContainer.querySelectorAll('.del-btn');
+        delButtons.forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            const id = parseInt(btn.getAttribute('data-id'));
+            tasks = tasks.filter(function(x) { return x.id !== id; });
+            updateAll();
+          });
+        });
+      }
+
+      const total = tasks.length;
+      statTotal.textContent = total;
+
+      const high = tasks.filter(function(x) { return x.score >= 10; }).length;
+      const normal = total - high;
+
+      statHigh.textContent = high;
+      statNormal.textContent = normal;
+
+      if (total === 0) {
+        mainResultOutput.textContent = '0 Tareas Registradas';
+      } else if (high > 0) {
+        mainResultOutput.textContent = high + ' Tarea(s) Prioritarias';
+      } else {
+        mainResultOutput.textContent = total + ' Tareas Planificadas';
+      }
+
+      mainResultOutput.classList.remove('pk-pulse-once');
+      void mainResultOutput.offsetWidth;
+      mainResultOutput.classList.add('pk-pulse-once');
+    }
+
+    function updateAll() {
+      renderTasks();
+    }
+
+    addTaskBtn.addEventListener('click', function() {
+      const val = taskTitleInput.value.trim();
+      if (!val) return;
+      const urg = parseInt(taskUrgencySelect.value);
+      const imp = parseInt(taskImpactSelect.value);
+      const score = calculateScore(urg, imp);
+
+      tasks.push({
+        id: Date.now(),
+        title: val,
+        urgency: urg,
+        impact: imp,
+        score: score
+      });
+
+      taskTitleInput.value = '';
+      taskUrgencySelect.value = '5';
+      taskImpactSelect.value = '5';
+      updateAll();
+    });
+
+    copyBtn.addEventListener('click', function() {
+      if (tasks.length === 0) return;
+      let textToCopy = 'LISTA DE TAREAS PRIORIZADAS - PYMEKIT\n\n';
+      tasks.forEach(function(t, i) {
+        textToCopy += (i + 1) + '. ' + t.title + ' (Prioridad: ' + t.score + ')\n';
+      });
+
+      navigator.clipboard.writeText(textToCopy).then(function() {
+        const originalText = copyBtn.textContent;
+        copyBtn.textContent = '¡Copiado!';
+        setTimeout(function() {
+          copyBtn.textContent = originalText;
+        }, 2000);
+      });
+    });
+
+    updateAll();
+  })();
+</script>
